@@ -660,6 +660,22 @@ footer {
   transform: translateY(0);
 }
 
+
+/* hero entrance + owner counter */
+.hero-content > * { opacity: 0; animation: fadeUp 0.8s ease forwards; }
+.hero-content > *:nth-child(1){animation-delay:.1s} .hero-content > *:nth-child(2){animation-delay:.25s}
+.hero-content > *:nth-child(3){animation-delay:.4s} .hero-content > *:nth-child(4){animation-delay:.55s}
+.hero-content > *:nth-child(5){animation-delay:.7s} .hero-content > *:nth-child(6){animation-delay:.85s}
+@media (prefers-reduced-motion: reduce) {
+  .hero-content > * { opacity: 1; animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+#owner-stats { position: fixed; right: 14px; bottom: 14px; z-index: 999; background: #0d2b55; color: #fff;
+  border: 1px solid #c9a24a; border-radius: 8px; padding: 8px 12px; font: 12px/1.5 system-ui, sans-serif;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+#owner-stats b { color: #c9a24a; }
+#owner-stats button { margin-left: 8px; background: none; border: 0; color: #b9c8de; cursor: pointer; font: inherit; }
+
 /* ─── RESPONSIVE ─── */
 @media (max-width: 900px) {
   nav { padding: 1rem 1.5rem; }
@@ -1062,6 +1078,47 @@ footer {
     });
   }, { threshold: 0.1 });
   reveals.forEach(el => observer.observe(el));
+
+  // Count-up for the hero numbers (runs once)
+  (function(){
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.stat-num').forEach(el => {
+      const m = el.textContent.trim().match(/^(\d+)(.*)$/);
+      if (!m || reduce) return;
+      const end = +m[1], suffix = m[2]; if (end === 0) return;
+      const t0 = performance.now(), dur = 1400;
+      el.textContent = '0' + suffix;
+      const step = now => { const p = Math.min((now - t0) / dur, 1);
+        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suffix;
+        if (p < 1) requestAnimationFrame(step); };
+      setTimeout(() => requestAnimationFrame(step), 900);
+    });
+  })();
+
+  // Private visitor counter (owner-only display)
+  (function(){
+    const API = 'https://abacus.jasoncameron.dev', NS = 'amitava-nandi-site';
+    const OWNER_KEY = 'f6909b9f';
+    const ls = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+                 set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+                 del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+    const q = new URLSearchParams(location.search).get('me');
+    if (q === OWNER_KEY) { ls.set('an_owner', '1'); history.replaceState(null, '', location.pathname + location.hash); }
+    if (q === 'off') { ls.del('an_owner'); }
+    const owner = ls.get('an_owner') === '1';
+    const get = k => fetch(API + '/get/' + NS + '/' + k).then(r => r.json()).then(d => d.value).catch(() => '–');
+    if (!owner) {
+      fetch(API + '/hit/' + NS + '/views').catch(() => {});
+      if (!ls.get('an_seen')) { fetch(API + '/hit/' + NS + '/visitors').then(() => ls.set('an_seen', '1')).catch(() => {}); }
+      return;
+    }
+    Promise.all([get('visitors'), get('views')]).then(([v, p]) => {
+      const box = document.createElement('div'); box.id = 'owner-stats';
+      box.innerHTML = 'Visitors <b>' + v + '</b> · Page views <b>' + p + '</b><button title="Hide until next visit">×</button>';
+      box.querySelector('button').onclick = () => box.remove();
+      document.body.appendChild(box);
+    });
+  })();
 </script>
 
 </body>
