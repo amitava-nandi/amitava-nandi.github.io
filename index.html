@@ -171,8 +171,8 @@ nav {
 }
 
 .hero-summary {
-  max-width: 560px;
-  font-size: 1rem;
+  max-width: min(860px, 100%);
+  font-size: clamp(0.95rem, 0.85rem + 0.35vw, 1.15rem);
   line-height: 1.75;
   color: rgba(255,255,255,0.65);
   margin-bottom: 3rem;
@@ -283,6 +283,16 @@ section { padding: 6rem 4rem; }
   font-style: italic;
   color: var(--gold);
 }
+
+/* ─── ABOUT ─── */
+#about { background: var(--cream-mid); }
+.about-grid { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.about-text p { font-size: clamp(0.98rem, 0.9rem + 0.3vw, 1.1rem); line-height: 1.85; color: var(--navy); opacity: 0.85; margin-bottom: 1.3rem; }
+.about-cards { display: grid; gap: 1rem; }
+.about-card { background: var(--cream); border-left: 3px solid var(--gold); padding: 1.1rem 1.3rem; }
+.about-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; color: var(--navy); margin-bottom: 0.35rem; }
+.about-card p { font-size: 0.9rem; line-height: 1.6; color: var(--navy); opacity: 0.75; }
+@media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } }
 
 /* ─── EXPERIENCE ─── */
 #experience { background: var(--cream); }
@@ -693,6 +703,7 @@ footer {
 <nav>
   <div class="nav-logo">AN</div>
   <ul class="nav-links">
+    <li><a href="#about">About</a></li>
     <li><a href="#experience">Experience</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#certifications">Certifications</a></li>
@@ -741,6 +752,28 @@ footer {
 </section>
 
 <!-- EXPERIENCE -->
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <p class="section-eyebrow">About Me</p>
+    <h2 class="section-title">How I <em>work</em></h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I've spent 15 years helping large financial services companies change the systems they run on, without putting their customers at risk. All of it has been on TCS BaNCS transformation programmes: Aviva UK, MLC Australia and, since 2022, Lloyds Banking Group.</p>
+        <p>I started as a test analyst, built and led a Selenium and Cucumber automation team, worked onsite in Melbourne as a business analyst, and then moved into release and delivery management. Having done each of those jobs myself, I know where change tends to go wrong, and I plan for it early.</p>
+        <p>At Lloyds I deputised on the final stage of a large policy migration, staying with it through go-live and hypercare until it was safely handed over to BAU. That taught me how much a smooth go-live depends on the unglamorous work done weeks before it. Today I run BAU change on the live platform through a monthly release cycle, and lead delivery for a 30+ person onshore–offshore team through its development leads.</p>
+        <p>I like calm, well-prepared releases, honest status reports and teams that know exactly what "ready" means. I'm based in Peterborough and happy to travel to London.</p>
+      </div>
+      <div class="about-cards reveal">
+        <div class="about-card"><h3>Release &amp; change</h3><p>Monthly release cycle, CAB and Go/No-Go, release scope and readiness on a live banking platform.</p></div>
+        <div class="about-card"><h3>Large migrations</h3><p>Three BaNCS transformations across the UK and Australia, from build and testing through cutover and hypercare.</p></div>
+        <div class="about-card"><h3>People &amp; stakeholders</h3><p>30+ person onshore–offshore team, and day-to-day partner for Director-level client stakeholders.</p></div>
+        <div class="about-card"><h3>Hands-on roots</h3><p>Test analyst, automation test lead and business analyst before moving into delivery.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="experience">
   <div class="section-inner">
     <p class="section-eyebrow">Career History</p>
