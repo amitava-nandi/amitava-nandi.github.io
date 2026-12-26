@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can I cook? | Amitava Nandi</title>
+<meta name="description" content="Tick what is in your kitchen and what you fancy, and see what you can cook. Free, no login.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10302b;--green:#0d5c4b;--deep:#083d33;--sun:#f7c325;--beet:#a11d56;--mid:#47615c;--line:#c6dbd7;--tile:#f4faf9}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Figtree',system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',sans-serif;line-height:1.08;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--beet);outline-offset:2px}
+.wrap{max-width:1280px;margin:auto;padding:0 clamp(1rem,3.6vw,2.4rem)}
+/* tiled wall behind the hob */
+.kitchen{background-color:var(--tile);background-image:linear-gradient(#d9e9e6 2px,transparent 2px),linear-gradient(90deg,#d9e9e6 2px,transparent 2px);background-size:74px 74px;padding-bottom:2.6rem}
+header.wrap{padding-top:.9rem;padding-bottom:1.8rem}
+.by{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;grid-column:1/-1}.by a{display:inline-block;padding:.6rem 0;color:var(--green);text-decoration:none;white-space:nowrap}.by b{color:var(--ink);font-family:'Bricolage Grotesque','Figtree',sans-serif;font-weight:700;letter-spacing:-.02em}.by a:last-child,.by a:hover{text-decoration:underline;text-underline-offset:4px}@media(max-width:350px){.by{gap:.5rem;font-size:.88rem}}
+h1{font-size:clamp(3rem,9.2vw,7.4rem);font-weight:800;color:var(--green);margin:.3rem 0 .5rem -.04em}
+header p{font-size:clamp(1.05rem,1.6vw,1.25rem);max-width:44ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:1.8rem;align-items:start}
+h2{font-size:1.6rem;font-weight:700}
+fieldset{border:0;min-width:0}
+/* cupboard */
+.cup{background:#fff;border:2px solid var(--green);border-radius:20px;overflow:clip}
+.bar{background:var(--green);color:#fff;padding:1.1rem 1.2rem 0}
+.bar h2{margin-bottom:.8rem}
+.find{position:relative}
+.find input{width:100%;min-height:52px;border:0;border-radius:12px;padding:0 1.1rem;background:#fff;color:var(--ink)}
+.hits{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 14px 34px rgba(8,61,51,.4);overflow:hidden}
+.hits button{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;border:0;background:none;min-height:50px;padding:.3rem 1rem;cursor:pointer}
+.hits svg{width:34px;height:34px}
+.hits button:hover,.hits button:focus-visible{background:#e3f0ee}
+.hits p{padding:.9rem 1rem}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;padding:.9rem 0 0;scrollbar-width:none;margin:0 -1.2rem;padding-left:1.2rem;padding-right:1.2rem}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;border-radius:12px 12px 0 0;background:none;color:#fff;min-height:48px;padding:0 .8rem;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:#ffffff1f}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700}
+.tabs button:focus-visible{outline-color:var(--sun);outline-offset:-4px}
+.tabs i{font-style:normal;font-weight:700;background:var(--sun);color:var(--ink);border-radius:9px;padding:0 .42rem;margin-left:.4rem;font-size:.88rem}
+.shelf{padding:1.1rem 1.2rem 1.3rem}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:.6rem}
+.tile{position:relative;cursor:pointer;display:block}
+.tile input,.ch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}
+.tile>span{display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;min-height:118px;padding:.75rem .4rem .6rem;border-radius:14px;background:#eef6f4;border:2px solid transparent;text-align:center;line-height:1.2;font-size:.96rem;transition:background .15s}
+.tile svg{width:54px;height:54px;flex:none;transition:transform .18s ease-out}
+.tile:hover svg{transform:translateY(-4px) rotate(-4deg)}
+.tile input:checked+span{background:var(--sun);border-color:var(--ink);font-weight:700}
+.tile input:checked+span::after{content:"";position:absolute;right:11px;top:9px;width:7px;height:13px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.tile input:focus-visible+span,.ch input:focus-visible+span{outline:3px solid var(--beet);outline-offset:2px}
+.basics{margin-bottom:.9rem}
+/* the pan and the order */
+.side{position:sticky;top:1rem;display:grid;gap:1.05rem;background:#fff;border:2px solid var(--green);border-radius:20px;padding:1.1rem 1.2rem 1.2rem}
+.pan{display:block;width:100%;height:auto;margin:-.2rem 0 -.3rem}
+.drop{animation:drop .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-70px) scale(1.5);opacity:0}}
+.cnt{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+.cnt p{font-weight:600}
+.more{border:0;background:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;white-space:nowrap;color:var(--green)}
+.side legend,.side label b{display:block;font-weight:700;margin-bottom:.4rem}
+.row{display:flex;flex-wrap:wrap;gap:.35rem}
+.ch{position:relative;cursor:pointer}
+.ch span{display:flex;align-items:center;min-height:44px;padding:0 .75rem;border-radius:10px;background:#eef6f4;border:2px solid transparent}
+.ch:hover span{border-color:var(--line)}
+.ch input:checked+span{background:var(--green);color:#fff;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:0 .5rem}
+details summary{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem 0}
+.go{width:100%;min-height:62px;border:0;border-radius:14px;background:var(--beet);color:#fff;font-weight:700;font-size:1.18rem;cursor:pointer}
+.go:hover{background:#7f1040}.go:disabled{background:#5f716e;cursor:default}
+/* results */
+#out{padding-top:2.8rem;padding-bottom:3.4rem}
+#out:focus{outline:0}
+.rh{display:flex;flex-wrap:wrap;gap:.7rem 1.4rem;align-items:center;justify-content:space-between;margin-bottom:1.3rem}
+.rh h2{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:800;color:var(--green)}
+.btn{min-height:46px;padding:0 1.1rem;border-radius:10px;border:2px solid var(--green);background:#fff;font-weight:600;cursor:pointer}
+.btn:hover{background:#dcedea}
+.sec+.sec{margin-top:3rem}
+.sec>h2{font-size:1.8rem}.sec>p{color:var(--mid);margin:.3rem 0 1.1rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.6rem 1.3rem;align-items:start;grid-auto-flow:dense}
+.card{scroll-margin-top:1rem}
+.pl{border-radius:18px;overflow:hidden;height:172px}
+.pl svg{display:block;width:100%;height:100%}
+.hd{padding:.85rem .2rem .3rem}
+.hd h3{font-size:1.45rem;font-weight:700;margin-bottom:.3rem}
+.hd p{margin-bottom:.4rem}
+.meta{color:var(--mid)}
+.need{font-weight:600;color:var(--beet)}
+.hd .btn{margin-top:.35rem}
+.card.open{grid-column:1/-1;border:2px solid var(--green);border-radius:20px;padding:1.1rem;background:#fff}
+.card.open{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;column-gap:2.6rem}
+.card.open .pl{height:190px}.card.open .body{grid-column:1/-1}
+.card.open .hd h3{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800}
+.body{padding:.9rem .2rem .4rem;display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:1.4rem 2.6rem}
+.body h4{font-size:1.15rem;margin-bottom:.5rem}
+.sv{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}
+.sv button{width:44px;height:44px;border-radius:50%;border:2px solid var(--green);background:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.sv button:hover{background:#dcedea}
+.sv output{min-width:5.6em;text-align:center;font-weight:700}
+.body ul{list-style:none}.body ul li{display:flex;align-items:center;gap:.7rem;padding:.3rem 0;border-bottom:1px solid var(--line)}
+.body ul svg{width:32px;height:32px;flex:none}
+.body ol{padding-left:1.6rem}.body ol li{padding:.4rem 0 .4rem .4rem;font-size:1.08rem;max-width:68ch}
+.body ol li::marker{font-weight:700;color:var(--beet)}
+.note{background:#eef6f4;border-radius:12px;padding:.85rem 1rem;margin-top:1rem;max-width:70ch}
+.note p+p{margin-top:.4rem}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.empty{background:#eef6f4;border-radius:16px;padding:1.6rem;max-width:70ch}
+footer{background:var(--deep);color:#dcebe8}
+footer .wrap{padding-top:2rem;padding-bottom:2.4rem}
+footer p{max-width:75ch;margin-bottom:.7rem}footer a{color:var(--sun)}
+@media(min-width:981px){.go{position:sticky;bottom:.8rem;z-index:3;box-shadow:0 0 0 6px #fff}.pan{max-width:300px;margin:auto}}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}.side{position:static}.body{grid-template-columns:minmax(0,1fr)}.pan{max-width:380px;margin:auto}
+ body:not(.done) .go:not(:disabled){position:fixed;left:1rem;right:1rem;bottom:.8rem;width:auto;z-index:8;box-shadow:0 0 0 5px #fff,0 8px 24px rgba(8,61,51,.45)}body:not(.done){padding-bottom:5.5rem}}
+@media(max-width:700px){.card.open{display:block}}
+@media(max-width:520px){.kitchen{background-size:52px 52px}.items{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.tile>span{font-size:.9rem;min-height:108px;padding:.6rem .25rem .5rem}.tile svg{width:46px;height:46px}.shelf{padding:.8rem}.tile>span{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{@page{size:A4;margin:14mm}.kitchen,footer,.rh,.acts,.sv button,.hd .btn,.pl,.body ul svg,.sec>h2,.sec>p,.sec>.btn,.card:not(.open),.sec:not(:has(.open)){display:none!important}.wrap{padding:0!important}.cards{display:block}.card.open{display:block;border:0;padding:0}.sv output{text-align:left}}
+</style>
+</head>
+<body>
+<div class="kitchen">
+<header class="wrap"><nav class="by" aria-label="Site"><a href="./">Made by <b>Amitava Nandi</b></a><a href="./#projects">More projects</a></nav><h1>What can I cook?</h1><p>Put what you have in the pan, say what you fancy, and get recipes you can make right now.</p></header>
+<main class="wrap">
+<section class="cup" aria-labelledby="fh">
+ <div class="bar"><h2 id="fh">What's in your kitchen?</h2>
+ <div class="find"><input id="q" type="search" autocomplete="off" aria-label="Find an ingredient" placeholder="Type aloo, egg, paneer"><div class="hits" id="hits" hidden></div></div>
+ <div class="tabs" id="tabs" role="tablist" aria-label="Kinds of ingredient"></div></div>
+ <div class="shelf" id="shelf" role="tabpanel" tabindex="-1"></div>
+</section>
+<form class="side" id="f">
+ <div><div id="pan"></div><div class="cnt"><p id="count" role="status"></p><button type="button" class="more" id="clear">Empty the pan</button></div></div>
+ <fieldset><legend>Meal</legend><div class="row" id="meal"></div></fieldset>
+ <fieldset><legend>Time</legend><div class="row" id="time"></div></fieldset>
+ <div class="pair"><label><b>Style</b><select id="cuisine"></select></label><label><b>Diet</b><select id="diet"></select></label></div>
+ <details id="av"><summary>Leave something out</summary><div class="row" id="avoid"></div></details>
+ <button class="go" id="go" type="submit" disabled>Show me what I can cook</button>
+</form>
+</main>
+</div>
+<section class="wrap" id="out" tabindex="-1" hidden aria-label="Ideas"></section>
+<footer><div class="wrap">
+ <p><b>Allergies:</b> the filters go by what each ingredient usually contains. Brands differ and may contain traces, so always read the labels. Do not rely on this page alone if you have an allergy.</p>
+ <p><b>Cooking safely:</b> make sure chicken, mince and sausages are cooked through with no pink. Reheat rice only once, until steaming hot. We assume you have oil, salt, pepper, sugar and water.</p>
+ <p>Ideas come from a fixed set of recipes, plus simple dishes put together from what you tick. Your choices stay in this browser. <a href="mailto:amitavanandi@hotmail.com?subject=What%20can%20I%20cook%3A%20a%20mistake%20or%20idea">Report a mistake or send an idea</a></p>
+</div></footer>
+<script>
+"use strict";
+const ING=`#Vegetables
+onion|Onion||pyaz,peyaj,red onion|
+garlic|Garlic||lahsun,rosun|
+ginger|Ginger||adrak,ada|
+tomato|Tomatoes||tamatar|
+potato|Potatoes||aloo,alu|
+carrot|Carrots||gajar|
+peas|Peas||matar,frozen peas|
+spinach|Spinach||palak,saag|
+cauliflower|Cauliflower||gobi,phulkopi|
+cabbage|Cabbage||patta gobi,bandhakopi|
+pepper|Peppers||capsicum,bell pepper|
+aubergine|Aubergine||brinjal,baingan,begun,eggplant|
+courgette|Courgette||zucchini|
+mushroom|Mushrooms|||
+broccoli|Broccoli|||
+sweetcorn|Sweetcorn||corn|
+greenbeans|Green beans||french beans|
+okra|Okra||bhindi,ladies finger|
+pumpkin|Pumpkin or squash||kaddu,kumro,butternut|
+sweetpotato|Sweet potatoes||shakarkandi|
+leek|Leeks|||
+cucumber|Cucumber||kheera|
+lettuce|Lettuce or salad leaves||salad|
+springonion|Spring onions||scallion|
+chilli|Green chillies||mirchi,chili|
+coriander|Fresh coriander||dhania,cilantro|
+mint|Fresh mint||pudina|
+#Fruit
+lemon|Lemon or lime||nimbu,lebu,lime|
+banana|Bananas||kela|
+apple|Apples||seb|
+mango|Mango||aam|
+berries|Berries||strawberry,blueberry,raspberry|
+avocado|Avocado|||
+raisins|Raisins||sultanas,kishmish|
+#Eggs, meat and fish
+egg|Eggs|e|dim,anda|
+chicken|Chicken|m|murgh|
+mince|Chicken mince|m|keema,ground chicken|
+lamb|Lamb|m|mutton,goat|
+bacon|Bacon|m,pork||
+sausage|Pork sausages|m,pork,g|sausage|
+whitefish|White fish|f|cod,haddock,rohu,rui,tilapia|
+salmon|Salmon|f||
+tuna|Tinned tuna|f||
+prawns|Prawns|sh|shrimp,chingri|
+#Beans, lentils and tofu
+redlentils|Red lentils||masoor,dal|
+moong|Yellow moong dal||mung,dal|
+chickpeas|Chickpeas (tinned)||chana,chole|
+kidney|Kidney beans (tinned)||rajma|
+bakedbeans|Baked beans|||
+tofu|Tofu|s||
+#Milk, cheese and butter
+milk|Milk|d|doodh|
+yoghurt|Plain yoghurt|d|curd,dahi,doi,yogurt|
+butter|Butter|d|makhan|
+ghee|Ghee|d||
+cheese|Hard cheese|d|cheddar|
+mozzarella|Mozzarella|d||
+feta|Feta|d||
+paneer|Paneer|d|chhena|
+cream|Cream|d|malai|
+#Rice, bread and flour
+rice|Rice||chawal,basmati,bhaat|
+pasta|Dried pasta|g|spaghetti,penne|
+noodles|Wheat noodles|g|chow mein|
+bread|Bread|g|toast,roll|
+tortilla|Wraps or tortillas|g|wrap|
+chapati|Chapatis|g|roti|
+flour|Plain flour|g|maida|
+atta|Chapati flour (atta)|g|wholemeal flour|
+oats|Oats|g|porridge|
+semolina|Semolina|g|suji,sooji,rava|
+poha|Flattened rice (poha)||chire,chivda|
+gramflour|Gram flour||besan,chickpea flour|
+couscous|Couscous|g||
+#Tins, jars and baking
+tinnedtomato|Tinned tomatoes||chopped tomatoes,passata|
+tomatopaste|Tomato purée||tomato paste,puree|
+coconutmilk|Coconut milk||nariyal|
+stock|Vegetable stock cube|c|bouillon,broth|
+soy|Soy sauce|s,g||
+vinegar|Vinegar|||
+mustard|Mustard|mu|kasundi|
+ketchup|Ketchup||tomato sauce|
+mayo|Mayonnaise|e,mu||
+honey|Honey|h||
+peanutbutter|Peanut butter|p||
+peanuts|Peanuts|p|moongphali|
+cashews|Cashews|n|kaju|
+chocolate|Dark chocolate|d,s||
+cocoa|Cocoa powder|||
+bakingpowder|Baking powder|||
+cornflour|Cornflour||cornstarch|
+#Spices and herbs
+turmeric|Turmeric||haldi,holud|
+chillipowder|Chilli powder||lal mirch|
+cuminseed|Cumin seeds||jeera|
+groundcumin|Ground cumin||jeera powder|
+groundcoriander|Ground coriander||dhania powder|
+garam|Garam masala|||
+mustardseed|Mustard seeds|mu|rai,shorshe|
+panchphoron|Panch phoron|mu|five spice bengali|
+curryleaf|Curry leaves||kadi patta|
+bay|Bay leaves||tej patta|
+cinnamon|Cinnamon||dalchini|
+cardamom|Cardamom||elaichi|
+paprika|Paprika|||
+herbs|Dried mixed herbs||oregano,thyme,basil|`;
+const REC=`Masala omelette|Indian|B|10|1|egg=2;onion=0.25;tomato=0.5;?chilli=1;?coriander=1 tbsp;?turmeric=0.25 tsp
+Finely chop the onion, tomato, chilli and coriander.|Beat the eggs with the vegetables, turmeric and a pinch of salt.|Heat 1 tsp oil in a frying pan over a medium heat and pour in the mix.|Cook for 2 to 3 minutes until set underneath, then flip and cook for 1 to 2 minutes more until the egg is set.
+Aloo gobi|Indian|L|35|4|potato=3;cauliflower=1;onion=1;ginger=1 tbsp;tomato=2;turmeric=1 tsp;cuminseed=1 tsp;groundcoriander=2 tsp;?chillipowder=0.5 tsp;?garam=0.5 tsp;?coriander=2 tbsp
+Cut the potatoes into small cubes and the cauliflower into florets.|Heat 3 tbsp oil and sizzle the cumin seeds for 20 seconds. Add the sliced onion and grated ginger and fry for 6 minutes.|Stir in the turmeric, ground coriander and chilli powder, then the chopped tomatoes. Cook for 3 minutes.|Add the potatoes, cauliflower, 1 tsp salt and a splash of water. Cover and cook gently for 18 to 20 minutes, stirring now and then.|Finish with garam masala and fresh coriander.
+Masoor dal|Indian|L|30|4|redlentils=200 g;onion=1;garlic=3 cloves;tomato=1;turmeric=0.5 tsp;cuminseed=1 tsp;?chilli=1;?coriander=2 tbsp;?ghee=1 tbsp
+Rinse the red lentils well. Put them in a pan with 800 ml water, the turmeric and 1 tsp salt.|Bring to the boil, skim off the foam, then simmer for 15 to 20 minutes until soft.|In a small pan, heat the ghee or 1 tbsp oil. Sizzle the cumin seeds, then fry the chopped onion and garlic until golden.|Add the chopped tomato and slit chilli and cook for 3 minutes.|Pour this over the lentils, stir and top with fresh coriander.
+Chana masala|Indian|L|30|4|chickpeas=2 tins;onion=1;garlic=3 cloves;ginger=1 tbsp;tinnedtomato=1 tin;cuminseed=1 tsp;turmeric=0.5 tsp;groundcoriander=2 tsp;garam=1 tsp;?chillipowder=0.5 tsp;?lemon=0.5
+Heat 2 tbsp oil and sizzle the cumin seeds. Fry the chopped onion for 8 minutes until golden.|Add the grated garlic and ginger for 1 minute, then the turmeric, ground coriander and chilli powder.|Stir in the tinned tomatoes and cook for 6 minutes until thick.|Add the drained chickpeas, 1 tsp salt and 200 ml water. Simmer for 12 minutes.|Stir in the garam masala and a squeeze of lemon.
+Rajma|Indian|L|35|4|kidney=2 tins;onion=1;garlic=3 cloves;ginger=1 tbsp;tinnedtomato=1 tin;cuminseed=1 tsp;groundcoriander=2 tsp;garam=1 tsp;?turmeric=0.5 tsp;?chillipowder=0.5 tsp
+Heat 2 tbsp oil and sizzle the cumin seeds. Fry the chopped onion for 8 to 10 minutes until brown.|Add the grated garlic and ginger, then the ground coriander, turmeric and chilli powder.|Add the tinned tomatoes and cook for 8 minutes until the oil shows at the edges.|Stir in the drained kidney beans, 1 tsp salt and 250 ml water. Simmer for 15 minutes, crushing a few beans to thicken.|Stir in the garam masala and serve with rice or chapatis.
+Palak paneer|Indian|L|30|3|spinach=400 g;paneer=225 g;onion=1;garlic=3 cloves;ginger=1 tbsp;tomato=1;cuminseed=1 tsp;garam=1 tsp;?cream=2 tbsp;?chilli=1
+Wilt the spinach in a pan with a splash of water, then blend or chop it finely.|Heat 2 tbsp oil and brown the cubed paneer. Lift it out.|Sizzle the cumin seeds in the same pan, then fry the chopped onion for 6 minutes. Add the garlic, ginger and chilli for 1 minute.|Add the chopped tomato and cook until soft, then stir in the spinach and 0.5 tsp salt. Simmer for 5 minutes.|Return the paneer with the garam masala and cream and warm through.
+Matar paneer|Indian|L|30|4|paneer=225 g;peas=200 g;onion=1;tinnedtomato=1 tin;garlic=3 cloves;ginger=1 tbsp;turmeric=0.5 tsp;groundcoriander=2 tsp;garam=1 tsp;?cashews=30 g
+Heat 2 tbsp oil and brown the cubed paneer. Lift it out.|Fry the chopped onion for 8 minutes, then add the garlic, ginger, turmeric and ground coriander for 1 minute.|Add the tinned tomatoes and cashews and cook for 8 minutes. Blend for a smooth sauce if you like.|Add the peas, paneer, 1 tsp salt and 150 ml water. Simmer for 6 minutes.|Stir in the garam masala.
+Chicken curry|Indian|L|50|4|chicken=600 g;onion=2;garlic=4 cloves;ginger=1 tbsp;tomato=3;yoghurt=100 g;turmeric=1 tsp;groundcoriander=2 tsp;groundcumin=1 tsp;garam=1 tsp;?chillipowder=1 tsp;?bay=2
+Heat 3 tbsp oil with the bay leaves. Fry the sliced onions for 12 minutes until golden brown.|Add the grated garlic and ginger for 1 minute, then the turmeric, ground coriander, ground cumin and chilli powder.|Add the chopped tomatoes and cook until soft. Take the pan off the heat and stir in the yoghurt.|Add the chicken pieces and 1 tsp salt and fry for 5 minutes. Add 200 ml water, cover and simmer for 20 to 25 minutes.|Check the chicken is cooked through, then stir in the garam masala.
+Bhindi fry|Indian|L|25|3|okra=300 g;onion=1;turmeric=0.5 tsp;cuminseed=1 tsp;groundcoriander=1 tsp;?chillipowder=0.5 tsp;?lemon=0.5
+Wash the okra, dry it very well, then slice it.|Heat 3 tbsp oil and sizzle the cumin seeds. Add the okra and fry uncovered for 10 minutes so it stays crisp.|Add the sliced onion and cook for 6 minutes.|Stir in the turmeric, ground coriander, chilli powder and 0.5 tsp salt for 2 minutes. Finish with a squeeze of lemon.
+Vegetable pulao|Indian|L|30|4|rice=300 g;onion=1;carrot=1;peas=100 g;cuminseed=1 tsp;bay=2;?greenbeans=80 g;?cinnamon=1 stick;?cardamom=3;?ghee=1 tbsp
+Rinse the rice until the water runs clear, then drain.|Heat the ghee or 2 tbsp oil. Sizzle the cumin seeds, bay leaves, cinnamon and cardamom for 30 seconds.|Fry the sliced onion for 6 minutes, then add the diced carrot, green beans and peas for 2 minutes.|Stir in the rice, 1 tsp salt and 600 ml boiling water. Cover and cook on the lowest heat for 12 minutes.|Leave covered off the heat for 5 minutes, then fluff with a fork.
+Lemon rice|Indian|L|15|3|rice=250 g;lemon=1;mustardseed=1 tsp;turmeric=0.5 tsp;?curryleaf=10;?peanuts=40 g;?chilli=1
+Cook the rice, drain it well and spread it out for a minute to steam dry.|Heat 2 tbsp oil and fry the mustard seeds until they pop. Add the peanuts, curry leaves and slit chilli for 1 minute.|Stir in the turmeric, then the rice and 0.5 tsp salt.|Take off the heat and squeeze over the lemon.
+Poha|Indian|B|15|2|poha=150 g;onion=1;potato=1;mustardseed=1 tsp;turmeric=0.5 tsp;?curryleaf=8;?peanuts=30 g;?lemon=0.5;?coriander=1 tbsp
+Rinse the poha in a sieve for a few seconds and leave it to soften.|Heat 2 tbsp oil and fry the peanuts until golden. Add the mustard seeds and curry leaves and let them pop.|Add the finely diced potato and sliced onion. Cover and cook for 7 minutes until the potato is soft.|Stir in the turmeric, 0.5 tsp salt and the poha. Warm for 2 minutes.|Finish with lemon and coriander.
+Vegetable upma|Indian|B|20|3|semolina=150 g;onion=1;carrot=1;mustardseed=1 tsp;ginger=1 tsp;?peas=60 g;?curryleaf=8;?cashews=20 g;?lemon=0.5
+Toast the semolina in a dry pan for 4 minutes until it smells nutty. Tip it out.|Heat 2 tbsp oil. Pop the mustard seeds, then fry the cashews and curry leaves for 30 seconds.|Add the chopped onion, ginger, diced carrot and peas and cook for 5 minutes.|Add 450 ml water and 0.75 tsp salt and bring to the boil.|Pour in the semolina slowly while stirring. Cook for 2 to 3 minutes until thick, then add lemon.
+Besan chilla|Indian|B|20|2|gramflour=120 g;onion=0.5;tomato=1;turmeric=0.25 tsp;?chilli=1;?coriander=2 tbsp;?spinach=1 handful
+Whisk the gram flour, turmeric and 0.5 tsp salt with about 160 ml water to a smooth pouring batter.|Stir in the finely chopped onion, tomato, chilli, coriander and spinach.|Heat a little oil in a frying pan and spread in a ladle of batter.|Cook for 2 to 3 minutes on each side until golden. Repeat with the rest.
+Onion pakora|Indian|S|25|4|gramflour=150 g;onion=2;turmeric=0.5 tsp;?chillipowder=0.5 tsp;?cuminseed=1 tsp;?coriander=2 tbsp
+Slice the onions thinly, mix with 1 tsp salt and leave for 5 minutes.|Add the gram flour, turmeric, chilli powder, cumin seeds and coriander. Add just enough water, about 4 tbsp, to coat the onions.|Heat 1 cm of oil in a wide pan until a drop of batter sizzles straight away. Never leave hot oil alone.|Fry small spoonfuls for 2 to 3 minutes on each side until crisp and golden. Drain on kitchen paper.
+Moong dal khichuri|Bengali|L|40|4|rice=200 g;moong=150 g;ginger=1 tbsp;turmeric=1 tsp;cuminseed=1 tsp;bay=2;?potato=2;?cauliflower=0.5;?peas=100 g;?ghee=1 tbsp;?garam=0.5 tsp
+Dry roast the moong dal in a pan for 4 minutes until it smells nutty. Rinse it with the rice.|Heat 2 tbsp oil. Sizzle the cumin seeds and bay leaves, then add the grated ginger and turmeric.|Add the potato and cauliflower in chunks and fry for 3 minutes.|Add the rice, dal, 1.5 tsp salt and 1.2 litres hot water. Simmer for 25 minutes, stirring often, until soft. Add the peas for the last 5 minutes.|Stir in the ghee and garam masala.
+Begun bhaja|Bengali|S|20|3|aubergine=1;turmeric=0.5 tsp;?chillipowder=0.25 tsp
+Cut the aubergine into rounds 1 cm thick.|Rub with the turmeric, chilli powder and 0.75 tsp salt. Leave for 5 minutes.|Heat 4 tbsp oil and fry the slices for 4 to 5 minutes on each side until soft and deep golden.|Drain on kitchen paper and serve hot with rice and dal.
+Potatoes in cashew sauce|Bengali|L|30|3|potato=4;cashews=50 g;panchphoron=1 tsp;turmeric=0.25 tsp;?chilli=2
+Soak the cashews in hot water for 10 minutes, then blend to a paste with a little water.|Cut the potatoes into small cubes. Heat 3 tbsp oil and let the panch phoron crackle.|Add the potatoes, turmeric and 0.75 tsp salt. Cover and cook for 12 minutes.|Stir in the cashew paste, slit chillies and 100 ml water. Cook for 6 minutes until the sauce clings.
+Fish in mustard sauce|Bengali|L|25|3|whitefish=400 g;mustard=2 tbsp;turmeric=0.5 tsp;chilli=2;?yoghurt=2 tbsp;?panchphoron=0.5 tsp
+Rub the white fish with the turmeric and 0.5 tsp salt.|Heat 2 tbsp oil and fry the fish for 1 to 2 minutes on each side. Lift it out carefully.|Mix the mustard and yoghurt with 200 ml water.|Let the panch phoron crackle in the pan, then add the mustard mix and slit chillies. Bring to a gentle simmer.|Return the fish and cook for 6 minutes until it flakes easily.
+Bengali tomato dal|Bengali|L|30|4|redlentils=200 g;tomato=2;panchphoron=1 tsp;turmeric=0.5 tsp;?chilli=2;?coriander=2 tbsp
+Rinse the red lentils and simmer them in 900 ml water with the turmeric and 1 tsp salt for 18 minutes until soft.|Heat 1 tbsp oil and let the panch phoron crackle for 20 seconds.|Add the chopped tomatoes and slit chillies and cook for 4 minutes.|Stir into the lentils, simmer for 5 minutes and top with fresh coriander.
+Dimer dalna|Bengali|L|40|3|egg=6;potato=2;onion=1;tomato=2;ginger=1 tbsp;turmeric=1 tsp;groundcumin=1 tsp;?chillipowder=0.5 tsp;?garam=0.5 tsp;?bay=1
+Hard boil the eggs for 9 minutes. Cool, peel and rub with a pinch of the turmeric.|Heat 3 tbsp oil. Brown the eggs lightly and lift them out, then fry the quartered potatoes until golden.|Add the bay leaf, sliced onion and ginger and cook for 7 minutes. Add the turmeric, ground cumin and chilli powder.|Add the chopped tomatoes, 1 tsp salt and 300 ml water. Cover and simmer for 12 minutes until the potato is soft.|Add the eggs and garam masala and simmer for 3 minutes.
+Prawn malai curry|Bengali|L|30|3|prawns=350 g;coconutmilk=1 tin;onion=1;ginger=1 tbsp;turmeric=0.5 tsp;?bay=2;?cinnamon=1 stick;?chilli=2;?garam=0.5 tsp
+Toss the prawns with the turmeric and 0.5 tsp salt.|Heat 2 tbsp oil and sizzle the bay leaves and cinnamon. Cook the finely chopped or blended onion for 8 minutes.|Add the grated ginger for 1 minute, then the coconut milk and slit chillies. Simmer for 6 minutes.|Add the prawns and cook for 3 to 4 minutes until pink all the way through.|Finish with garam masala.
+Tomato and garlic pasta|Italian|L|20|2|pasta=200 g;tinnedtomato=1 tin;garlic=3 cloves;?herbs=1 tsp;?cheese=30 g
+Cook the pasta in salted boiling water.|Warm 2 tbsp oil and cook the sliced garlic gently for 1 minute. Do not let it brown.|Add the tinned tomatoes, dried herbs, a pinch of sugar and 0.5 tsp salt. Simmer for 12 minutes.|Drain the pasta, saving a cup of the water. Toss with the sauce and a splash of the water.|Top with grated cheese.
+Chicken bolognese|Italian|L|45|4|mince=500 g;pasta=350 g;onion=1;garlic=2 cloves;tinnedtomato=1 tin;?carrot=1;?tomatopaste=2 tbsp;?herbs=1 tsp;?stock=1;?cheese=40 g
+Heat 1 tbsp oil and fry the chopped onion and grated carrot for 6 minutes. Add the garlic for 1 minute.|Add the chicken mince and cook it all over, breaking it up, until there is no pink left.|Stir in the tomato purée, tinned tomatoes, herbs, stock cube and 150 ml water. Simmer for 25 minutes.|Cook the pasta, drain and serve with the sauce and grated cheese.
+Mushroom pasta|Italian|L|20|2|pasta=200 g;mushroom=250 g;garlic=2 cloves;cream=100 ml;?cheese=30 g;?herbs=0.5 tsp;?spinach=1 handful
+Cook the pasta in salted boiling water.|Fry the sliced mushrooms in 1 tbsp oil over a high heat for 7 minutes until brown.|Add the garlic and dried herbs for 1 minute, then the cream. Bubble for 2 minutes and wilt in the spinach.|Toss with the drained pasta, black pepper and grated cheese.
+Tuna pasta bake|Italian|L|40|4|pasta=300 g;tuna=2 tins;tinnedtomato=1 tin;sweetcorn=150 g;cheese=100 g;?onion=1;?herbs=1 tsp
+Heat the oven to 200°C, or 180°C fan. Cook the pasta for 2 minutes less than the packet says.|Fry the chopped onion in 1 tbsp oil for 6 minutes. Add the tinned tomatoes and herbs and simmer for 8 minutes.|Mix the pasta, sauce, drained tuna, sweetcorn and half the cheese in an oven dish.|Top with the rest of the cheese and bake for 18 to 20 minutes until bubbling.
+Vegetable risotto|Italian|L|40|3|rice=250 g;onion=1;stock=1;peas=100 g;cheese=50 g;?mushroom=150 g;?butter=25 g;?lemon=0.5
+Dissolve the stock cube in 1 litre hot water and keep it warm. Short grain rice works best here.|Fry the chopped onion in 1 tbsp oil for 6 minutes. Add the sliced mushrooms and cook for 5 minutes.|Stir in the rice for 1 minute. Add the stock a ladle at a time, stirring, for about 20 minutes.|Add the peas for the last 4 minutes.|Take off the heat and beat in the butter, cheese and a squeeze of lemon.
+Margherita toast pizza|Italian|S|15|2|bread=4 slices;tomatopaste=2 tbsp;mozzarella=125 g;?tomato=1;?herbs=0.5 tsp
+Toast the bread lightly on both sides.|Mix the tomato purée with 1 tbsp water, 1 tsp oil and the dried herbs, then spread it on the toast.|Top with sliced tomato and torn mozzarella.|Grill for 3 to 4 minutes until melted and bubbling.
+Minestrone|Italian|L|40|4|onion=1;carrot=2;tinnedtomato=1 tin;pasta=80 g;kidney=1 tin;stock=1;?courgette=1;?cabbage=100 g;?garlic=2 cloves;?herbs=1 tsp
+Fry the diced onion and carrots in 2 tbsp oil for 8 minutes. Add the garlic for 1 minute.|Add the diced courgette, tinned tomatoes, stock cube, herbs and 1 litre water. Simmer for 12 minutes.|Add the pasta, shredded cabbage and drained kidney beans. Simmer for 10 minutes until the pasta is soft.|Season with salt and pepper.
+Egg fried rice|Chinese and Asian|L|15|2|rice=150 g;egg=2;springonion=3;soy=1.5 tbsp;?peas=80 g;?garlic=1 clove;?carrot=1
+Use cold cooked rice if you have it, chilled quickly and no more than a day old. If not, cook the rice and spread it on a tray to cool.|Heat 1 tbsp oil until very hot. Scramble the eggs quickly and tip them out.|Add 1 tbsp more oil and stir fry the diced carrot, peas, garlic and half the spring onions for 2 minutes.|Add the rice and fry for 3 minutes until steaming hot all through.|Stir in the eggs, soy sauce and the rest of the spring onions.
+Vegetable chow mein|Chinese and Asian|L|20|2|noodles=150 g;cabbage=150 g;carrot=1;soy=2 tbsp;garlic=2 cloves;?pepper=1;?springonion=3;?ginger=1 tsp
+Cook the noodles, rinse in cold water and toss with 1 tsp oil.|Slice all the vegetables into thin strips.|Heat 2 tbsp oil until very hot. Stir fry the garlic and ginger for 20 seconds, then the carrot, cabbage and pepper for 3 minutes.|Add the noodles, soy sauce and a pinch of sugar and toss for 2 minutes. Top with spring onions.
+Chilli paneer|Chinese and Asian|L|25|3|paneer=225 g;pepper=1;onion=1;garlic=3 cloves;soy=2 tbsp;ketchup=2 tbsp;?cornflour=1 tbsp;?chilli=2;?vinegar=1 tsp;?springonion=2
+Toss the cubed paneer in the cornflour and fry in 2 tbsp oil until golden. Lift it out.|Stir fry the onion and pepper in chunks for 3 minutes. Add the garlic and chilli for 1 minute.|Add the soy sauce, ketchup, vinegar and 4 tbsp water and bubble for 1 minute.|Return the paneer, toss and top with spring onions.
+Tofu and broccoli stir fry|Chinese and Asian|L|20|2|tofu=280 g;broccoli=1;soy=2 tbsp;garlic=2 cloves;ginger=1 tbsp;?cornflour=1 tbsp;?honey=1 tsp;?chilli=1
+Pat the tofu dry, cube it and toss in the cornflour. Fry in 2 tbsp oil until golden, then lift out.|Stir fry the broccoli florets with 3 tbsp water for 4 minutes.|Add the garlic, ginger and chilli for 1 minute.|Add the soy sauce, honey and tofu and toss until glossy.
+Chicken noodle soup|Chinese and Asian|L|30|3|chicken=300 g;noodles=120 g;stock=1;carrot=1;ginger=1 tbsp;?sweetcorn=100 g;?springonion=3;?soy=1 tbsp
+Simmer the chicken with the stock cube, sliced ginger and 1.2 litres water for 18 minutes until cooked through.|Lift out the chicken and shred it.|Add the sliced carrot, sweetcorn and noodles to the pan and cook for 5 minutes.|Return the chicken with the soy sauce and top with spring onions.
+Peanut noodles|Chinese and Asian|L|15|2|noodles=150 g;peanutbutter=3 tbsp;soy=2 tbsp;garlic=1 clove;?lemon=0.5;?honey=1 tsp;?cucumber=0.5;?carrot=1
+Cook the noodles and save a cup of the water.|Whisk the peanut butter, soy sauce, grated garlic, lemon and honey with 4 tbsp of the hot water until smooth.|Toss with the noodles.|Top with cucumber and carrot in thin strips.
+Salmon with soy and honey|Chinese and Asian|L|20|2|salmon=2 fillets;soy=2 tbsp;honey=1 tbsp;garlic=1 clove;?ginger=1 tsp;?greenbeans=150 g
+Heat the oven to 200°C, or 180°C fan.|Mix the soy sauce, honey, garlic and ginger. Spoon it over the salmon in a lined dish.|Bake for 12 to 14 minutes until it flakes easily.|Steam the green beans for 4 minutes and serve alongside.
+Bean chilli|Mexican|L|40|4|kidney=2 tins;tinnedtomato=1 tin;onion=1;pepper=1;garlic=2 cloves;groundcumin=2 tsp;?chillipowder=1 tsp;?paprika=1 tsp;?sweetcorn=100 g;?chocolate=1 square
+Fry the chopped onion and pepper in 2 tbsp oil for 8 minutes. Add the garlic for 1 minute.|Stir in the ground cumin, chilli powder and paprika.|Add the tinned tomatoes, drained kidney beans, 1 tsp salt and 150 ml water. Simmer for 20 minutes.|Add the sweetcorn for the last 5 minutes and stir in the dark chocolate.
+Chicken tacos|Mexican|L|25|4|mince=400 g;tortilla=8;onion=1;groundcumin=2 tsp;tomato=2;?paprika=1 tsp;?chillipowder=0.5 tsp;?lettuce=1 handful;?cheese=60 g;?lemon=1
+Fry the chopped onion in 1 tbsp oil for 5 minutes. Add the chicken mince and cook it well until there is no pink left.|Stir in the ground cumin, paprika, chilli powder and 0.75 tsp salt. Add 5 tbsp water and cook for 5 minutes.|Warm the wraps in a dry pan.|Fill with the mince, diced tomatoes, lettuce and cheese. Squeeze over lemon or lime.
+Cheese quesadilla|Mexican|S|10|1|tortilla=2;cheese=70 g;?pepper=0.5;?sweetcorn=3 tbsp;?springonion=1;?chilli=1
+Scatter grated cheese over one wrap with the thinly sliced pepper, sweetcorn, spring onion and chilli. Top with the second wrap.|Cook in a dry pan over a medium heat for 2 to 3 minutes on each side until crisp and melted.|Rest for a minute, then cut into wedges.
+Guacamole on toast|Mexican|B|10|2|avocado=1;lemon=0.5;bread=2 slices;?tomato=1;?chilli=0.5;?coriander=1 tbsp;?egg=2
+Mash the avocado with the lemon juice and a pinch of salt.|Stir in the finely chopped tomato, chilli and coriander.|Toast the bread and pile on the avocado.|Top each slice with a fried or poached egg if you like.
+Jacket potato with beans and cheese|British|L|70|2|potato=2 large;bakedbeans=1 tin;cheese=60 g;?butter=20 g
+Heat the oven to 200°C, or 180°C fan. Prick the potatoes and rub with oil and salt.|Bake for 1 hour until crisp outside and soft inside.|Heat the baked beans.|Split the potatoes, add the butter, beans and grated cheese.
+Leek and potato soup|British|L|35|4|leek=2;potato=3;stock=1;?butter=25 g;?onion=1;?cream=50 ml
+Melt the butter or warm 2 tbsp oil. Cook the sliced leeks and onion gently for 10 minutes.|Add the diced potatoes, stock cube and 1 litre water. Simmer for 15 minutes until soft.|Blend until smooth.|Stir in the cream and season with salt and pepper.
+Chicken pie with mash|British|L|70|4|mince=500 g;potato=6;onion=1;carrot=2;stock=1;?tomatopaste=1 tbsp;?peas=100 g;?butter=30 g;?milk=50 ml;?cheese=50 g
+Heat the oven to 200°C, or 180°C fan. Fry the chopped onion and carrots in 1 tbsp oil for 8 minutes.|Add the chicken mince and cook until no pink is left. Stir in the tomato purée, stock cube and 300 ml water. Simmer for 20 minutes and add the peas.|Boil the potatoes until soft and mash with the butter and milk.|Put the mince in an oven dish, top with mash and cheese and bake for 25 minutes until golden.
+Cauliflower cheese|British|L|45|4|cauliflower=1;milk=500 ml;flour=40 g;butter=40 g;cheese=120 g;?mustard=1 tsp
+Heat the oven to 200°C, or 180°C fan. Boil the cauliflower florets for 5 minutes and drain well.|Melt the butter, stir in the flour for 1 minute, then whisk in the milk a little at a time.|Simmer for 4 minutes until thick. Stir in the mustard and most of the cheese.|Pour over the cauliflower, top with the rest of the cheese and bake for 22 minutes.
+Sausage and apple traybake|British|L|50|4|sausage=8;potato=4;apple=2;onion=2;?carrot=2;?mustard=1 tbsp;?honey=1 tbsp;?herbs=1 tsp
+Heat the oven to 200°C, or 180°C fan. Toss the potato wedges, carrots and onion wedges with 2 tbsp oil, herbs and salt in a large tin.|Roast for 15 minutes. Add the sausages and roast for 15 minutes more.|Add the apple wedges and brush with the mustard and honey.|Roast for 15 minutes until the sausages are cooked through with no pink inside.
+Bubble and squeak|British|B|30|3|potato=4;cabbage=200 g;?onion=1;?butter=20 g;?egg=3
+Boil the potatoes until soft, adding the shredded cabbage for the last 4 minutes. Drain and mash roughly.|Fry the sliced onion in the butter or 1 tbsp oil until soft and mix in. Season well.|Press the mix into a hot oiled pan and cook for 6 minutes on each side until crisp.|Serve with a fried egg on top.
+Full veggie breakfast|British|B|25|2|egg=2;mushroom=150 g;tomato=2;bread=2 slices;bakedbeans=1 tin;?spinach=1 handful
+Fry the mushrooms and halved tomatoes in 1 tbsp oil for 8 minutes.|Warm the baked beans in a small pan.|Wilt the spinach in the mushroom pan, then push it aside and fry the eggs.|Toast the bread and serve everything together.
+Fish pie|British|L|60|4|whitefish=500 g;potato=6;milk=400 ml;flour=35 g;butter=60 g;peas=100 g;?leek=1;?cheese=60 g;?salmon=1 fillet
+Heat the oven to 200°C, or 180°C fan. Boil the potatoes and mash with a third of the butter.|Soften the sliced leek in the rest of the butter for 5 minutes. Stir in the flour, then whisk in the milk until thick.|Fold in the white fish, salmon and peas in an oven dish.|Top with the mash and cheese. Bake for 30 minutes until piping hot and the fish flakes.
+Shakshuka|Middle Eastern|B|30|2|egg=4;tinnedtomato=1 tin;pepper=1;onion=1;garlic=2 cloves;groundcumin=1 tsp;?paprika=1 tsp;?chillipowder=0.25 tsp;?feta=60 g;?coriander=1 tbsp
+Fry the sliced onion and pepper in 2 tbsp oil for 10 minutes. Add the garlic, ground cumin, paprika and chilli powder for 1 minute.|Add the tinned tomatoes and 0.5 tsp salt. Simmer for 8 minutes until thick.|Make four hollows and crack in the eggs. Cover and cook for 6 to 8 minutes until the whites are set.|Top with feta and coriander.
+Chickpea and feta couscous|Middle Eastern|L|15|3|couscous=200 g;chickpeas=1 tin;feta=100 g;cucumber=0.5;tomato=2;lemon=1;?mint=2 tbsp;?raisins=30 g
+Cover the couscous with 250 ml boiling water, add 0.5 tsp salt, cover and leave for 5 minutes.|Fluff with a fork and stir in 2 tbsp oil and the lemon juice.|Fold in the drained chickpeas, diced cucumber, tomatoes, raisins and mint.|Crumble over the feta.
+Lentil soup|Middle Eastern|L|35|4|redlentils=200 g;onion=1;carrot=2;garlic=2 cloves;groundcumin=2 tsp;stock=1;?lemon=1;?turmeric=0.5 tsp
+Fry the chopped onion and carrots in 2 tbsp oil for 8 minutes. Add the garlic, ground cumin and turmeric for 1 minute.|Add the rinsed red lentils, stock cube and 1.2 litres water. Simmer for 20 minutes until soft.|Blend until smooth, or leave it chunky.|Stir in lemon juice and season.
+Spiced lamb and chickpeas|Middle Eastern|L|100|4|lamb=600 g;chickpeas=1 tin;onion=2;tinnedtomato=1 tin;garlic=3 cloves;cinnamon=1 stick;groundcumin=2 tsp;?raisins=40 g;?stock=1
+Brown the diced lamb in 2 tbsp oil in batches and lift it out.|Soften the sliced onions in the same pan for 8 minutes. Add the garlic, ground cumin and cinnamon for 1 minute.|Return the lamb with the tinned tomatoes, stock cube and 400 ml water. Cover and simmer gently for 1 hour 10 minutes until tender.|Add the drained chickpeas and raisins and cook for 10 minutes.
+Roast aubergine with yoghurt|Middle Eastern|L|40|2|aubergine=2;yoghurt=150 g;garlic=1 clove;lemon=0.5;?paprika=0.5 tsp;?mint=1 tbsp;?chickpeas=1 tin
+Heat the oven to 210°C, or 190°C fan. Halve the aubergines, score the flesh and brush with 2 tbsp oil and salt.|Roast for 30 minutes until very soft. Add the drained chickpeas to the tray for the last 15 minutes.|Mix the yoghurt with the grated garlic and lemon juice.|Spoon over the aubergine with paprika and mint.
+Greek style salad|Middle Eastern|S|10|2|cucumber=1;tomato=3;feta=100 g;?onion=0.5;?pepper=1;?herbs=0.5 tsp;?lemon=0.5
+Cut the cucumber, tomatoes and pepper into chunks and slice the onion thinly.|Toss with 2 tbsp oil, lemon juice, dried herbs and a pinch of salt.|Top with the feta.
+Porridge with banana|British|B|10|1|oats=50 g;milk=300 ml;banana=1;?honey=1 tsp;?cinnamon=1 pinch;?peanutbutter=1 tbsp
+Put the oats and milk in a pan with a pinch of salt.|Simmer gently for 4 to 5 minutes, stirring, until creamy.|Top with sliced banana, honey, cinnamon and peanut butter.
+Banana oat pancakes|British|B|15|2|banana=2;egg=2;oats=60 g;?cinnamon=0.5 tsp;?berries=1 handful;?honey=2 tsp
+Mash the bananas well, then beat in the eggs, oats and cinnamon. Leave for 5 minutes.|Heat a little oil or butter in a pan. Cook small spoonfuls for 2 minutes on each side until set and golden.|Serve with berries and honey.
+Pancakes|British|D|20|3|flour=100 g;egg=2;milk=300 ml;?lemon=1;?butter=10 g;?berries=1 handful
+Whisk the flour, eggs and a splash of the milk until smooth, then whisk in the rest of the milk.|Heat a little butter or oil in a frying pan and pour in a thin layer of batter.|Cook for 1 minute, flip and cook for 30 seconds. Repeat.|Serve with lemon and sugar, or berries.
+Apple crumble|British|D|50|4|apple=5;flour=150 g;butter=90 g;?oats=40 g;?cinnamon=1 tsp
+Heat the oven to 190°C, or 170°C fan. Peel and slice the apples into an oven dish with 2 tbsp sugar and the cinnamon.|Rub the butter into the flour until it looks like crumbs. Stir in 75 g sugar and the oats.|Scatter over the apples and bake for 35 to 40 minutes until golden and bubbling.
+Mango lassi|Indian|D|5|2|mango=1;yoghurt=250 g;?milk=100 ml;?cardamom=2;?honey=1 tsp
+Blend the mango flesh, yoghurt, milk, honey and crushed cardamom seeds until smooth.|Add cold water if you like it thinner.|Serve chilled.
+Suji halwa|Indian|D|20|4|semolina=120 g;ghee=60 g;?cardamom=4;?cashews=30 g;?raisins=30 g
+Heat 350 ml water with 100 g sugar until dissolved. Keep it hot.|Melt the ghee and fry the cashews and raisins for 1 minute. Lift them out.|Add the semolina and stir over a low heat for 7 minutes until golden.|Pour in the hot syrup carefully, as it will splutter. Stir until thick, then add the crushed cardamom, nuts and raisins.
+Rice kheer|Indian|D|45|4|rice=60 g;milk=1 litre;?cardamom=4;?raisins=30 g;?cashews=30 g
+Rinse the rice and put it in a heavy pan with the milk.|Simmer gently for 35 minutes, stirring often so it does not catch.|Stir in 70 g sugar, the crushed cardamom, raisins and cashews. Cook for 5 minutes until creamy.|Serve warm or chilled.
+Mug brownie|British|D|5|1|flour=3 tbsp;cocoa=2 tbsp;milk=3 tbsp;?chocolate=2 squares
+Mix the flour, cocoa, 2 tbsp sugar and a pinch of salt in a large mug.|Stir in the milk and 2 tbsp oil until smooth. Push in the dark chocolate.|Microwave on high for 60 to 80 seconds until just set. The middle will be very hot, so wait 2 minutes.
+Berry yoghurt pots|British|D|5|2|yoghurt=300 g;berries=150 g;?oats=30 g;?honey=2 tsp
+Toast the oats in a dry pan for 3 minutes until golden.|Crush half the berries.|Layer the yoghurt, berries and oats in two glasses and drizzle with honey.
+Chapatis|Indian|S|30|4|atta=250 g;?ghee=1 tbsp
+Mix the chapati flour with 0.5 tsp salt and about 160 ml warm water to a soft dough. Knead for 6 minutes and rest for 10 minutes.|Divide into 8 balls and roll each into a thin round.|Cook in a hot dry pan for 1 minute on each side until puffed with brown spots.|Brush with ghee and keep wrapped in a clean cloth.
+Chapati egg roll|Bengali|S|15|2|chapati=2;egg=2;onion=0.5;?cucumber=0.25;?chilli=1;?ketchup=1 tbsp;?lemon=0.25
+Slice the onion, cucumber and chilli thinly. Toss with the lemon juice and a pinch of salt.|Heat 1 tsp oil in a pan and pour in a beaten egg. Lay a chapati on top and press gently.|Cook for 1 to 2 minutes until the egg is set, then flip for 30 seconds.|Fill with the onion mix and ketchup and roll up tightly. Repeat.
+Paneer wrap|Indian|S|20|2|paneer=200 g;tortilla=2;yoghurt=3 tbsp;?onion=0.5;?mint=2 tbsp;?lettuce=1 handful;?garam=0.5 tsp;?turmeric=0.25 tsp
+Toss the paneer strips with the garam masala, turmeric, a pinch of salt and 1 tbsp oil.|Fry for 5 minutes until golden.|Mix the yoghurt with the chopped mint.|Fill the warm wraps with the paneer, sliced onion, lettuce and yoghurt.
+Tuna and sweetcorn sandwich|British|S|10|2|tuna=1 tin;sweetcorn=4 tbsp;mayo=2 tbsp;bread=4 slices;?cucumber=0.25;?lettuce=1 handful
+Drain the tuna and mix with the sweetcorn, mayonnaise and black pepper.|Slice the cucumber.|Fill the bread with the tuna mix, cucumber and lettuce.
+Coconut chickpea curry|Indian|L|30|4|chickpeas=2 tins;coconutmilk=1 tin;onion=1;garlic=3 cloves;ginger=1 tbsp;turmeric=1 tsp;groundcoriander=2 tsp;?spinach=150 g;?garam=1 tsp;?lemon=0.5
+Fry the chopped onion in 2 tbsp oil for 8 minutes. Add the garlic, ginger, turmeric and ground coriander for 1 minute.|Add the coconut milk, drained chickpeas and 1 tsp salt. Simmer for 12 minutes.|Wilt in the spinach.|Finish with garam masala and lemon.
+Keema matar|Indian|L|35|4|mince=500 g;peas=150 g;onion=1;garlic=3 cloves;ginger=1 tbsp;tomato=2;groundcumin=1 tsp;groundcoriander=2 tsp;garam=1 tsp;?turmeric=0.5 tsp;?chillipowder=0.5 tsp;?coriander=2 tbsp
+Fry the chopped onion in 2 tbsp oil for 8 minutes until golden. Add the garlic and ginger for 1 minute.|Add the chicken mince and cook, breaking it up, until there is no pink left.|Stir in the ground cumin, ground coriander, turmeric and chilli powder, then the chopped tomatoes and 1 tsp salt. Cook for 6 minutes.|Add the peas and 100 ml water. Simmer for 8 minutes.|Stir in the garam masala and top with fresh coriander.`;
+const CATS=[],I={};for(const l of ING.trim().split('\n')){if(l[0]==='#'){CATS.push({name:l.slice(1),ids:[]});continue}const[id,name,fl,al]=l.split('|');I[id]={id,name,cat:CATS.length-1,fl:new Set(fl.split(',').filter(Boolean)),al:(al||'').split(',').filter(Boolean)};CATS[CATS.length-1].ids.push(id)}
+const SPICE=CATS.length-1,low=t=>t.charAt(0).toLowerCase()+t.slice(1);
+const ONE={tomato:'tomato',potato:'potato',carrot:'carrot',pepper:'pepper',mushroom:'mushroom',leek:'leek',greenbeans:'green bean',peas:'pea',sweetpotato:'sweet potato',prawns:'prawn',chickpeas:'chickpea',egg:'egg',pumpkin:'pumpkin',springonion:'spring onion',kidney:'kidney bean',onion:'onion',chilli:'green chilli',apple:'apple',banana:'banana',chapati:'chapati',tortilla:'wrap'};
+const sg=id=>ONE[id]||nm(id);
+const nm=id=>low(I[id].name.replace(/ \(.*\)/,''));
+const parseQ=t=>{const m=t.match(/^([\d.]+) ?(.*)$/);return[+m[1],m[2]]};
+const RECIPES=(()=>{const L=REC.trim().split('\n'),o=[];for(let i=0;i<L.length;i+=2){const[name,cuisine,meal,min,serves,ing]=L[i].split('|');o.push({name,cuisine,meal,min:+min,serves:+serves,ing:ing.split(';').map(x=>{const opt=x[0]==='?',[id,q]=x.slice(opt?1:0).split('=');return{id,opt,q:parseQ(q)}}),steps:L[i+1].split('|')})}return o})();
+const DIETS={all:'Anything',fish:'Fish, no meat',veg:'Vegetarian',vegnoegg:'Vegetarian, no egg',vegan:'Vegan'};
+const NO={all:[],fish:['m'],veg:['m','f','sh'],vegnoegg:['m','f','sh','e'],vegan:['m','f','sh','e','d','h']};
+const AVOID={d:'Milk',e:'Egg',g:'Gluten',n:'Nuts',p:'Peanuts',s:'Soya',f:'Fish',sh:'Shellfish',mu:'Mustard',c:'Celery',pork:'Pork'};
+const ALLERGEN=['d','e','g','n','p','s','f','sh','mu','c'];
+const banned=s=>new Set([...NO[s.diet],...s.avoid]);
+const okIng=(id,b)=>![...I[id].fl].some(f=>b.has(f));
+/* ---------- dishes put together from whatever is there ---------- */
+const pickN=(r,a,n)=>{a=a.slice();const o=[];while(a.length&&o.length<n)o.push(a.splice(Math.floor(r()*a.length),1)[0]);return o};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const Cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const AMT={onion:'1',carrot:'1',pepper:'1',courgette:'1',aubergine:'1',leek:'1',tomato:'2',potato:'2',sweetpotato:'1',broccoli:'1',cauliflower:'0.5',cabbage:'150 g',mushroom:'150 g',spinach:'100 g',greenbeans:'100 g',peas:'100 g',sweetcorn:'100 g',okra:'150 g',pumpkin:'250 g',springonion:'3',chicken:'300 g',prawns:'200 g',tofu:'280 g',paneer:'200 g',salmon:'2 fillets',whitefish:'300 g',egg:'4',chickpeas:'1 tin',kidney:'1 tin',garlic:'2 cloves',ginger:'1 tbsp',soy:'2 tbsp',rice:'150 g',noodles:'150 g',pasta:'200 g',couscous:'150 g',stock:'1',tinnedtomato:'1 tin',coconutmilk:'1 tin',cheese:'60 g',feta:'80 g',mozzarella:'100 g',lemon:'0.5',tortilla:'4',chapati:'4',yoghurt:'3 tbsp',chilli:'1',redlentils:'120 g',turmeric:'0.5 tsp',groundcumin:'1 tsp',groundcoriander:'1 tsp',garam:'0.5 tsp',herbs:'1 tsp',paprika:'1 tsp',cuminseed:'1 tsp',lamb:'300 g',bread:'4 slices',avocado:'1',cucumber:'0.5',lettuce:'1 handful',honey:'1 tsp'};
+const mk=(name,cuisine,meal,min,serves,ids,steps,opt=[])=>({name:Cap(name),cuisine,meal,min,serves,built:true,ing:[...new Set(ids)].map(id=>({id,opt:opt.includes(id),q:parseQ(AMT[id]||'1')})),steps:steps.filter(Boolean)});
+const HARD=['potato','sweetpotato','carrot','cauliflower','pumpkin'],SOFT=['pepper','courgette','mushroom','broccoli','cabbage','spinach','greenbeans','peas','sweetcorn','okra','leek','aubergine'];
+const COOK={chicken:'Cook the bite-size chicken pieces for 7 to 8 minutes, until there is no pink left in the thickest piece.',prawns:'Cook the prawns for 3 to 4 minutes until pink all the way through.',tofu:'Fry the cubed tofu for 6 minutes until golden.',paneer:'Fry the cubed paneer for 4 minutes until golden.',chickpeas:'Fry the drained chickpeas for 3 minutes.',kidney:'Warm the drained kidney beans through.',egg:'Scramble the beaten eggs until set.'};
+function builds(s,r){
+ const b=banned(s),h=[...s.have].filter(id=>okIng(id,b)),has=id=>h.includes(id),any=(a,n)=>pickN(r,a.filter(has),n),o=[],arom=['garlic','ginger','chilli'].filter(has);
+ const pro=any(['chicken','prawns','tofu','paneer','egg','chickpeas'],1)[0];
+ const v=any(SOFT.filter(x=>x!=='aubergine').concat('carrot'),3);
+ if(has('soy')&&v.length>=2){const base=any(['rice','noodles'],1)[0];o.push(mk(`${pro?sg(pro)+' and ':''}${sg(v[0])} stir fry`.replace(/ \(.*?\)/,''),'Chinese and Asian','L',20,2,[...(pro?[pro]:[]),...v,...arom,'soy',...(base?[base]:[])],[base&&`Cook the ${nm(base)} by the packet instructions and drain.`,'Slice the vegetables thinly so they cook at the same speed.',pro&&`Heat 1 tbsp oil in a wide pan. ${COOK[pro]} Lift out.`,`Heat 1 tbsp oil until very hot. Stir fry the ${list([...arom,...v].map(nm))} for 4 to 5 minutes until just tender.`,`Add the soy sauce, a splash of water${pro?` and the ${nm(pro)}`:''}. Toss until steaming hot${base?` and serve with the ${nm(base)}`:''}.`]))}
+ const cv=any(HARD.concat(SOFT),3),liq=any(['tinnedtomato','coconutmilk'],1)[0],sp=['turmeric','groundcumin','groundcoriander','garam'].filter(has),cp=any(['chicken','paneer','tofu','chickpeas','kidney','prawns'],1)[0];
+ if(has('onion')&&liq&&sp.length>=2&&(cv.length>=2||cp&&cv.length)){o.push(mk(`${cp?sg(cp)+' and ':''}${sg(cv[0])} curry`,'Indian','L',40,3,['onion',...arom,...(cp?[cp]:[]),...cv,liq,...sp],[`Fry the chopped onion in 2 tbsp oil for 8 minutes until golden.${arom.length?` Add the ${list(arom.map(nm))} for 1 minute.`:''}`,`Stir in the ${list(sp.map(nm))} for 30 seconds.`,cp==='chicken'||cp==='tofu'||cp==='paneer'?`${COOK[cp]}`:'',`Add the ${liq==='tinnedtomato'?'tinned tomatoes':'coconut milk'}, 1 tsp salt, 150 ml water and the ${list(cv.map(nm))} in small pieces. Cover and simmer for 18 to 20 minutes until everything is soft.`,cp==='prawns'?COOK.prawns.replace('Cook the','Add the').replace(' for 3',' and cook for 3'):cp==='chickpeas'||cp==='kidney'?`Add the drained ${nm(cp)} and simmer for 5 minutes.`:'']))}
+ const tv=any(['potato','sweetpotato','carrot','pepper','courgette','aubergine','broccoli','cauliflower','pumpkin','onion'],4),tp=any(['chicken','salmon','feta','chickpeas'],1)[0],ts=['herbs','paprika','groundcumin'].filter(has).slice(0,1);
+ if(tv.length>=3){o.push(mk(`Roast ${sg(tv[0])}${tp?`, ${sg(tv[1])} and ${sg(tp)}`:` and ${sg(tv[1])}`} traybake`,'Mix and match','L',50,3,[...tv,...(tp?[tp]:[]),...ts,...(has('lemon')?['lemon']:[])],[`Heat the oven to 200°C, or 180°C fan. Cut the ${list(tv.map(nm))} into even pieces, with the hard vegetables smallest.`,`Toss with 3 tbsp oil${ts.length?`, the ${nm(ts[0])}`:''} and 1 tsp salt in a large tin.`,tp==='chicken'?'Add the chicken pieces and roast for 35 to 40 minutes, turning once, until the juices run clear and there is no pink.':tp==='salmon'?'Roast for 25 minutes. Add the salmon and roast for 12 to 14 minutes until it flakes easily.':'Roast for 35 to 40 minutes, turning once, until golden.',tp==='feta'?'Crumble over the feta.':tp==='chickpeas'?'Stir in the drained chickpeas for the last 15 minutes.':'',has('lemon')&&'Squeeze over the lemon.'],['lemon']))}
+ const sv=any(['carrot','potato','sweetpotato','pumpkin','broccoli','cauliflower','leek','spinach','peas','courgette','tomato'],3);
+ if(has('stock')&&sv.length>=2){const e=['onion','garlic','redlentils'].filter(has);o.push(mk(`${sg(sv[0])} and ${sg(sv[1])} soup`,'Mix and match','L',35,3,[...sv,...e,'stock'],[`${has('onion')?'Fry the chopped onion':'Warm the chopped vegetables'} in 1 tbsp oil for 6 minutes.${has('garlic')?' Add the garlic for 1 minute.':''}`,`Add the ${list(sv.map(nm))} in small pieces${has('redlentils')?', the rinsed red lentils':''}, the stock cube and 1 litre water.`,'Simmer for 20 minutes until completely soft.','Blend until smooth or leave it chunky. Season with salt and pepper.']))}
+ const pv=any(SOFT.concat('tomato'),2),pc=any(['cheese','feta','mozzarella'],1)[0];
+ if(has('pasta')&&pv.length>=2)o.push(mk(`${sg(pv[0])} and ${sg(pv[1])} pasta`,'Italian','L',25,2,['pasta',...pv,...(has('garlic')?['garlic']:[]),...(pc?[pc]:[]),...(has('lemon')?['lemon']:[])],['Cook the pasta in salted boiling water. Save a cup of the water before you drain it.',`Fry the chopped ${list(pv.map(nm))} in 2 tbsp oil for 8 to 10 minutes until soft.${has('garlic')?' Add the garlic for the last minute.':''}`,`Toss with the pasta and a splash of the water${has('lemon')?' and a squeeze of lemon':''}.`,pc&&`Top with the ${nm(pc)}.`],['lemon']));
+ const wr=any(['tortilla','chapati'],1)[0],wp=any(['egg','paneer','chickpeas','chicken','tofu'],1)[0],wv=any(['lettuce','cucumber','tomato','carrot','pepper','avocado','onion'],3);
+ if(wr&&wp&&wv.length>=2)o.push(mk(`${sg(wp)} and ${sg(wv[0])} wraps`,'Mix and match','S',15,2,[wr,wp,...wv,...(has('yoghurt')?['yoghurt']:[])],[`Heat 1 tbsp oil in a pan. ${COOK[wp]}`,`Slice the ${list(wv.map(nm))} thinly.`,`Warm the ${nm(wr)} in a dry pan for 20 seconds on each side.`,`Fill with the ${list([wp,...wv].map(nm))}${has('yoghurt')?' and a spoonful of yoghurt':''}, then roll up.`],['yoghurt']));
+ const fv=any(['onion','spinach','mushroom','pepper','potato','courgette','peas','tomato','springonion'],3),fc=any(['cheese','feta'],1)[0];
+ if(has('egg')&&fv.length>=2)o.push(mk(`${sg(fv[0])} and ${sg(fv[1])} frittata`,'Mix and match','B',25,2,['egg',...fv,...(fc?[fc]:[])],[`Chop the ${list(fv.map(nm))} small. Fry in 1 tbsp oil for 8 to 10 minutes until soft${fv.includes('potato')?', starting with the potatoes':''}.`,`Beat the eggs with a pinch of salt and pepper${fc?` and the ${nm(fc)}`:''}, then pour over the vegetables.`,'Cook on a low heat for 6 minutes. Finish under a hot grill for 2 to 3 minutes until fully set in the middle.']));
+ return o.filter(x=>x.ing.every(i=>okIng(i.id,b)))}
+/* ---------- choose what to suggest ---------- */
+function suggest(s,r){
+ const b=banned(s),fit=x=>(s.meal==='all'||x.meal===s.meal)&&(s.cuisine==='all'||x.cuisine===s.cuisine)&&(!s.time||x.min<=s.time);
+ const rate=x=>{const ing=x.ing.filter(i=>okIng(i.id,b)||!i.opt);if(ing.some(i=>!okIng(i.id,b)))return null;const need=ing.filter(i=>!i.opt),miss=need.filter(i=>!s.have.has(i.id)),main=ing.filter(i=>I[i.id].cat!==SPICE&&s.have.has(i.id)).length;return{...x,ing,skip:x.ing.filter(i=>i.opt&&!okIng(i.id,b)),miss,main,share:1-miss.length/need.length}};
+ const all=[...RECIPES,...builds(s,r)].filter(fit).map(rate).filter(x=>x&&x.main>0);
+ const sc=x=>x.main+r()*2.2+(x.built?0:.8);
+ const top=a=>a.map(x=>[sc(x),x]).sort((p,q)=>q[0]-p[0]).map(x=>x[1]);
+ return{now:top(all.filter(x=>!x.miss.length)),near:top(all.filter(x=>x.miss.length&&x.miss.length<=2&&x.share>=.5)).sort((p,q)=>p.miss.length-q.miss.length)}}
+const FR={0.25:'¼',0.5:'½',0.75:'¾'};
+function amount([n,u],k){let v=n*k;if(/^(g|ml)$/.test(u)&&v>=1000)return`${+(v/1000).toFixed(2)} ${u==='g'?'kg':'litres'}`;if(/^(g|ml)$/.test(u))v=v<20?Math.round(v):Math.round(v/5)*5;else v=Math.max(.25,Math.round(v*4)/4);const w=Math.floor(v),f=v-w,t=/^(g|ml|litre)$/.test(u)?''+v:(w||'')+(FR[f]||(f?String(f).slice(1):''));let un=u;if(v>1&&/^(tin|clove|slice|handful|stick|fillet|square|litre)$/.test(u))un=u+'s';if(v<=1&&/^(tins|cloves|slices|handfuls|sticks|fillets|squares|litres)$/.test(u))un=u.slice(0,-1);return`${t}${un?' '+un:''}`}
+/* ---------- pictures: each ingredient is a simple shape in its own colours ---------- */
+const LF='#3f9a4f',DK='#20603a';
+const c_=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,e_=(x,y,a,b,f,t='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${t?` transform="rotate(${t} ${x} ${y})"`:''}/>`,p_=(d,f)=>`<path d="${d}" fill="${f}"/>`,l_=(d,s,w)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,b_=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const leaf=(x,y,t,f,s=1)=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${s})">${p_('M0 0C-9 -8 -8 -20 0 -27C8 -20 9 -8 0 0Z',f)}${l_('M0 0V-19','#ffffff70',1.4)}</g>`;
+const dots=(f,g,n=17)=>{let o='';for(let i=0;i<n;i++){const a=i*2.4,r=3.6*Math.sqrt(i);o+=e_((24+r*Math.cos(a)).toFixed(1),(20+r*.62*Math.sin(a)).toFixed(1),2.9,2.1,i%3?f:g,(i*47)%180)}return o};
+const SH={
+round:(a,b)=>c_(24,27,16,a)+e_(18,21,4,2.6,'#ffffff66',-35)+leaf(24,14,38,b||LF,.42)+leaf(24,14,-38,b||LF,.42),
+onion:(a,b)=>p_('M24 7C26 14 41 17 41 29C41 38 33 42 24 42S7 38 7 29C7 17 22 14 24 7Z',a)+l_('M24 13C17 21 17 34 24 41M24 13C31 21 31 34 24 41',b,1.6),
+garlic:()=>p_('M24 6C25 15 40 18 40 30C40 38 33 42 24 42S8 38 8 30C8 18 23 15 24 6Z','#f3ecdf')+l_('M24 14C18 22 18 34 22 41M24 14C30 22 30 34 26 41','#c9b9c9',1.6),
+ginger:(a,b)=>e_(24,27,16,9,a,-18)+e_(14,18,6,9,a,-30)+e_(35,17,5,8,a,25)+e_(33,35,7,5,a,20)+l_('M17 27q4 3 8 1M29 22q3 2 6 0',b,1.5),
+potato:(a,b)=>e_(24,26,18,13,a,-14)+c_(17,24,1.5,b)+c_(28,20,1.5,b)+c_(31,30,1.5,b)+c_(21,32,1.3,b),
+root:(a)=>leaf(30,15,30,LF,.55)+leaf(30,15,-5,LF,.6)+leaf(31,16,62,LF,.5)+p_('M35 13C40 18 38 23 33 27L9 42C6 43 5 41 7 38L21 16C25 10 31 9 35 13Z',a)+l_('M27 17l4 4M20 25l4 4M15 32l3 3','#00000026',1.7),
+long:(a,b)=>`<g transform="rotate(-38 24 24)">${b_(4,16,40,15,7.5,a)}${l_('M10 21H37M12 26H34',b,1.5)}${b_(42,20.5,5,6,2,DK)}</g>`,
+beans:(a)=>l_('M8 14C17 25 28 28 41 25',a,5)+l_('M7 24C17 35 29 37 42 34',a,5)+l_('M12 8C20 17 31 20 40 16',a,5),
+okra:(a)=>[[-32,0],[-32,13]].map(([t,y])=>`<g transform="translate(0 ${y-5}) rotate(${t} 24 24)">${p_('M7 24C14 17 30 17 43 24C30 31 14 31 7 24Z',a)}${l_('M13 24H37','#ffffff66',1.4)}${b_(4,20.5,6,7,2,DK)}</g>`).join(''),
+leafy:(a,b)=>leaf(24,42,-34,b,1.05)+leaf(24,42,34,b,1.05)+leaf(24,43,0,a,1.35),
+herb:(a)=>l_('M24 43V16M24 32L14 24M24 32L34 24',DK,2)+leaf(24,19,0,a,.62)+leaf(15,26,-48,a,.62)+leaf(33,26,48,a,.62)+leaf(22,36,-70,a,.5)+leaf(26,36,70,a,.5),
+floret:(a,b)=>p_('M18 28H30L32 43H16Z',b)+c_(14,22,8,a)+c_(34,22,8,a)+c_(24,15,9.5,a)+c_(24,26,8.5,a)+c_(20,17,2.4,'#ffffff55')+c_(31,20,2.4,'#ffffff55'),
+cabbage:(a,b)=>c_(24,25,18,b)+p_('M24 9C12 14 10 32 24 42C38 32 36 14 24 9Z',a)+l_('M24 13V40M24 24l-7-6M24 24l7-6M24 33l-8-6M24 33l8-6','#ffffffa0',1.7),
+pepper:(a)=>p_('M24 15C18 10 8 14 9 26C10 37 15 43 19 42C22 41 22 41 24 41S26 41 29 42C33 43 38 37 39 26C40 14 30 10 24 15Z',a)+l_('M24 16V39','#00000022',2)+l_('M24 15C24 10 26 7 29 6',DK,3.4)+e_(15,22,2.4,5,'#ffffff55',12),
+aubergine:(a)=>`<g transform="rotate(38 24 24)">${p_('M24 9C31 12 38 23 37 33C36 41 30 45 24 45S12 41 11 33C10 23 17 12 24 9Z',a)}${p_('M15 14C20 5 28 5 33 14C28 13 26 18 24 18S20 13 15 14Z',DK)}${e_(17,30,2.6,7,'#ffffff40',6)}</g>`,
+mushroom:(a,b)=>p_('M18 25H30L32 40C32 43 16 43 16 40Z','#f1e7d8')+p_('M5 27C5 14 14 7 24 7S43 14 43 27C43 30 5 30 5 27Z',a)+c_(17,17,2.6,b)+c_(28,14,2,b)+c_(33,22,2.4,b),
+corn:()=>{let o=b_(16,5,16,34,8,'#f5c22b');for(let y=0;y<6;y++)for(let x=0;x<3;x++)o+=c_(19.5+x*4.6,10+y*4.7,1.7,'#e0a013');return o+p_('M9 18C9 34 16 43 24 44C22 34 18 25 9 18Z',LF)+p_('M39 18C39 34 32 43 24 44C26 34 30 25 39 18Z',DK)},
+pumpkin:(a,b)=>e_(13,28,9,12,b)+e_(35,28,9,12,b)+e_(24,28,10,14,a)+l_('M24 14C24 9 26 7 29 7',DK,4),
+pod:()=>`<g transform="rotate(-28 24 24)">${p_('M3 24C12 11 36 11 45 24C36 37 12 37 3 24Z',LF)}${p_('M8 24C15 17 33 17 40 24C33 30 15 30 8 24Z',DK)}${[14,21,28,34.5].map(x=>c_(x,24,4,'#8ccf5a')).join('')}</g>`,
+stalks:(a)=>[-12,0,12].map(t=>`<g transform="rotate(${t} 24 44)">${b_(20.5,8,7,20,3,a)}${b_(20.5,24,7,19,3,'#eef3df')}</g>`).join('')+b_(12,31,24,4,2,'#a11d56'),
+chilli:(a)=>p_('M34 12C38 24 28 41 8 41C20 37 24 28 25 14C26 9 33 8 34 12Z',a)+l_('M30 11C30 7 33 5 36 5',DK,3.2),
+lemon:()=>e_(24,25,17,12.5,'#f6d232',-24)+e_(39.5,17.5,3.6,2.8,'#f6d232',-24)+e_(18,20,5,2.4,'#ffffff80',-28)+leaf(12,33,-110,LF,.45),
+banana:()=>p_('M10 8C10 27 21 38 41 37C43 37 43 41 41 42C19 46 4 31 6 9C6 6 10 6 10 8Z','#f6cf35')+p_('M10 8C12 24 22 34 40 35C22 38 8 26 8 9Z','#e0ae1c')+c_(8,7.5,2.2,'#6b4a18'),
+mango:()=>p_('M9 28C9 16 20 9 30 12C41 15 43 28 35 36C27 43 9 42 9 28Z','#f6a02c')+p_('M30 12C41 15 43 28 35 36C38 26 36 18 30 12Z','#dd4b2e')+leaf(29,13,55,LF,.5),
+berries:()=>c_(16,30,9,'#3d4f9f')+c_(32,31,9,'#c9244f')+c_(24,18,9,'#5b3a8e')+leaf(24,12,20,LF,.45)+c_(13.5,27,2,'#ffffff55')+c_(29.5,28,2,'#ffffff55')+c_(21.5,15,2,'#ffffff55'),
+avocado:()=>p_('M24 5C31 5 32 16 36 23C41 33 34 43 24 43S7 33 12 23C16 16 17 5 24 5Z','#2f6b3a')+p_('M24 10C28 10 29 18 32 24C36 32 31 39 24 39S12 32 16 24C19 18 20 10 24 10Z','#d8e68c')+c_(24,29,6.4,'#8a5a2c'),
+egg:()=>e_(17,28,11,14,'#e9c39d',-10)+e_(31,29,11,14,'#f8ead6',10)+e_(28,22,2.6,4.4,'#ffffffa0',12),
+drum:(a,b)=>p_('M30 29L40 39','none')+l_('M29 29L38 38','#f3ecdf',6)+c_(41,37,3.8,'#f3ecdf')+c_(37,41,3.8,'#f3ecdf')+e_(20,19,14,11.5,a,42)+e_(15,14,4,2.2,b,-45),
+heap:(a,b)=>dots(a,b,24)+p_('M6 24H42C42 36 34 43 24 43S6 36 6 24Z','#0d5c4b')+b_(4,22,40,4,2,'#1b7d67'),
+bacon:()=>[0,13].map(y=>l_(`M6 ${14+y}q6 -7 12 0t12 0t12 0`,'#c8434a',9)+l_(`M6 ${14+y}q6 -7 12 0t12 0t12 0`,'#f6cdbb',2.6)).join(''),
+sausage:()=>l_('M9 15C16 27 28 31 40 27','#b5603d',10)+l_('M8 29C15 39 27 42 38 38','#9c4d2f',9)+l_('M14 17q9 9 20 8','#ffffff45',2),
+fish:(a,b)=>p_('M4 24C11 11 27 10 35 21L45 13C43 21 43 27 45 35L35 27C27 38 11 37 4 24Z',a)+c_(12,22,2,'#10302b')+l_('M18 17q4 7 0 14M25 17q3 7 0 14',b,1.7),
+prawn:()=>l_('M37 13C22 7 9 17 11 29C12 37 20 41 28 38','#f08a63',10)+l_('M31 13l-3 7M20 14l2 7M12 25l7 0M16 35l5-5','#fff3ea',1.8)+p_('M27 33L38 32L35 38L38 43L27 43Z','#dc6440')+l_('M37 12L45 7M37 14L46 14','#dc6440',1.8),
+tin:(a,b)=>b_(9,9,30,33,3,'#b9c7cb')+b_(9,15,30,21,0,a)+e_(24,9.5,15,4.2,'#dfe8ea')+e_(24,9.5,11,2.7,'#a7b7bc')+c_(24,25.5,7,b)+l_('M13 18v15','#ffffff55',2),
+block:(a,b)=>p_('M6 19L24 11L42 19L24 27Z','#ffffff')+p_('M6 19L24 11L42 19L24 27Z',a)+p_('M6 19V33L24 41V27Z',b)+p_('M42 19V33L24 41V27Z',a)+p_('M42 19V33L24 41V27Z','#00000018'),
+wedge:()=>p_('M5 26L36 9C41 13 43 19 43 26Z','#ffd95e')+p_('M5 26H43V39H5Z','#f3b72a')+c_(16,33,3,'#d8951a')+c_(29,31,2.3,'#d8951a')+c_(35,36,2.6,'#d8951a')+c_(31,20,2.4,'#f3b72a'),
+bottle:(a,b)=>b_(19,4,10,7,2,b)+p_('M19 11H29V16C35 19 36 22 36 27V41C36 43 35 44 33 44H15C13 44 12 43 12 41V27C12 22 13 19 19 16Z',a)+b_(12,28,24,9,0,b)+l_('M16 23v17','#ffffff55',2),
+tub:(a,b)=>p_('M9 17H39L35 42H13Z',b)+b_(6,11,36,8,3,a)+e_(24,31,8,6,'#ffffffb0'),
+jar:(a,b)=>b_(14,5,20,8,2.5,b)+b_(10,13,28,30,6,'#e4eef0')+p_('M10 23C17 20 30 26 38 22V37C38 41 36 43 32 43H16C12 43 10 41 10 37Z',a)+l_('M15 18v19','#ffffff80',2.2),
+bag:(a,b)=>p_('M12 9L36 9L38 42C38 43 37 44 36 44H12C11 44 10 43 10 42Z',a)+p_('M11 5H37V13H11Z',b)+c_(24,28,8,'#ffffffc0')+l_('M24 34V23M24 27l-4-3M24 27l4-3M24 31l-4-3M24 31l4-3',b,1.6),
+bread:()=>p_('M8 21C3 11 14 8 24 8S45 11 40 21V38C40 40 39 41 37 41H11C9 41 8 40 8 38Z','#b8722e')+p_('M12 20C9 13 16 12 24 12S39 13 36 20V37H12Z','#f4d6a0'),
+flat:(a,b)=>e_(24,33,19,9,b)+e_(24,28,19,9,a)+e_(24,28,19,9,'#00000010')+e_(24,23,19,9,a)+c_(17,22,2.2,b)+c_(28,20,1.8,b)+c_(32,25,2.2,b)+c_(23,26,1.6,b),
+pasta:()=>[[-40,24,15],[25,16,30],[70,33,31]].map(([t,x,y])=>`<g transform="rotate(${t} ${x} ${y})">${b_(x-11,y-4.5,22,9,1.5,'#f2c14c')}${l_(`M${x-9} ${y}H${x+9}`,'#c98f1f',2)}</g>`).join(''),
+noodles:()=>l_('M9 14C20 6 28 22 39 14M9 20C20 12 28 28 39 20M9 26C20 18 28 34 39 26','#efc04a',3)+p_('M6 26H42C42 37 34 43 24 43S6 37 6 26Z','#a11d56')+b_(4,24,40,4,2,'#c43a74'),
+nuts:(a,b)=>[[-30,17,18],[35,32,22],[-5,22,35]].map(([t,x,y])=>`<g transform="rotate(${t} ${x} ${y})">${c_(x-5,y,6.4,a)}${c_(x+5,y,6,a)}${l_(`M${x-7} ${y}H${x+7}`,b,1.4)}</g>`).join(''),
+cashew:(a,b)=>[[17,18,-20],[33,22,60],[21,35,150]].map(([x,y,t])=>`<g transform="translate(${x} ${y}) rotate(${t})">${l_('M-7 -2C-5 6 5 6 7 -2',a,6.4)}${l_('M-6 -2C-4 4 4 4 6 -2',b,1.2)}</g>`).join(''),
+sticks:(a,b)=>[-24,0,24].map((t,i)=>`<g transform="rotate(${t+45} 24 24)">${b_(20,6,8,36,3,i===1?b:a)}${e_(24,7.5,4,2,'#5a3014')}</g>`).join(''),
+cube:(a,b)=>SH.block(a,b)+l_('M15 15l18 8M33 15L15 23','#ffffff80',1.6)};
+const PIC={onion:['onion','#c06a8f','#8d3c63'],garlic:['garlic'],ginger:['ginger','#d9ae72','#a87b41'],tomato:['round','#df3b2f'],potato:['potato','#cfa062','#94683a'],carrot:['root','#f0812b'],peas:['pod'],spinach:['leafy','#3f9a4f','#2a7540'],cauliflower:['floret','#f4ecd8','#a9cf86'],cabbage:['cabbage','#a5d17c','#68ab55'],pepper:['pepper','#e0432f'],aubergine:['aubergine','#5a2c6e'],courgette:['long','#4f9b46','#8cc56f'],mushroom:['mushroom','#c99a6b','#e6c7a2'],broccoli:['floret','#3f8f45','#8fc06a'],sweetcorn:['corn'],greenbeans:['beans','#58a845'],okra:['okra','#6bab49'],pumpkin:['pumpkin','#f08a24','#d96f15'],sweetpotato:['potato','#c9603f','#8b3621'],leek:['stalks','#5ea654'],cucumber:['long','#2f7d3f','#69b05b'],lettuce:['leafy','#8fcf5a','#64ab45'],springonion:['stalks','#46a35a'],chilli:['chilli','#3a9a42'],coriander:['herb','#4aa552'],mint:['herb','#2f9c74'],
+lemon:['lemon'],banana:['banana'],apple:['round','#d23a3f'],mango:['mango'],berries:['berries'],avocado:['avocado'],raisins:['heap','#5a2d4a','#7c4468'],egg:['egg'],chicken:['drum','#d98a4a','#f0b67f'],mince:['heap','#e2a08a','#c97f69'],lamb:['drum','#a94a3b','#d07a66'],bacon:['bacon'],sausage:['sausage'],whitefish:['fish','#9fc3cf','#6b98a6'],salmon:['fish','#f28d6b','#ffd2bd'],tuna:['tin','#2f78a8','#cfe5f1'],prawns:['prawn'],
+redlentils:['heap','#ee7b3c','#d65f24'],moong:['heap','#f3cf4a','#dbb02c'],chickpeas:['tin','#e0b04b','#f7e3ad'],kidney:['tin','#8e2230','#d9777f'],bakedbeans:['tin','#2a8f95','#f0813c'],tofu:['block','#f8f2e2','#e3d9c0'],milk:['bottle','#cfe3f3','#3f8fd0'],yoghurt:['tub','#3f8fd0','#dbeaf6'],butter:['block','#ffe07a','#f0c33f'],ghee:['jar','#f2b62d','#a56a12'],cheese:['wedge'],mozzarella:['round','#f7f3e8'],feta:['block','#e9f0f3','#c3d0d6'],paneer:['block','#fff8e6','#eadfbe'],cream:['tub','#a11d56','#f8dfe9'],
+rice:['heap','#fbf8ee','#e5dfca'],pasta:['pasta'],noodles:['noodles'],bread:['bread'],tortilla:['flat','#f3dcae','#d1a765'],chapati:['flat','#dcb27a','#a87741'],flour:['bag','#f5f1e6','#3f8fd0'],atta:['bag','#d9b27c','#8a5a2c'],oats:['heap','#e2c48f','#c9a568'],semolina:['bag','#f7e3a6','#d9781f'],poha:['heap','#f4ecd6','#dccfae'],gramflour:['bag','#f3cf57','#a97b0d'],couscous:['heap','#efd18a','#d9b45f'],
+tinnedtomato:['tin','#d2352c','#f7b9a8'],tomatopaste:['jar','#c22a22','#2c6b3a'],coconutmilk:['tin','#3f9a6c','#ffffff'],stock:['cube','#d8a83e','#b0802a'],soy:['bottle','#3a2116','#c8342c'],vinegar:['bottle','#d9c07a','#6b7f3a'],mustard:['jar','#e0a91b','#7a5a10'],ketchup:['bottle','#c8281f','#ffffff'],mayo:['jar','#faf3dc','#3f8fd0'],honey:['jar','#f0a21e','#7a4a10'],peanutbutter:['jar','#b9793a','#c8342c'],peanuts:['nuts','#d6a25c','#9b6a2c'],cashews:['cashew','#ecd3a2','#c7a468'],chocolate:['block','#6a3a20','#4a2513'],cocoa:['bag','#7a4526','#3e2112'],bakingpowder:['tin','#e9c23b','#ffffff'],cornflour:['bag','#fff6cf','#e0a013'],
+turmeric:['jar','#eeb012','#0d5c4b'],chillipowder:['jar','#c5301f','#0d5c4b'],cuminseed:['jar','#9c7440','#0d5c4b'],groundcumin:['jar','#b08850','#0d5c4b'],groundcoriander:['jar','#c2a868','#0d5c4b'],garam:['jar','#7a4a2a','#0d5c4b'],mustardseed:['jar','#3a2c24','#0d5c4b'],panchphoron:['jar','#a08032','#0d5c4b'],curryleaf:['herb','#2d7f3f'],bay:['leafy','#7c9a55','#5e7c3e'],cinnamon:['sticks','#a7632f','#c17c42'],cardamom:['okra','#a5bf7a'],paprika:['jar','#d9502a','#0d5c4b'],herbs:['jar','#6f8f4a','#0d5c4b']};
+const pic=id=>{const[s,...c]=PIC[id];return SH[s](...c)};
+const icon=id=>`<svg viewBox="0 0 48 48" aria-hidden="true">${pic(id)}</svg>`;
+const inner=(id,x,y,s,t=0,k='')=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${s/48}) translate(-24 -24)"><g${k?` class="${k}"`:''}>${pic(id)}</g></g>`;
+/* food sits in a spiral, so it never lines up like a grid */
+const spot=(i,n,R)=>{const a=i*2.39996+.6,r=n===1?0:R*Math.sqrt((i+.35)/n);return[r*Math.cos(a),r*Math.sin(a)]};
+const CLOTH={Indian:'#f7a93b',Bengali:'#e8604c',Italian:'#7fb069','Chinese and Asian':'#e5587a',Mexican:'#f4c430',British:'#7aa9d6','Middle Eastern':'#b58bd0','Mix and match':'#5bb8a4'};
+function plate(ids,cui){const n=Math.min(6,ids.length),bg=CLOTH[cui]||'#5bb8a4',s=[0,62,50,44,40,37,35][n]||60;let g='';for(let i=0;i<n;i++){const[x,y]=spot(i,n,33);g+=inner(ids[i],(150+x).toFixed(1),(75+y).toFixed(1),s,(i*37)%50-25)}
+ return`<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="150" fill="${bg}"/><path d="M0 24H300M0 126H300M46 0V150M254 0V150" stroke="#ffffff50" stroke-width="13"/>${e_(150,81,69,69,'#00000024')}${c_(150,75,69,'#ffffff')}${c_(150,75,53,'#eef3f2')}${g}${l_('M52 108V62M45 38V56Q45 62 52 62T59 56V38M52 38V60','#5a6b68',4)}${l_('M246 108V38Q257 46 256 72H246','#5a6b68',4)}</svg>`}
+/* ---------- page ---------- */
+const $=id=>document.getElementById(id),el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p))a in e?e[a]=b:e.setAttribute(a,b);e.append(...k);return e};
+const st={have:new Set(),meal:'all',cuisine:'all',time:0,diet:'all',avoid:[]};let res=null,shown={now:6,near:6},seen=[];
+const BASIC=['turmeric','chillipowder','cuminseed','groundcumin','groundcoriander','garam','herbs'];
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const save=()=>{try{localStorage.setItem('kitchen',JSON.stringify({have:[...st.have],diet:st.diet,avoid:st.avoid}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('kitchen')||'{}');(s.have||[]).forEach(i=>I[i]&&st.have.add(i));if(DIETS[s.diet])st.diet=s.diet;st.avoid=(s.avoid||[]).filter(a=>AVOID[a])}catch(e){}
+function stale(){document.body.classList.remove('done');$('out').hidden=true;res=null;const n=st.have.size;$('go').disabled=!n;$('count').textContent=n?`${n} thing${n>1?'s':''} in the pan${n<4?'. Add a few more.':''}`:'Your pan is empty';$('clear').hidden=!n;pan();tabs();save()}
+/* the pan fills with whatever is ticked, newest on top */
+let last=new Set();
+function pan(){const ids=[...st.have].sort((a,b)=>(I[b].cat===SPICE)-(I[a].cat===SPICE)),n=Math.min(14,ids.length),show=ids.slice(-n),sz=n<4?66:n<8?56:47;let g='';show.forEach((id,i)=>{const[x,y]=spot(i,n,n<4?48:74);g+=inner(id,(150+x).toFixed(1),(112+y).toFixed(1),sz,(i*43)%60-30,last.size&&!last.has(id)||(!last.size&&ids.length===1)?'drop':'')});last=new Set(ids);
+ const more=ids.length-n;$('pan').innerHTML=`<svg class="pan" viewBox="0 0 340 226" role="img" aria-label="A pan with ${ids.length} ingredients in it">${b_(238,96,100,30,15,'#8a4b2a')}${b_(238,96,100,11,8,'#a7633d')}${c_(322,111,5,'#fff')}${e_(150,120,107,104,'#00000022')}${c_(150,112,106,'#26343a')}${c_(150,112,96,'#38494f')}${c_(150,112,88,'#2c3b41')}${n?'':`<text x="150" y="108" text-anchor="middle" fill="#dcebe8" font-size="17" font-weight="600">Tick something</text><text x="150" y="131" text-anchor="middle" fill="#dcebe8" font-size="17" font-weight="600">to start</text>`}${g}${more>0?`${c_(238,34,22,'#a11d56')}<text x="238" y="40" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">+${more}</text>`:''}</svg>`}
+let tab=0;const SHORT=['Veg','Fruit','Egg, meat, fish','Beans','Dairy','Grains','Cupboard','Spices'];
+function tabs(){const had=document.activeElement&&document.activeElement.getAttribute('role')==='tab';$('tabs').replaceChildren(...CATS.map((c,k)=>{const n=c.ids.filter(i=>st.have.has(i)).length,b=el('button',{type:'button',id:'tab'+k},SHORT[k],...(n?[el('i',{textContent:n})]:[]));b.setAttribute('role','tab');b.setAttribute('aria-selected',k===tab);b.setAttribute('aria-controls','shelf');b.tabIndex=k===tab?0:-1;b.onclick=()=>open(k,true);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();open((tab+d+CATS.length)%CATS.length,true)}};return b}));if(had)$('tab'+tab).focus()}
+function open(k,focus){tab=k;const L=$('tabs').scrollLeft;shelves();tabs();const b=$('tab'+k);$('tabs').scrollLeft=L;if(focus)b.focus({preventScroll:true});const t=$('tabs');if(b.offsetLeft-t.offsetLeft<t.scrollLeft+20)t.scrollLeft=b.offsetLeft-t.offsetLeft-20;else if(b.offsetLeft-t.offsetLeft+b.offsetWidth>t.scrollLeft+t.clientWidth-20)t.scrollLeft=b.offsetLeft-t.offsetLeft+b.offsetWidth-t.clientWidth+20}
+function shelves(){const c=CATS[tab],kids=[];$('shelf').setAttribute('aria-labelledby','tab'+tab);
+ if(tab===SPICE){const b=el('button',{type:'button',className:'btn basics',textContent:'I have the basic spices'});b.onclick=()=>{BASIC.forEach(i=>st.have.add(i));shelves();stale()};kids.push(b)}
+ kids.push(el('div',{className:'items'},...c.ids.map(id=>{const i=el('input',{type:'checkbox',id:'i-'+id,checked:st.have.has(id)});i.onchange=()=>{toggle(id,i.checked)};const sp=el('span');sp.innerHTML=icon(id);sp.append(I[id].name);return el('label',{className:'tile'},i,sp)})));$('shelf').replaceChildren(...kids)}
+function toggle(id,on){on?st.have.add(id):st.have.delete(id);const L=$('tabs').scrollLeft;stale();$('tabs').scrollLeft=L}
+function radios(key,list){$(key).replaceChildren(...list.map(([v,t])=>{const i=el('input',{type:'radio',name:key,checked:st[key]===v});i.onchange=()=>{st[key]=v;stale()};return el('label',{className:'ch'},i,el('span',{textContent:t}))}))}
+radios('meal',[['all','Any'],['B','Breakfast'],['L','Main meal'],['S','Snack'],['D','Sweet or drink']]);
+radios('time',[[0,'Any'],[15,'15 min'],[30,'30 min'],[45,'45 min']]);
+$('cuisine').append(el('option',{value:'all',textContent:'Anything'}),...[...new Set(RECIPES.map(r=>r.cuisine))].sort().map(c=>el('option',{value:c,textContent:c})));
+$('cuisine').onchange=e=>{st.cuisine=e.target.value;stale()};
+$('diet').append(...Object.entries(DIETS).map(([v,t])=>el('option',{value:v,textContent:t})));$('diet').value=st.diet;$('diet').onchange=e=>{st.diet=e.target.value;stale()};
+$('avoid').append(...Object.entries(AVOID).map(([v,t])=>{const i=el('input',{type:'checkbox',checked:st.avoid.includes(v)});i.onchange=()=>{st.avoid=i.checked?[...st.avoid,v]:st.avoid.filter(x=>x!==v);stale()};return el('label',{className:'ch'},i,el('span',{textContent:t}))}));if(st.avoid.length)$('av').open=true;
+function find(){const q=$('q').value.trim().toLowerCase(),h=$('hits');if(!q){h.hidden=true;return[]}
+ const m=Object.values(I).map(x=>{const n=x.name.toLowerCase(),w=[n,...x.al];return[n.startsWith(q)||x.al.includes(q)?0:w.some(t=>t.startsWith(q))?1:w.some(t=>t.includes(q))?2:9,x]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]);
+ h.replaceChildren(...(m.length?m.map(x=>{const b=el('button',{type:'button'});b.innerHTML=icon(x.id);b.append((st.have.has(x.id)?'Take out ':'Add ')+low(x.name));b.onclick=()=>pick(x);return b}):[el('p',{textContent:'That one is not in the list. Try a simpler name.'})]));h.hidden=false;return m}
+function pick(x){toggle(x.id,!st.have.has(x.id));open(I[x.id].cat);$('q').value='';$('hits').hidden=true;$('q').focus()}
+$('q').oninput=find;$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const m=find();if(m[0])pick(m[0])}if(e.key==='Escape')$('hits').hidden=true};
+document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('hits').hidden=true});
+$('clear').onclick=()=>{st.have.clear();shelves();stale()};
+function card(x){
+ const c=el('article',{className:'card'}),b=el('button',{type:'button',className:'btn',textContent:'See recipe'});b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','See recipe for '+x.name);
+ const uses=x.ing.filter(i=>st.have.has(i.id)&&I[i.id].cat!==SPICE).map(i=>nm(i.id)).slice(0,5);
+ const pl=el('div',{className:'pl'}),need=x.ing.filter(i=>!i.opt),rest=x.ing.filter(i=>i.opt);pl.innerHTML=plate([...need,...rest].filter(i=>I[i.id].cat!==SPICE).map(i=>i.id),x.cuisine);
+ c.append(pl,el('div',{className:'hd'},el('h3',{textContent:x.name}),el('p',{className:'meta',textContent:`${x.min} minutes, ${x.cuisine}`}),el('p',{textContent:`Uses your ${list(uses)}.`}),...(x.miss.length?[el('p',{className:'need',textContent:`You also need ${list(x.miss.map(i=>nm(i.id)))}.`})]:[]),b));
+ let body;b.onclick=()=>{const o=!c.classList.contains('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'Close recipe':'See recipe';b.setAttribute('aria-label',b.textContent+' for '+x.name);if(o){body=body||recipe(x);c.append(body);c.scrollIntoView({block:'start',behavior:calm()})}else body.remove()};return c}
+function recipe(x){
+ let n=x.serves;const ul=el('ul'),out=el('output'),fill=()=>{out.textContent=`Serves ${n}`;ul.replaceChildren(...x.ing.map(i=>{const li=el('li');li.innerHTML=icon(i.id);li.append(el('span',{},el('b',{textContent:amount(i.q,n/x.serves)+' '}),(!i.q[1]&&i.q[0]*n/x.serves<=1?sg(i.id):nm(i.id))+(i.opt?' (optional)':''),...(!st.have.has(i.id)&&!i.opt?[el('span',{className:'need',textContent:' to buy'})]:[])));return li}))};fill();
+ const step=(d,t,l)=>{const b=el('button',{type:'button',textContent:t});b.setAttribute('aria-label',l);b.onclick=()=>{n=Math.min(12,Math.max(1,n+d));fill()};return b};
+ const al=ALLERGEN.filter(a=>x.ing.some(i=>I[i.id].fl.has(a))).map(a=>AVOID[a].toLowerCase());
+ const pr=el('button',{type:'button',className:'btn',textContent:'Print recipe'});pr.onclick=()=>{document.querySelectorAll('.card.open').forEach(o=>{if(!o.contains(pr))o.querySelector('.hd .btn').click()});print()};
+ const cp=el('button',{type:'button',className:'btn',textContent:'Copy shopping list'});cp.onclick=async()=>{const t=`For ${x.name}:\n`+x.miss.map(i=>`- ${amount(i.q,n/x.serves)} ${nm(i.id)}`).join('\n');try{await navigator.clipboard.writeText(t);cp.textContent='Copied'}catch(e){cp.textContent='Could not copy'}setTimeout(()=>cp.textContent='Copy shopping list',2000)};
+ return el('div',{className:'body'},el('div',{},el('div',{className:'sv'},step(-1,'−','Fewer servings'),out,step(1,'+','More servings')),ul),el('div',{},el('h4',{textContent:'Method'}),el('ol',{},...x.steps.map(t=>el('li',{textContent:t}))),
+  el('div',{className:'note'},...(x.skip.length?[el('p',{},el('b',{textContent:`Leave out the ${list(x.skip.map(i=>nm(i.id)))}`}),' to match your choices, even where the method mentions it.')]:[]),el('p',{textContent:al.length?`Contains ${list(al)}. Check your labels.`:'No common allergens in the usual versions. Check your labels.'}),el('p',{textContent:`The method is written for ${x.serves}, so adjust the oil, water, salt and cooking time if you change the servings.`})),
+  el('div',{className:'acts'},pr,...(x.miss.length?[cp]:[]))))}
+function show(){document.body.classList.add('done');
+ const o=$('out');o.hidden=false;const kids=[],tot=res.now.length+res.near.length,again=el('button',{type:'button',className:'btn',textContent:'Give me different ideas'});again.onclick=()=>run(true);
+ kids.push(el('div',{className:'rh'},el('h2',{textContent:res.now.length?`You can make ${res.now.length===1?'this':'these'} now`:tot?'Nearly there':'Nothing fits yet'}),...(tot>6?[again]:[])));
+ const part=(k,h,p)=>{if(!res[k].length)return;const g=el('div',{className:'cards'},...res[k].slice(0,shown[k]).map(card)),s=el('div',{className:k+' sec'},...(h?[el('h2',{textContent:h})]:[]),...(p?[el('p',{textContent:p})]:[]),g),left=()=>Math.min(6,res[k].length-shown[k]);
+  if(left()>0){const m=el('button',{type:'button',className:'btn',textContent:`Show ${left()} more`});m.style.marginTop='1rem';m.onclick=()=>{g.append(...res[k].slice(shown[k],shown[k]+6).map(card));shown[k]+=6;left()>0?m.textContent=`Show ${left()} more`:m.remove()};s.append(m)}kids.push(s)};
+ part('now');part('near',res.now.length?'One or two things short':'','Pick up a little extra and you can make these.');
+ if(!tot)kids.push(el('div',{className:'empty'},el('p',{textContent:'Add a few more ingredients, or choose Any for the meal, time and style. Onion, garlic, tinned tomatoes and the basic spices open up a lot of dishes.'})));
+ o.replaceChildren(...kids)}
+function run(diff){
+ if(diff&&res)for(const k of['now','near'])seen.push(...res[k].slice(0,6).map(x=>x.name));else seen=[];
+ res=suggest(st,Math.random);shown={now:6,near:6};
+ for(const k of['now','near']){let fresh=res[k].filter(x=>!seen.includes(x.name)),old=res[k].filter(x=>seen.includes(x.name));if(!fresh.length){seen=seen.filter(n=>!old.some(x=>x.name===n));fresh=old;old=[]}res[k]=[...fresh,...old]}
+ show();$('out').focus({preventScroll:true});$('out').scrollIntoView({behavior:calm()})}
+$('f').onsubmit=e=>{e.preventDefault();if(st.have.size)run(false)};
+shelves();stale();
+</script>
+</body>
+</html>

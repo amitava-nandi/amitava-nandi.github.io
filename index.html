@@ -448,6 +448,7 @@ section { padding: 6rem 4rem; }
 /* ─── PROJECTS ─── */
 #projects { background: var(--cream-mid); }
 .project { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); background: var(--white); border-left: 3px solid var(--gold); }
+.project + .project { margin-top: 2rem; }
 .project-shot { display: block; background: var(--navy); }
 .project-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 .project-body { padding: clamp(1.4rem, 3vw, 2.4rem); }
@@ -888,6 +889,20 @@ footer {
     <h2 class="section-title">My <em>Projects</em></h2>
 
     <div class="project reveal">
+      <a class="project-shot" href="go-no-go.html" aria-label="Open Go or No-Go"><img src="go-no-go.jpg" width="1280" height="800" loading="lazy" alt="A No-Go result with a red signal light, above the list of changes and what is left to do"></a>
+      <div class="project-body">
+        <h3>Go or No-Go</h3>
+        <p>A release decision tool for delivery teams. Add your changes and defects, answer a few checks for each, and it suggests Go, Conditional Go or No-Go, with the reasons.</p>
+        <ul>
+          <li>Shows where every change and defect stands</li>
+          <li>Works out the latest safe time to roll back</li>
+          <li>Report to print, email or open in Excel</li>
+        </ul>
+        <a class="project-link" href="go-no-go.html">Open Go or No-Go</a>
+      </div>
+    </div>
+
+    <div class="project reveal">
       <a class="project-shot" href="worksheet-maker.html" aria-label="Open Worksheet Maker"><img src="worksheet-maker.jpg" width="1280" height="800" loading="lazy" alt="Worksheet Maker showing a row of coloured subject books above a Year 3 worksheet"></a>
       <div class="project-body">
         <h3>Worksheet Maker</h3>
@@ -898,6 +913,20 @@ footer {
           <li>No login, and it works on a phone</li>
         </ul>
         <a class="project-link" href="worksheet-maker.html">Open Worksheet Maker</a>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <a class="project-shot" href="what-can-i-cook.html" aria-label="Open What Can I Cook?"><img src="what-can-i-cook.jpg" width="1280" height="800" loading="lazy" alt="Ingredients with small drawings, and a frying pan filling up beside them"></a>
+      <div class="project-body">
+        <h3>What Can I Cook?</h3>
+        <p>Pick what you have at home, and it suggests meals you can make with it.</p>
+        <ul>
+          <li>Filters for diet, time and cooking style</li>
+          <li>Full recipes, with a shopping list for anything missing</li>
+          <li>No login, and it works on a phone</li>
+        </ul>
+        <a class="project-link" href="what-can-i-cook.html">Open What Can I Cook?</a>
       </div>
     </div>
   </div>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go or No-Go: release decision tool | Amitava Nandi</title>
+<meta name="description" content="Check if a release is ready, work out the last safe moment to roll back, and print a decision report. Free, no login.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16232d;--panel:#dbe2dd;--plate:#f3f6f3;--edge:#a9b6af;--mid:#46565c;--blue:#14436b;--go:#15703f;--cond:#e09a00;--no:#b4231c;--off:#8d9a95}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Archivo',system-ui,sans-serif;font-size:1rem;line-height:1.55;color:var(--ink);background:var(--panel)}
+h1,h2,h3,.lamp b,.verdict strong{font-family:'Archivo',sans-serif;font-stretch:118%;letter-spacing:-.02em;line-height:1.05}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1300px;margin:auto;padding:0 clamp(1rem,3.5vw,2.4rem)}
+a{color:var(--blue);text-underline-offset:3px}
+header{background:var(--ink);color:#fff}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:1.5rem 3rem;align-items:center;padding-top:1rem;padding-bottom:2.6rem}
+header a{color:#cfe0ee}header :focus-visible{outline-color:#fff}
+header .acts{margin-top:1.5rem}
+.btn.sun{background:#f0ad1c;border-color:#f0ad1c;color:var(--ink);min-height:54px;padding:0 1.4rem}.btn.sun:hover{background:#ffc445;border-color:#ffc445}
+.btn.ghost{background:none;border-color:#7f929a;color:#fff;min-height:54px}.btn.ghost:hover{background:#ffffff1c}
+/* the signal */
+.signal{display:block;width:100%;height:auto;overflow:visible}
+.signal .g{opacity:0;transition:opacity .25s}.signal .lit .g{opacity:1}
+.signal .c{transition:fill .25s}
+.signal .run .c{animation:sweep 1.05s linear infinite}
+@keyframes sweep{0%,30%{fill:var(--on)}36%,100%{fill:var(--dim)}}
+.by{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;grid-column:1/-1}.by a{display:inline-block;padding:.6rem 0;color:#cfe0ee;text-decoration:none;white-space:nowrap}.by b{color:#fff;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:-.02em}.by a:last-child,.by a:hover{text-decoration:underline;text-underline-offset:4px}@media(max-width:350px){.by{gap:.5rem;font-size:.88rem}}
+h1{font-size:clamp(2.7rem,7.4vw,5.9rem);font-weight:800;letter-spacing:-.045em;margin:.3rem 0 .8rem}
+header p{max-width:56ch;font-size:1.18rem}
+h2{font-size:1.5rem;font-weight:750}
+.btn{min-height:46px;padding:0 1.1rem;border-radius:5px;border:2px solid var(--ink);background:var(--plate);font-weight:600;cursor:pointer}
+.btn:hover{background:#fff}
+.btn.big{min-height:62px;width:100%;background:var(--blue);border-color:var(--blue);color:#fff;font-size:1.25rem}
+.btn.big:hover{background:#0d3252}
+.btn.txt{border:0;background:none;text-decoration:underline;text-underline-offset:3px;padding:0 .4rem;min-height:44px}
+.btn.txt:hover{color:var(--blue)}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+/* tracker */
+.track{background:#213441;color:#eef3f0}
+.track .wrap{padding-top:1.3rem;padding-bottom:1.5rem}
+.track .top{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.track .btn{border-color:#eef3f0;background:none;color:#fff}.track .btn:hover{background:#ffffff22}
+.track .btn.txt:hover{color:#fff;background:none}
+.track :focus-visible{outline-color:#fff}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+.track th{font-weight:500;text-align:left;color:#b9c7c2;padding:.3rem .8rem .3rem 0;white-space:nowrap}
+.track td{border-top:1px solid #45555c;padding:.45rem .8rem .45rem 0;vertical-align:middle}
+.track td:first-child{min-width:230px}.track .top p{color:#c6d2ce;max-width:62ch}
+.track tr.on td:first-child button{font-weight:700}
+.nm{background:none;border:0;color:#fff;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+.track td input{min-height:44px;background:#16232d;border-color:#7f929a;color:#fff;color-scheme:dark}
+.track td input::placeholder{color:#b9c7c2}
+.tag{display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap}
+.tag::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--off);flex:none}
+.tag.go::before{background:#35b46e}.tag.cond::before{background:#f0ad1c}.tag.nogo::before{background:#ea5147}
+/* form */
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.8rem;align-items:start;padding-top:1.8rem!important;padding-bottom:2.4rem!important}
+.plate{background:var(--plate);border-radius:6px;padding:1.3rem 1.4rem 1.5rem;margin-bottom:1.2rem;scroll-margin-top:1rem;border-bottom:4px solid var(--edge)}
+.plate>p{color:var(--mid);margin:.3rem 0 1rem;max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.9rem 1rem;align-items:end}
+.grid .w{grid-column:1/-1}
+label b,legend{display:block;font-weight:600;margin-bottom:.25rem}
+input:not([type=radio]),select{width:100%;min-height:46px;border:1.5px solid #6f7f7b;border-radius:4px;background:#fff;padding:0 .7rem}
+fieldset{border:0;min-width:0}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem}
+.types label{position:relative;cursor:pointer;display:block}
+.types input,.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.types span{display:block;border:2px solid var(--edge);border-radius:5px;padding:.7rem .9rem;background:#fff;height:100%}
+.types strong{display:block}
+.types input:checked+span{border-color:var(--blue);background:var(--blue);color:#fff}
+.types input:focus-visible+span,.sw input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.area{border-top:1px solid var(--edge);scroll-margin-top:1rem}
+.area>summary{display:grid;grid-template-columns:20px 1fr auto 14px;gap:.8rem;align-items:center;min-height:58px;cursor:pointer;list-style:none}
+.area>summary::-webkit-details-marker{display:none}
+.area>summary::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-top:-5px}
+.area[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.area>summary:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.area h3{font-size:1.18rem;font-weight:700}
+.area summary i{width:18px;height:18px;border-radius:50%;background:#fff;border:2.5px solid var(--off)}
+.area.y summary i{background:var(--go);border-color:var(--go)}.area.p summary i{background:var(--cond);border-color:var(--cond)}.area.n summary i{background:var(--no);border-color:var(--no)}
+.area .count{color:var(--mid);font-variant-numeric:tabular-nums}
+.area .next{margin:1rem 0 1.4rem}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1.2rem;align-items:center;padding:.7rem 0;border-top:1px solid var(--edge)}
+.ck .q{max-width:60ch}
+.must{display:inline-block;font-weight:600;color:var(--no);margin-left:.45rem;white-space:nowrap;font-size:.95rem}
+.sw{display:inline-flex;border:2px solid var(--ink);border-radius:5px;overflow:hidden;background:#fff}
+.sw label{position:relative;cursor:pointer}
+.sw label+label{border-left:1px solid var(--edge)}
+.sw span{display:grid;place-items:center;min-height:44px;padding:0 .75rem;font-weight:500;white-space:nowrap}
+.sw label:hover span{background:#e8eeea}
+.sw input:focus-visible+span{outline-offset:-4px}
+.sw .y:checked+span{background:var(--go);color:#fff}.sw .p:checked+span{background:var(--cond);color:var(--ink)}.sw .n:checked+span{background:var(--no);color:#fff}.sw .x:checked+span{background:var(--mid);color:#fff}
+.sw input:checked+span{font-weight:700}
+.more{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr 170px;gap:.6rem;padding:.2rem 0 .3rem .9rem;border-left:4px solid var(--cond)}
+.poll{display:grid;grid-template-columns:minmax(130px,1fr) minmax(130px,1.2fr) auto;gap:.6rem 1rem;align-items:center;padding:.65rem 0;border-top:1px solid var(--edge)}
+.poll b{font-weight:600}.poll .no{grid-column:1/-1}
+.bar{margin-top:1.2rem}
+.bar svg{display:block;width:100%;height:auto}
+.bar p{margin-top:.5rem;font-weight:600}
+/* lamps */
+.side{position:sticky;top:1rem;background:var(--ink);color:#fff;border-radius:6px;padding:1.2rem}
+.side h2{font-size:1.25rem;margin-bottom:.7rem}
+.lamp{display:grid;grid-template-columns:22px 1fr auto;gap:.7rem;align-items:center;min-height:40px;color:#fff;text-decoration:none;border-top:1px solid #3a4a52}
+.lamp:hover span{text-decoration:underline;text-underline-offset:3px}
+.lamp i{width:20px;height:20px;border-radius:50%;background:#46565c;border:2px solid #6d7d82}
+.lamp.y i{background:#35b46e;border-color:#bff0d3}.lamp.p i{background:#f0ad1c;border-color:#ffe6ab}.lamp.n i{background:#ea5147;border-color:#ffc9c5}
+.lamp b{font-size:.98rem;font-weight:700;font-stretch:100%;letter-spacing:0}
+.side :focus-visible{outline-color:#fff}
+.side .btn.big{margin-top:1rem;background:#fff;border-color:#fff;color:var(--ink)}
+.side .btn.big:hover{background:#dbe2dd}
+.side p{margin-top:.7rem;color:#c6d2ce}
+/* report */
+#out{background:#fff;scroll-margin-top:0}
+#out:focus{outline:0}
+.verdict{color:#fff;background:var(--mid)}
+.verdict.go{background:var(--go)}.verdict.cond{background:var(--cond);color:var(--ink)}.verdict.nogo{background:var(--no)}
+.verdict.run{background:var(--ink)}
+.verdict .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:1rem 3rem;align-items:center;padding-top:2rem;padding-bottom:2.1rem;min-height:270px}
+.verdict strong{display:block;font-size:clamp(3rem,8.6vw,7rem);font-weight:800;letter-spacing:-.05em;line-height:.98;margin-bottom:.8rem}
+.verdict p{font-size:1.25rem;max-width:60ch}
+.rep{padding-top:1.6rem!important;padding-bottom:2.6rem!important}
+.rep .acts{margin-bottom:1.6rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.9rem 1.6rem;margin-bottom:1.8rem}
+.facts dt{color:var(--mid)}.facts dd{font-weight:600}
+.rep section{margin-bottom:2rem}
+.rep h3{font-size:1.35rem;font-weight:750;margin-bottom:.5rem}
+.list{list-style:none}
+.list li{border-top:1px solid #cfd8d3;padding:.65rem 0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:.2rem 2rem}
+.list b{display:block;font-weight:600}
+.list span{color:var(--mid)}
+.pr{display:flex;flex-wrap:wrap;gap:.6rem 2rem}
+.final{background:var(--panel);border-radius:6px;padding:1.2rem 1.3rem}
+.final p{margin:.2rem 0 .8rem;max-width:66ch}
+.final .grid{grid-template-columns:auto minmax(220px,1fr);align-items:end}
+#msg{font-weight:600}
+footer{background:var(--ink);color:#cfdad6}
+footer .wrap{padding-top:1.8rem;padding-bottom:2.2rem}
+footer p{max-width:76ch;margin-bottom:.7rem}footer a{color:#fff}
+.err{color:var(--no);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}.keys i{display:inline-block;width:13px;height:13px;margin-right:.45rem}
+.tl svg{display:block;width:100%;max-width:900px;height:auto}
+@media(min-width:680px){#time{grid-template-columns:repeat(6,minmax(0,1fr))}#time label{grid-column:span 2}#time label:nth-child(-n+2){grid-column:span 3}}
+@media(max-width:860px){header .wrap,.verdict .wrap{grid-template-columns:minmax(0,1fr)}#sig,.verdict .signal{max-width:420px}.verdict .wrap{min-height:0}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:680px){.ck{grid-template-columns:minmax(0,1fr)}.sw{display:flex}.sw label{flex:1}.sw span{padding:0 .3rem}.more,.poll{grid-template-columns:minmax(0,1fr)}.list li{grid-template-columns:minmax(0,1fr)}.final .grid{grid-template-columns:minmax(0,1fr)}.plate{padding:1.1rem 1rem 1.2rem}
+ }
+@media(max-width:1000px){.cards thead{display:none}.cards tr{display:block;padding:.5rem 0;border-top:1px solid #45555c}.cards td{display:block;border:0;padding:.1rem 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1,h2,h3,.lamp b,.verdict strong,.btn,button,legend,.sw span,.area .count,.facts dd{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-stretch:100%}
+h1{font-size:clamp(2.1rem,6.1vw,4.9rem);letter-spacing:-.06em}h2,h3{letter-spacing:-.035em;line-height:1.15}
+.verdict strong{font-size:clamp(2.6rem,7.6vw,6.2rem);letter-spacing:-.07em}
+.btn,button{letter-spacing:-.02em}.sw span{font-size:.92rem}.track td button,.miss button{font-family:'Archivo',sans-serif;letter-spacing:0}
+/* not picked yet, shown after a try at making the call */
+.ck.todo,.poll.todo{box-shadow:-8px 0 0 var(--plate,#fff),-12px 0 0 #e09a00}.ck.todo .q::after,.poll.todo b::after{content:"Pick an answer";display:block;font:600 .92rem 'Archivo',sans-serif;color:#8a5300}
+input.todo{border-color:#e09a00!important;box-shadow:0 0 0 2px #e09a00}
+.verdict.ask{background:#16232d;color:#fff}.miss li{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 .3rem;padding:.1rem 0}.miss .btn.txt{text-align:left;color:var(--ink);padding:.3rem 0}
+#left .btn.txt{color:inherit;padding:0;display:block}
+@media(min-width:1001px) and (max-width:1200px){.track td:first-child{min-width:190px}.track td .acts{flex-wrap:nowrap;gap:0}.track td .btn.txt{padding:0 .3rem;font-size:.92rem}.track td,.track th{font-size:.92rem;padding-right:.5rem}.track td input{width:100%;min-width:0;padding-left:.4rem;padding-right:.3rem}.track td .tag{gap:.3rem}}
+.add{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem 1.2rem;margin-top:1rem}.add textarea{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid #6d7d77;border-radius:4px;background:#fff;color:inherit;resize:vertical;line-height:1.6}.add .btn{margin-top:1rem;width:100%;background:var(--blue);border-color:var(--blue);color:#fff}
+#i-msg{min-height:1.5em;margin:.5rem 0;font-weight:600}.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.i-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;justify-content:space-between;align-items:center}#i-chips{display:flex;flex-wrap:wrap;gap:.4rem}.i-top select,#i-bulk select{min-height:44px;border:1px solid #6d7d77;border-radius:4px;background:#fff;padding:0 .5rem;max-width:100%}
+.chip{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 .75rem;border:1px solid #6d7d77;border-radius:4px;background:#fff;font-size:.92rem;cursor:pointer}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip:not(.all)::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--off)}.chip.go::before,.st.go::before,.items .tag.go::before{background:#2a9c5d}.chip.cond::before{background:#f0ad1c}.chip.nogo::before,.st.nogo::before,.items .tag.nogo::before{background:var(--no)}.chip.todo::before,.st.todo::before,.items .tag.todo::before{background:#fff;box-shadow:inset 0 0 0 2px #6d7d77}
+.tickall{display:flex;align-items:center;gap:.6rem;min-height:44px;margin-top:.5rem}.tickall input,.tick input{width:22px;height:22px;min-height:0;accent-color:var(--blue);flex:none}
+#i-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem;padding:.7rem .8rem;margin-bottom:.6rem;background:#dfe9f1;border-radius:4px}#i-bulk[hidden]{display:none}#i-bulk .acts{gap:.35rem;margin:0}#i-bulk .btn:not(.txt){min-height:44px;padding:0 .7rem;font-size:.92rem}
+.it{border-top:1px solid var(--edge)}.it.todo .it-h{box-shadow:-8px 0 0 var(--plate),-12px 0 0 #e09a00}.it-h{display:flex;align-items:stretch}.tick{display:grid;place-items:center;width:44px;min-height:52px;margin-left:-11px;cursor:pointer}
+.it-b{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 5.4rem 12.5rem;gap:.2rem .8rem;align-items:center;text-align:left;background:none;border:0;padding:.5rem 0;cursor:pointer}.it-b .t span{display:block;font-family:'Archivo',sans-serif;letter-spacing:0;color:var(--mid);overflow-wrap:anywhere}.it-b .t b{font-weight:700;overflow-wrap:anywhere}.it-b .n{color:var(--mid);white-space:nowrap}.it-b .st{font-family:'Archivo',sans-serif;font-weight:600;letter-spacing:0}.it-b:hover .t b{text-decoration:underline;text-underline-offset:4px}
+.it-body{padding:0 0 1.1rem 33px}.it-body .grid{margin-top:.9rem}.it-body .acts{margin-top:1rem}.lb{display:block;font-weight:600;margin-bottom:.25rem}
+.grp{margin-bottom:1rem}.grp .tag{font-weight:700;white-space:normal;margin-bottom:.3rem}.swap{border-left:6px solid var(--no);padding-left:1rem}
+@media(max-width:680px){.add{grid-template-columns:minmax(0,1fr)}.it-b{grid-template-columns:minmax(0,1fr) auto}.it-b .t{grid-column:1/-1}.it-body{padding-left:0}.it-b .n{order:3}}
+.sw input.C:checked+span,.sw input.D:checked+span{background:var(--ink);color:#fff}.swap .acts{margin-top:.7rem}
+.whole{border-bottom:1px solid var(--edge);margin-bottom:1.2rem}.whole .it-b{width:100%;min-height:60px}.whole #w-body{padding:0 0 1rem 1rem;border-left:4px solid var(--edge);margin-bottom:1rem}#w-body[hidden]{display:none}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 9rem;gap:.3rem 1.2rem;align-items:center;padding:.6rem 0;border-top:1px solid var(--edge)}.br .tag{font-weight:600}.br .src{display:flex;flex-wrap:wrap;align-items:center;gap:0 .7rem;color:var(--mid)}.br .src .btn.txt{min-height:32px;padding:0;font-family:'Archivo',sans-serif;letter-spacing:0;font-weight:500;color:var(--blue)}.br .tag.go::before{background:#2a9c5d}.br .tag.nogo::before{background:var(--no)}.br .tag.todo::before{background:#fff;box-shadow:inset 0 0 0 2px #6d7d77}
+@media(max-width:680px){.br{grid-template-columns:minmax(0,1fr)}.whole #w-body{padding-left:.7rem}}
+@media print{@page{size:A4;margin:13mm}body{background:#fff;font-size:10.5pt}header,.track,main,footer,.rep .acts,.noprint,.final.unset{display:none!important}.wrap{padding:0!important;max-width:none}.verdict .signal{display:none}.verdict .wrap{display:block;min-height:0;padding:.5rem 1rem .7rem!important}.verdict strong{font-size:32pt;margin:0 0 .1em}.verdict p{font-size:12pt}.rep h3{font-size:15pt}.rep section{margin-bottom:.9rem}.list li{padding:.3rem 0;break-inside:avoid}.final{background:none;border:1px solid #999;break-inside:avoid;padding:.6rem .8rem}.tl svg{max-width:115mm}.facts{margin:.8rem 0;gap:.4rem 1rem}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav class="by" aria-label="Site"><a href="./">Made by <b>Amitava Nandi</b></a><a href="./#projects">More projects</a></nav><div><h1>Go or <span style="white-space:nowrap">No-Go?</span></h1><p>Is your release really ready? Answer the checks, find the last safe moment to roll back, and make the call with confidence.</p><div class="acts"><button class="btn sun" id="demo" type="button">Show me an example</button><button class="btn ghost" id="new" type="button">Start a new release</button></div></div><div id="sig"></div></div></header>
+<section class="track" aria-labelledby="tr"><div class="wrap"><div class="top"><div><h2 id="tr">Your releases</h2><p>Saved in this browser as you type. Download one to use it on another computer or send it to a colleague.</p></div><div class="acts"></div></div><div class="tw"><table class="cards"><thead><tr><th>Release</th><th>Starts</th><th>Checks ready</th><th>Tool says</th><th>Board decided</th><th><span hidden>Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+<main class="wrap">
+<form id="form" autocomplete="off">
+ <section class="plate" id="s-rel"><h2>The release</h2><p>The type decides which checks you see.</p><div id="rel"></div></section>
+ <section class="plate" id="s-items"><h2>What's going in</h2><p>This is the only place you answer checks. Add your change and defect numbers, one on each line, then answer for each one. For a simple release, skip the numbers and answer for the release itself.</p>
+  <div class="add"><label><b>Change and defect numbers</b><textarea id="i-new" rows="4" spellcheck="false" placeholder="CHG-2041 Search for a payee&#10;DEF-318 Wrong date on old payments"></textarea></label><div><label><b>Project or system (optional)</b><input type="text" id="i-proj" maxlength="60" placeholder="For example, Payments"></label><button type="button" class="btn" id="i-add">Add to the release</button></div></div>
+  <p id="i-msg" role="status"></p>
+  <div class="it whole"><button type="button" class="it-b" id="w-b" aria-expanded="true" aria-controls="w-body"><span class="t"><b>The release itself</b><span>Things you answer once, like on-call contacts and backups</span></span><span class="n" id="w-n"></span><span class="st" id="w-st"></span></button><div id="w-body"><div id="checks"></div></div></div>
+  <div id="i-have" hidden><div class="i-top"><div id="i-chips" role="group" aria-label="Show items by status"></div><label><span class="vh">Project</span><select id="i-filter"></select></label></div>
+   <label class="tickall"><input type="checkbox" id="i-all"> Tick all shown, to answer them together</label>
+   <div id="i-bulk" hidden><b id="i-n"></b><label><span class="vh">Which check</span><select id="i-what"></select></label><div id="i-set" class="acts"></div><button type="button" class="btn txt" id="i-out">Take them out</button></div>
+   <div id="i-list"></div></div></section>
+ <section class="plate" id="s-board"><h2>Overall readiness</h2><p>This fills itself in from your answers above, so there is nothing to select here. Each check is only as good as its weakest item. Choose a number to go and change its answer.</p><div id="board"></div></section>
+ <section class="plate" id="s-time"><h2>Time to roll back</h2><p>Put in the window and how long each part takes. You'll see the latest time you can still undo the release safely.</p><div class="grid" id="time"></div><div class="bar" id="bar" aria-live="polite"></div></section>
+ <section class="plate" id="s-def"><h2>Open defects</h2><p>Count the known defects you would go live with. Fixes that are going in belong in the list above.</p><div class="grid" id="def"></div></section>
+ <section class="plate" id="s-poll"><h2>Ask the room</h2><p>Go round the people who must agree. One No-Go stops the release.</p><div id="poll"></div></section>
+</form>
+<aside class="side" aria-label="Progress"><h2>Status panel</h2><div id="lamps"></div><button class="btn big" type="button" id="call">Make the call</button><p id="left"></p></aside>
+</main>
+<section id="out" tabindex="-1" hidden aria-label="Decision report"></section>
+<footer><div class="wrap">
+ <p><b>How it decides.</b> No-Go: a must-have is not done, a Sev1 is open, a Sev2 has no workaround, there isn't time to roll back, or someone says No-Go. Conditional Go: something is partly done, unanswered or waiting. Go: nothing is left.</p>
+ <p>These are common-sense rules, not a standard. The tool gives a suggestion, and the people in the room make the decision. Follow your own organisation's process first.</p>
+ <p>Everything stays in this browser and nothing is sent anywhere. Clearing your browser data deletes it, so download anything you want to keep. Don't type confidential client details on a shared computer. <a href="mailto:amitavanandi@hotmail.com?subject=Go%20or%20No-Go%3A%20a%20mistake%20or%20idea">Report a mistake or send an idea</a></p>
+</div></footer>
+<script>
+"use strict";
+/* ---------- the checks: area | question | must-have for | asked for (P planned, E urgent fix, M major go-live) ---------- */
+const AREAS={scope:'Scope and changes',test:'Testing',env:'Environment and access',deploy:'Deployment and rollback',data:'Data migration',people:'People and support',comms:'Communication and timing',after:'After the release',audit:'Security and audit'};
+const TYPES={P:['Planned release','A normal release on the calendar'],E:['Urgent fix','A production fix that cannot wait'],M:['Major go-live','A new system, migration or big change']};
+const CHECKS=`scope|The release scope is agreed and frozen|PM|PM
+scope|Every change has an approved change record|PEM|PEM
+scope|Anything that missed testing has been taken out||PM
+scope|Release notes are ready for technical and business readers||PM
+test|System testing is complete and the results are recorded|PM|PM
+test|The business has signed off acceptance testing|PM|PM
+test|The regression pack passed on the final build|PM|PM
+test|The fix has been tested and nearby functions still work|E|E
+test|The build going live is the same one that was tested|PEM|PEM
+test|Performance is proven at expected volumes|M|M
+env|The people deploying have working production access|PEM|PEM
+env|URLs, firewall rules and whitelisting are checked from the users' own network|PM|PEM
+env|Certificates, licences and production settings are checked||PM
+env|Differences between pre-production and production are listed||PM
+deploy|There is a step-by-step plan with owners and timings|PEM|PEM
+deploy|There is a written rollback plan|PEM|PEM
+deploy|The rollback has been rehearsed or used before|M|PM
+deploy|A backup or restore point is taken before the first change|PEM|PEM
+deploy|A dress rehearsal finished inside the window|M|M
+data|The last trial migration reconciled and the results are agreed|M|M
+data|Rejected records and manual fixes have owners|M|M
+data|Any live data used in testing was approved and protected||M
+people|On-call contacts and the escalation path are confirmed|PEM|PEM
+people|The support team is briefed and has the known issues list||PM
+people|Suppliers and other teams are on standby||PM
+people|The hypercare rota is in place|M|M
+comms|There is no clash with other releases, freezes or busy dates|PM|PM
+comms|Users have been told about any downtime||PM
+comms|It is agreed who gets updates during the release||PEM
+after|Smoke tests are written and someone is named to run them|PEM|PEM
+after|Monitoring and alerts cover what is changing||PEM
+after|A business user is available to confirm the key journeys||PM
+audit|Security findings have been reviewed and accepted|PM|PM
+audit|The emergency approval is recorded|E|E
+audit|Test evidence and approvals are saved for audit||PEM`.split('\n').map((l,i)=>{const[area,q,must,on]=l.split('|');return{id:'c'+i,area,q,must,on}});
+const ROLES={P:['Release manager','Test lead','Business owner','Operations'],E:['Release manager','Test lead','Business owner','Operations'],M:['Release manager','Test lead','Business owner','Operations','Security','Data migration lead']};
+const LAB={y:'Yes',p:'Partly',n:'No',x:'Not needed'};
+/* ---------- changes and defects ----------
+   key | question on the item | the overall checks it feeds (first one asked for this release type) | kinds.
+   The overall check decides whether it is asked and whether it is a must-have, so both always agree. */
+const ITEM=[['app','The change record is approved',['Every change has'],'C'],['test','It is tested and passed',['System testing','The fix has been'],'CD'],['near','Nearby functions still work',['The fix has been'],'CD'],['uat','The business has accepted it',['The business has signed'],'CD'],['build','It is in the final build, and that build was tested',['The build going live'],'CD'],['env','Its access, web addresses and settings are ready in production',['URLs, firewall'],'CD'],['back','The rollback plan covers it',['There is a written rollback'],'CD'],['note','It is in the release notes',['Release notes'],'CD']];
+const feeds=(r,k)=>{for(const q of ITEM.find(x=>x[0]===k)[2]){const c=CHECKS.find(c=>c.q.startsWith(q)&&c.on.includes(r.type));if(c)return c}return null};
+const itemChecks=(r,i)=>ITEM.filter(x=>x[3].includes(i.kind)).map(([k,q])=>({k,q,c:feeds(r,k)})).filter(x=>x.c).map(x=>({...x,must:x.c.must.includes(r.type)}));
+const live=r=>(r.items||[]).filter(i=>!i.out);
+const itemName=i=>i.num||i.title;
+function itemState(r,i){
+ const L=itemChecks(r,i).map(x=>({...x,v:i.a[x.k]||''})),bad=L.filter(x=>x.v==='n'&&x.must),left=L.filter(x=>!x.v),part=L.filter(x=>x.v==='p'||(x.v==='n'&&!x.must));
+ return{L,bad,left,part,done:L.length-left.length,s:i.out?'out':bad.length?'nogo':left.length?'todo':part.length?'cond':'go'}}
+const STATE={go:'Ready',cond:'Ready with a condition',nogo:'Not ready',todo:'Still checking',out:'Taken out'};
+const allChecks=r=>CHECKS.filter(c=>c.on.includes(r.type));
+/* the item answers behind an overall check; empty when it is answered once for the whole release */
+const sources=(r,c)=>live(r).flatMap(i=>itemState(r,i).L.filter(x=>x.c===c).map(x=>({i,v:x.v})));
+const checksFor=r=>{const fed=new Set(live(r).flatMap(i=>itemChecks(r,i).map(x=>x.c)));return allChecks(r).filter(c=>!fed.has(c))};
+const isMust=(c,r)=>c.must.includes(r.type);
+const ans=(r,c)=>(r.a[c.id]||{}).s||'';
+/* an overall check is only as good as its weakest item */
+function val(r,c){const s=sources(r,c).map(x=>x.v);if(!s.length)return ans(r,c);return s.includes('n')?'n':s.includes('')?'':s.includes('p')?'p':s.every(v=>v==='x')?'x':'y'}
+const mins=n=>{const a=Math.abs(Math.round(n)),h=Math.floor(a/60),m=a%60;return[h?`${h} hour${h>1?'s':''}`:'',m||!h?`${m} minute${m===1?'':'s'}`:''].filter(Boolean).join(' ')};
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+/* when must the team decide to roll back? */
+function timing(r){
+ const s=Date.parse(r.start),e=Date.parse(r.end),ok=[r.deploy,r.verify,r.roll].every(x=>x!==''&&x!=null&&+x>=0)&&+r.deploy>0;
+ if(!s||!e||!ok)return null;if(e<=s)return{bad:'The window ends before it starts. Check the dates.'};
+ const M=6e4,live=s+r.deploy*M,done=live+r.verify*M,last=e-r.roll*M;
+ return{s,e,live,done,last,window:(e-s)/M,over:(done-e)/M,slack:(last-done)/M}}
+/* the rules, in the order they are applied */
+function decide(r){
+ const L=checksFor(r),block=[],cond=[],open=[],na=[];const t=timing(r);
+ for(const c of L){const v=ans(r,c),m=isMust(c,r),d=r.a[c.id]||{},x={what:({n:'Not done: ',p:'Partly done: ',x:''}[v]??'Not answered: ')+c.q,area:AREAS[c.area],note:d.note||'',who:d.who||'',due:d.due||''};
+  if(!v){if(m)open.push(x);else cond.push({...x,why:'Not answered'})}else if(v==='x'){if(m)na.push(x)}else if(v==='n')m?block.push({...x,why:'Must-have, not done'}):cond.push({...x,why:'Not done'});else if(v==='p')cond.push({...x,why:m?'Must-have, partly done':'Partly done'})}
+ for(const i of live(r)){const z=itemState(r,i);if(z.s==='go')continue;const say=(h,l)=>l.length?`${h}: ${l.map(x=>x.q.charAt(0).toLowerCase()+x.q.slice(1)).join('; ')}`:'',x={what:`${itemName(i)}${i.num&&i.title?` (${i.title})`:''}. `+[say('Not done',z.bad),say('Not answered',z.left),say('Partly or not done',z.part)].filter(Boolean).join('. '),area:i.kind==='C'?'Change':'Defect fix',note:i.note||'',who:i.who||'',due:i.due||'',item:i.id};
+  if(z.s==='nogo')block.push({...x,why:'Fix it or take it out'});else if(z.left.some(y=>y.must))open.push({...x,why:'Not checked'});else cond.push({...x,why:'Agree this first'})}
+ const[a,b,c3]=[+r.sev1||0,+r.sev2||0,+r.sev3||0],wa=Math.min(b,+r.wa||0);
+ if(a)block.push({what:`${plural(a,'Sev1 defect')} still open`,area:'Defects',why:'No release goes live with an open Sev1'});
+ if(b-wa)block.push({what:`${plural(b-wa,'Sev2 defect')} open with no workaround`,area:'Defects',why:'Needs a fix or an agreed workaround'});
+ if(wa)cond.push({what:`${plural(wa,'Sev2 defect')} open with a workaround`,area:'Defects',why:'Business must accept the workaround'});
+ if(c3>(+r.max3||0))cond.push({what:`${plural(c3,'Sev3 defect')} open, above your limit of ${+r.max3||0}`,area:'Defects',why:'Agree a fix plan'});
+ if(!t)open.push({what:'The release window and timings are not filled in',area:'Timing'});
+ else if(t.bad)open.push({what:t.bad,area:'Timing'});
+ else if(t.over>0)block.push({what:`The work runs ${mins(t.over)} past the end of the window`,area:'Timing',why:'Shorten the work or get a longer window'});
+ else if(t.slack<0)block.push({what:`If the final checks fail, there is not enough time to roll back. You are ${mins(t.slack)} short`,area:'Timing',why:'Shorten the work or get a longer window'});
+ else if(t.slack<30)cond.push({what:`Only ${mins(t.slack)} spare before you must decide on a rollback`,area:'Timing',why:'Agree who makes the rollback call'});
+ for(const n of ROLES[r.type]){const p=r.poll[n]||{};if(p.v==='n')block.push({what:`${n} says No-Go`,area:'Sign-off',why:'Resolve their concern first',who:p.name||'',note:p.note||''});else if(p.v!=='y')cond.push({what:`Waiting for the ${n.toLowerCase()}`,area:'Sign-off',why:'Sign-off needed',who:p.name||''})}
+ const A=allChecks(r),ready=A.filter(c=>'yx'.includes(val(r,c)||'-')).length;
+ const verdict=block.length?'nogo':open.length?'wait':cond.length?'cond':'go';
+ return{verdict,block,cond,open,na,t,ready,total:A.length}}
+const VERD={go:['Go','Everything checked is in place.'],cond:['Conditional Go','It can go ahead once these conditions are agreed and owned.'],nogo:['No-Go','Something here should stop the release until it is fixed.'],wait:['Not ready to decide','Some must-have answers are missing.']};
+const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',type:'P',start:'',end:'',deploy:'',verify:'',roll:'',sev1:0,sev2:0,wa:0,sev3:0,max3:5,items:[],a:{},poll:{},call:null,final:'',why:''});
+/* ---------- page ---------- */
+const $=id=>document.getElementById(id),el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p))a in e?e[a]=b:e.setAttribute(a,b);e.append(...k);return e};
+const MAX=400,uid=()=>Math.random().toString(36).slice(2,9),str=(x,n)=>String(x??'').trim().slice(0,n);
+const newItem=x=>{const k=x.kind==='D'?'D':'C',a={};for(const[c]of ITEM)if(x.a&&'ypnx'.includes(x.a[c]||'-'))a[c]=x.a[c];return{id:/^[a-z0-9]+$/.test(x.id||'')?x.id:uid(),num:str(x.num,40),title:str(x.title,140),kind:k,proj:str(x.proj,60),out:!!x.out,a,note:str(x.note,200),who:str(x.who,200),due:/^\d{4}-\d\d-\d\d$/.test(x.due||'')?x.due:''}};
+const KEY='go-no-go';let all=[],r;
+const T=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),DT=ms=>new Date(ms).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const clean=x=>{const b=blank(),o={...b};for(const k in b)if(x&&typeof x[k]===typeof b[k]||k==='call'||(x&&['deploy','verify','roll'].includes(k)&&x[k]!=null))o[k]=x&&x[k]!==undefined?x[k]:b[k];if(!TYPES[o.type])o.type='P';if(!o.call||!VERD[o.call.verdict])o.call=null;if(!['','go','cond','nogo'].includes(o.final))o.final='';o.items=(Array.isArray(o.items)?o.items:[]).filter(i=>i&&typeof i==='object').slice(0,MAX).map(newItem);return o};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(s))all=s.map(clean)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(all))}catch(e){}};
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const title=x=>x.name||'Untitled release';
+/* three-lamp signal, dark until the call is made */
+function signal(v){const L=[['nogo','No-Go','#ea4a3f','#4c2a2b'],['cond','Conditional','#f5b01d','#4d4023'],['go','Go','#2fc272','#1f4636']];
+ return`<svg class="signal" viewBox="0 0 420 214" role="img" aria-label="${v==='run'?'Checking':VERD[v]?`Signal shows ${VERD[v][0]}`:'Signal is off until you make the call'}"><rect x="58" y="150" width="12" height="60" fill="#5c6d74"/><rect x="350" y="150" width="12" height="60" fill="#5c6d74"/><rect x="4" y="8" width="412" height="158" rx="24" fill="#0a1319" stroke="#5c6d74" stroke-width="4"/>${L.map(([k,t,on,dim],i)=>{const x=78+i*132,lit=v===k;return`<g class="${lit?'lit':v==='run'?'run':''}" style="--on:${on};--dim:${dim}"><circle class="g" cx="${x}" cy="74" r="66" fill="${on}" opacity=".0" style="filter:blur(16px)"/><circle cx="${x}" cy="74" r="50" fill="#1d2b33"/><circle class="c" cx="${x}" cy="74" r="43" fill="${lit?on:dim}" style="animation-delay:${i*.35}s"/><path d="M${x-29} 58A33 33 0 0 1 ${x+6} 42" fill="none" stroke="#fff" stroke-opacity="${lit?.75:.16}" stroke-width="6" stroke-linecap="round"/><text x="${x}" y="150" text-anchor="middle" fill="${lit?'#fff':'#a9b8be'}" font-family="Archivo,sans-serif" font-size="17" font-weight="${lit?800:600}">${t}</text></g>`}).join('')}</svg>`}
+const lampTop=()=>{$('sig').innerHTML=signal(r.call&&r.call.verdict)};
+/* everything nobody has picked or filled in yet */
+let ask=false;
+const TIMES={start:'Window starts',end:'Window ends',deploy:'Deploying (minutes)',verify:'Checking it works (minutes)',roll:'Rolling back (minutes)'};
+function missing(){const t=timing(r);return[...Object.entries(TIMES).filter(([k])=>r[k]===''||r[k]==null).map(([k,q])=>({g:'Release window',q,id:'f-'+k})),...(t&&t.bad?[{g:'Release window',q:t.bad,id:'f-end'}]:[]),
+ ...live(r).filter(i=>itemState(r,i).left.length).map(i=>({g:'Changes and defects',q:`${itemName(i)}: ${itemState(r,i).left.length} of ${itemState(r,i).L.length} still to answer`,id:'i-'+i.id,item:i.id})),
+ ...checksFor(r).filter(c=>!ans(r,c)).map(c=>({g:AREAS[c.area],q:c.q,id:'k-'+c.id,area:c.area,must:isMust(c,r)})),
+ ...ROLES[r.type].map((n,k)=>({g:'Sign-off',q:n,id:'p-'+k,v:(r.poll[n]||{}).v})).filter(x=>!x.v)]}
+function goTo(m){if(m.item){filt='all';proj='';openIt=m.item;itemList()}if(m.area){whole(true);only('a-'+m.area)}const t=$(m.id),i=t.matches('input')?t:(m.key&&t.querySelector(`input[name="${m.item}-${m.key}"]`))||(m.item&&[...t.querySelectorAll('.sw')].filter(s=>!s.querySelector(':checked')).map(s=>s.querySelector('input'))[0])||t.querySelector('input[type=radio]');t.scrollIntoView({behavior:calm(),block:'center'});i.focus({preventScroll:true})}
+function showMissing(jump){const L=missing(),o=$('out');if(!L.length){o.hidden=true;return}
+ const any=el('button',{type:'button',className:'btn',textContent:'Make the call anyway'}),first=el('button',{type:'button',className:'btn',textContent:'Go to the first one'});any.onclick=()=>{ask=false;lamps();run()};first.onclick=()=>goTo(L[0]);
+ o.replaceChildren(el('div',{className:'verdict ask'},el('div',{className:'wrap'},el('div',{},el('strong',{textContent:'Not yet'}),el('p',{textContent:`${plural(L.length,'thing')} still to answer. Choose one below to go straight to it.`})),el('div',{id:'vs'}))),
+  el('div',{className:'wrap rep'},el('div',{className:'acts'},first,any),...[...new Set(L.map(x=>x.g))].map(g=>{const G=L.filter(x=>x.g===g);return el('section',{},el('h3',{textContent:`${g} (${G.length})`}),el('ul',{className:'list miss'},...G.map(m=>{const b=el('button',{type:'button',className:'btn txt',textContent:m.q});b.onclick=()=>goTo(m);return el('li',{},b,...(m.must?[el('span',{className:'must',textContent:'Must-have'})]:[]))})))})));
+ $('vs').innerHTML=signal();o.hidden=false;if(jump){o.focus({preventScroll:true});o.scrollIntoView({behavior:calm()})}}
+const stale=()=>{if(ask)showMissing(false);else $('out').hidden=true};
+/* any change clears the old suggestion, so a stale answer is never on screen */
+function touch(){r.call=null;stale();save();rows();lamps()}
+/* a new name does not change the decision, so the answer stays */
+function rename(v){r.name=v;save();const t=$('out').querySelector('.facts dd');if(t)t.textContent=title(r)}
+/* moving the start from the list moves the whole window, so its length stays the same */
+function moveStart(v){const a=Date.parse(r.start),b=Date.parse(r.end),n=Date.parse(v);if(a&&b&&n&&b>a){const d=new Date(n+b-a),p=x=>String(x).padStart(2,'0');r.end=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}r.start=v;r.call=null;stale();save();form()}
+function field(label,type,key,o={}){const i=el('input',{type,id:'f-'+key,value:r[key]??'',...o.a});i.oninput=()=>{if(key==='name'){rename(i.value);rows();return}r[key]=type==='number'?(i.value===''?'':Math.max(0,+i.value)):i.value;touch();if(o.then)o.then()};return el('label',{className:o.w?'w':''},el('b',{textContent:label}),i)}
+/* pressing the chosen answer again clears it */
+function sw(name,opts,val,label,on){let cur=val;const s=el('div',{className:'sw'});s.setAttribute('role','radiogroup');s.setAttribute('aria-label',label);s.append(...opts.map(([v,t])=>{const i=el('input',{type:'radio',name,value:v,checked:val===v,className:v});i.onclick=()=>{if(cur===v){i.checked=false;cur='';on('')}};i.onkeyup=e=>{if(e.key===' '&&cur===v&&e.target.dataset.s===v){e.preventDefault();i.checked=false;cur='';on('')}delete i.dataset.s};i.onkeydown=e=>{if(e.key===' '&&cur===v){e.preventDefault();i.dataset.s=v}};i.onchange=()=>{if(i.checked&&cur!==v){cur=v;on(v)}};return el('label',{},i,el('span',{textContent:t}))}));return s}
+function rows(){
+ $('rows').replaceChildren(...all.map(x=>{const d=decide(x),b=el('button',{className:'nm',textContent:title(x)}),tr=el('tr',{className:x===r?'on':''});b.onclick=()=>open(x);if(x===r)b.setAttribute('aria-current','true');
+  const tag=v=>el('span',{className:'tag '+(v||''),textContent:v?VERD[v][0]:'Not called yet'}),del=el('button',{className:'btn txt',textContent:'Delete'});del.setAttribute('aria-label','Delete '+title(x));let sure=false;
+  del.onclick=()=>{if(!sure){sure=true;del.textContent='Really delete?';setTimeout(()=>{sure=false;del.textContent='Delete'},4000);return}all=all.filter(y=>y!==x);if(!all.length)all=[blank()];save();open(x===r?all[0]:r)};
+  const cp=el('button',{className:'btn txt',textContent:'Copy'});cp.setAttribute('aria-label','Copy '+title(x));cp.onclick=()=>{const n={...JSON.parse(JSON.stringify(x)),id:blank().id,name:title(x)+' (copy)',start:'',end:'',items:[],a:{},poll:{},call:null,final:'',why:'',sev1:0,sev2:0,wa:0,sev3:0};all.unshift(n);save();open(n)};
+  const dl=el('button',{className:'btn txt',textContent:'Download'});dl.setAttribute('aria-label','Download '+title(x));dl.onclick=()=>keep([x],title(x));
+  let nameCell=b,dateCell=Date.parse(x.start)?DT(Date.parse(x.start)):'No date yet';
+  if(x===r){nameCell=el('input',{type:'text',value:x.name,maxLength:80,placeholder:'Name this release'});nameCell.setAttribute('aria-label','Release name');nameCell.oninput=()=>{rename(nameCell.value);$('f-name').value=nameCell.value};
+   dateCell=el('input',{type:'datetime-local',value:x.start});dateCell.setAttribute('aria-label','Window starts');dateCell.onchange=()=>{moveStart(dateCell.value);rows()}}
+  tr.append(el('td',{},nameCell),el('td',{},dateCell),el('td',{textContent:`${d.ready} of ${d.total} checks`}),el('td',{},tag(x.call&&x.call.verdict)),el('td',{},x.final?tag(x.final):el('span',{className:'tag',textContent:'Not recorded'})),el('td',{},el('div',{className:'acts'},dl,cp,del)));return tr}))}
+function lampState(list){const v=list.map(c=>[val(r,c),isMust(c,r)]),done=v.filter(x=>x[0]).length;return{s:v.some(x=>x[0]==='n'&&x[1])?'n':v.some(x=>'pn'.includes(x[0]||'-'))?'p':done===v.length?'y':'',t:`${done}/${v.length}`}}
+function lamps(){
+ lampTop();
+ board();document.querySelectorAll('#checks .area').forEach(a=>{const z=lampState(checksFor(r).filter(c=>c.area===a.dataset.k));a.className='area '+z.s;a.querySelector('.count').textContent=z.t.replace('/',' of ')});
+ const L=allChecks(r),d=decide(r),row=(id,name,s,t)=>{const a=el('a',{href:'#'+id,className:'lamp '+s},el('i'),el('span',{textContent:name}),el('b',{textContent:t}));a.setAttribute('aria-label',`${name}: ${t}, ${{y:'ready',p:'needs attention',n:'stops the release'}[s]||'not finished'}`);a.onclick=e=>{e.preventDefault();if($(id).tagName==='DETAILS')$(id).open=true;$(id).scrollIntoView({behavior:calm()})};return a};
+ const def=d.block.some(x=>x.area==='Defects')?'n':d.cond.some(x=>x.area==='Defects')?'p':'y',tm=!d.t||d.t.bad?'':d.block.some(x=>x.area==='Timing')?'n':d.cond.some(x=>x.area==='Timing')?'p':'y',P=ROLES[r.type].map(n=>(r.poll[n]||{}).v||'');
+ const IT=live(r),IS=IT.map(i=>itemState(r,i).s);
+ $('lamps').replaceChildren(row('s-items','Changes and defects',!IT.length?'':IS.includes('nogo')?'n':IS.includes('cond')?'p':IS.includes('todo')?'':'y',IT.length?`${IS.filter(s=>s==='go'||s==='cond').length}/${IT.length}`:'None yet'),row('s-time','Rollback time',tm,tm?{y:'Fits',p:'Tight',n:'Short'}[tm]:'Fill in'),...Object.keys(AREAS).filter(k=>L.some(c=>c.area===k)).map(k=>{const z=lampState(L.filter(c=>c.area===k));return row('b-'+k,AREAS[k],z.s,z.t)}),row('s-def','Open defects',def,String((+r.sev1||0)+(+r.sev2||0)+(+r.sev3||0))),row('s-poll','Sign-off',P.includes('n')?'n':P.every(v=>v==='y')?'y':P.some(Boolean)?'p':'',`${P.filter(v=>'yn'.includes(v||'-')).length}/${P.length}`));
+ const M=missing(),ids=new Set(ask?M.map(m=>m.id):[]);document.querySelectorAll('.ck,.poll,.it').forEach(e=>e.classList.toggle('todo',ids.has(e.id)));Object.keys(TIMES).forEach(k=>{const f=$('f-'+k);if(f)f.classList.toggle('todo',ids.has('f-'+k))});
+ $('left').replaceChildren(M.length?`${plural(M.length,'thing')} still to answer.`:'Everything is answered.');if(ask&&M.length){const b=el('button',{type:'button',className:'btn txt',textContent:'Show the next one'});b.onclick=()=>goTo(M[0]);$('left').append(' ',b)}}
+function timeline(){
+ const t=timing(r),b=$('bar');if(!t){b.replaceChildren(el('p',{textContent:'Fill in all five boxes to see your timeline.'}));return}if(t.bad){b.replaceChildren(el('p',{className:'err',textContent:t.bad}));return}
+ b.innerHTML=chart(t);b.append(legend(),el('p',{className:t.slack<0?'err':'',textContent:t.over>0?`The work runs ${mins(t.over)} past the end of the window.`:t.slack<0?`Not enough time to roll back after the final checks. You are ${mins(t.slack)} short.`:`Decide by ${DT(t.last)}. After that, a rollback won't finish inside the window. You have ${mins(t.slack)} spare.`}))}
+const legend=()=>el('div',{className:'keys'},...[['#14436b','Deploy'],['#5b93c4','Check'],['#c3cdc7','Spare'],['#e09a00','Kept for rollback']].map(([c,t])=>{const i=el('i');i.style.background=c;return el('span',{},i,t)}));
+function chart(t){const W=innerWidth<680?350:720,end=Math.max(t.e,t.done),X=m=>8+(m-t.s)/(end-t.s)*(W-16),bar=(a,z,f,y=34)=>`<rect x="${X(a).toFixed(1)}" y="${y}" width="${Math.max(1,X(z)-X(a)).toFixed(1)}" height="30" fill="${f}"/>`;
+ const lx=Math.min(W-4,Math.max(4,X(t.last))),inb=t.last>=t.s;
+ return`<svg viewBox="0 0 ${W} 92" role="img" aria-label="Timeline from ${T(t.s)} to ${T(t.e)}. Work finishes at ${T(t.done)}. Latest rollback at ${T(t.last)}." fill="#16232d" font-family="Archivo,sans-serif">${bar(t.s,t.e,'#c3cdc7')}${bar(t.s,t.live,'#14436b')}${bar(t.live,t.done,'#5b93c4')}${inb?bar(Math.max(t.last,t.done),t.e,'#e09a00'):''}${inb?`<path d="M${lx} 24V70" stroke="#b4231c" stroke-width="3.5"/><text x="${lx}" y="17" font-size="15" font-weight="700" fill="#b4231c" text-anchor="${lx>W*.8?'end':lx<W*.2?'start':'middle'}">Decide by ${T(t.last)}</text>`:''}<text x="8" y="86" font-size="14">${T(t.s)} start</text><text x="${W-8}" y="86" font-size="14" text-anchor="end">${T(end)} ${end>t.e?'work ends':'window ends'}</text></svg>`}
+function form(){
+ const types=el('div',{className:'types'},...Object.entries(TYPES).map(([k,[a,b]])=>{const i=el('input',{type:'radio',name:'type',checked:r.type===k});i.onchange=()=>{r.type=k;itemList();checks();poll();touch()};return el('label',{},i,el('span',{},el('strong',{textContent:a}),b))}));
+ $('rel').replaceChildren(el('div',{className:'grid'},field('Release name','text','name',{w:1,a:{maxLength:80,placeholder:'For example, March customer portal release'}}),el('fieldset',{className:'w'},el('legend',{textContent:'Type of release'}),types)));
+ const n={a:{min:0,inputMode:'numeric'},then:timeline};
+ $('time').replaceChildren(field('Window starts','datetime-local','start',{then:timeline}),field('Window ends','datetime-local','end',{then:timeline}),field('Deploying (minutes)','number','deploy',n),field('Checking it works (minutes)','number','verify',n),field('Rolling back (minutes)','number','roll',n));timeline();
+ const m={a:{min:0,inputMode:'numeric'}};$('def').replaceChildren(field('Sev1 (critical)','number','sev1',m),field('Sev2 (major)','number','sev2',m),field('Sev2 with an agreed workaround','number','wa',m),field('Sev3 (minor)','number','sev3',m),field('Most Sev3 you will accept','number','max3',m));
+ openIt='';filt='all';proj='';picked=new Set();$('i-msg').textContent='';whole(!r.items.length);itemList();checks();poll();lamps()}
+/* ---------- changes and defects ---------- */
+/* the release itself: things answered once, in the same list as the items */
+function whole(on){$('w-b').setAttribute('aria-expanded',on);$('w-body').hidden=!on}
+$('w-b').onclick=()=>whole($('w-body').hidden);
+/* overall readiness: read only, worked out from the answers above */
+const shut=new Set();let boardFor=null;
+function board(){const names={...LAB,'':'Not answered'},K=Object.keys(AREAS).filter(k=>allChecks(r).some(c=>c.area===k));if(boardFor!==r){boardFor=r;shut.clear();K.forEach(k=>shut.add(k))}
+ $('board').replaceChildren(...K.map(k=>{const L=allChecks(r).filter(c=>c.area===k),z=lampState(L),d=el('details',{id:'b-'+k,className:'area '+z.s,open:!shut.has(k)},el('summary',{},el('i'),el('h3',{textContent:AREAS[k]}),el('span',{className:'count',textContent:z.t.replace('/',' of ')})),...L.map(c=>{
+  const v=val(r,c),S=sources(r,c),w=S.filter(x=>!'yx'.includes(x.v||'-')),hot=S.filter(x=>x.v===v&&w.includes(x)),
+   b=(t,f)=>{const x=el('button',{type:'button',className:'btn txt',textContent:t});x.onclick=f;return x},src=el('div',{className:'src'});
+  if(!S.length)src.append(b('Answered on the release itself',()=>goTo({id:'k-'+c.id,area:c.area})));else if(!w.length)src.append(el('span',{textContent:`From ${plural(S.length,'item')}, nothing waiting`}));else{const o=[...hot,...w.filter(x=>!hot.includes(x))];src.append(el('span',{textContent:`${w.length} of ${S.length} waiting:`}),...o.slice(0,4).map(x=>b(itemName(x.i),()=>goTo({id:'i-'+x.i.id,item:x.i.id,key:ITEM.find(y=>feeds(r,y[0])===c&&!'yx'.includes(x.i.a[y[0]]||'-'))[0]}))),...(o.length>4?[el('span',{textContent:`and ${o.length-4} more`})]:[]))}
+  const q=el('div',{className:'q',textContent:c.q});if(isMust(c,r))q.append(el('span',{className:'must',textContent:'Must-have'}));
+  return el('div',{className:'br'},el('div',{},q,src),el('span',{className:'tag '+({y:'go',x:'go',p:'cond',n:isMust(c,r)?'nogo':'cond'}[v]||'todo'),textContent:names[v]}))}));
+  d.ontoggle=()=>{d.open?shut.delete(k):shut.add(k)};return d}));
+ const M=checksFor(r),z=M.filter(c=>ans(r,c)).length,s=lampState(M).s;$('w-n').textContent=`${z} of ${M.length}`;$('w-st').className='st tag '+({y:'go',p:'cond',n:'nogo'}[z===M.length||s==='n'?s:'']||'todo');$('w-st').textContent=s==='n'?STATE.nogo:z<M.length?STATE.todo:s==='p'?STATE.cond:STATE.go}
+let filt='all',proj='',openIt='',picked=new Set();
+const chosen=()=>r.items.filter(i=>picked.has(i.id));
+function readLines(text,pr){const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),got=[];lines.forEach((l,n)=>{const t=l.split('\t').map(x=>x.trim()),m=t.length>1?[0,t[0],t[1],t[2]]:l.match(/^(\S*\d\S*?)[,:;|]?(?:\s+[-\u2013|:]?\s*(.*))?$/)||[0,'',l];
+ if(!n&&lines.length>1&&!/\d/.test(l)&&/^(number|id|key|change|defect|item)\b/i.test(l))return;
+ const num=m[1]||'';got.push(newItem({num,title:m[2]||'',proj:m[3]||pr,kind:/^(def|bug|inc|prb|qc|fix|d-?\d)/i.test(num)||(!num&&/\b(defect|bug)\b/i.test(l))?'D':'C'}))});return got}
+function addItems(){const b=$('i-new'),msg=$('i-msg'),got=readLines(b.value,$('i-proj').value),have=new Set(r.items.map(i=>itemName(i).toLowerCase()));let n=0,dup=0,full=0;if(!got.length){msg.textContent='Type or paste at least one number first.';b.focus();return}
+ for(const i of got){const k=itemName(i).toLowerCase();if(have.has(k)){dup++;continue}if(r.items.length>=MAX){full++;continue}have.add(k);r.items.push(i);n++}
+ b.value='';filt='all';proj='';if(n){openIt='';whole(false)}checks();itemList();touch();msg.textContent=`${plural(n,'item')} added.${dup?` ${plural(dup,'item')} already in the list, so left out.`:''}${full?` ${full} left out, because the limit is ${MAX}.`:''}`}
+/* after an answer changes, refresh the numbers but leave the row where it is */
+function itemsChanged(re){if(re)itemList();else{r.items.forEach(i=>{const e=$('i-'+i.id);if(e)paint(e,i)});chips()}touch()}
+function paint(e,i){const z=itemState(r,i);e.querySelector('.st').className='st tag '+z.s;e.querySelector('.st').textContent=STATE[z.s];e.querySelector('.n').textContent=i.out?'':`${z.done} of ${z.L.length}`}
+function chips(){const c={};r.items.forEach(i=>{const s=itemState(r,i).s;c[s]=(c[s]||0)+1});
+ $('i-chips').replaceChildren(...[['all',`All ${r.items.length}`],...Object.keys(STATE).filter(k=>c[k]).map(k=>[k,`${STATE[k]} ${c[k]}`])].map(([k,t])=>{const b=el('button',{type:'button',className:'chip '+k,textContent:t});b.setAttribute('aria-pressed',filt===k);b.onclick=()=>{filt=k;openIt='';itemList()};return b}));
+ const n=chosen().length;$('i-bulk').hidden=!n;$('i-n').textContent=n?`${plural(n,'item')} ticked`:''}
+const shown=()=>r.items.filter(i=>(filt==='all'||itemState(r,i).s===filt)&&(!proj||i.proj===proj));
+function itemList(){const has=r.items.length>0,ps=[...new Set(r.items.map(i=>i.proj).filter(Boolean))].sort();$('i-have').hidden=!has;if(filt!=='all'&&!r.items.some(i=>itemState(r,i).s===filt))filt='all';if(!ps.includes(proj))proj='';picked=new Set([...picked].filter(id=>r.items.some(i=>i.id===id)));
+ const s=$('i-filter');s.parentNode.hidden=!ps.length;s.replaceChildren(el('option',{value:'',textContent:'All projects'}),...ps.map(x=>el('option',{value:x,textContent:x})));s.value=proj;
+ const L=shown();$('i-all').checked=L.length>0&&L.every(i=>picked.has(i.id));$('i-list').replaceChildren(...L.map(itemRow));chips()}
+function itemRow(i){const box=el('input',{type:'checkbox',checked:picked.has(i.id)}),b=el('button',{type:'button',className:'it-b'},el('span',{className:'t'},el('b',{textContent:itemName(i)}),el('span',{textContent:[i.num&&i.title,i.proj].filter(Boolean).join(', ')})),el('span',{className:'n'}),el('span',{className:'st'})),e=el('div',{className:'it',id:'i-'+i.id},el('div',{className:'it-h'},el('label',{className:'tick'},box),b));
+ box.setAttribute('aria-label','Tick '+itemName(i));box.onchange=()=>{box.checked?picked.add(i.id):picked.delete(i.id);$('i-all').checked=shown().every(x=>picked.has(x.id));chips()};let body=null;
+ const show=on=>{b.setAttribute('aria-expanded',on);if(body){body.remove();body=null}if(on){body=itemBody(i);e.append(body)}};
+ b.onclick=()=>{const on=openIt!==i.id;document.querySelectorAll('.it').forEach(x=>{if(x!==e&&x.shut)x.shut()});openIt=on?i.id:'';show(on)};e.shut=()=>show(false);show(openIt===i.id);paint(e,i);return e}
+function itemBody(i){const f=(l,k,t,a={})=>{const x=el('input',{type:t,value:i[k],...a});x.oninput=()=>{i[k]=x.value;if(k==='title'||k==='proj')$('i-'+i.id).querySelector('.t span').textContent=[i.num&&i.title,i.proj].filter(Boolean).join(', ');touch()};return el('label',{},el('b',{textContent:l}),x)};
+ const out=el('button',{type:'button',className:'btn',textContent:i.out?'Put it back in':'Take it out of this release'}),del=el('button',{type:'button',className:'btn txt',textContent:'Delete from the list'});out.onclick=()=>{i.out=!i.out;checks();itemsChanged(true)};del.onclick=()=>{r.items=r.items.filter(x=>x!==i);checks();itemsChanged(true)};
+ return el('div',{className:'it-body'},...(i.out?[el('p',{textContent:"This one is out, so it doesn't count. Make sure the final build was tested without it."})]:itemChecks(r,i).map(({k,q,must})=>{const t=el('div',{className:'q',textContent:q});if(must)t.append(el('span',{className:'must',textContent:'Must-have'}));return el('div',{className:'ck'},t,sw(`${i.id}-${k}`,Object.entries(LAB),i.a[k]||'',`${itemName(i)}: ${q}`,v=>{if(v)i.a[k]=v;else delete i.a[k];itemsChanged()}))})),
+  el('div',{className:'grid'},f('What it is','title','text',{maxLength:140}),f('Project or system','proj','text',{maxLength:60}),f("What's left to do",'note','text',{maxLength:200}),f('Owner','who','text',{maxLength:200}),f('Due date','due','date'),el('div',{},el('b',{className:'lb',textContent:'Type'}),sw(i.id+'-kind',[['C','Change'],['D','Defect fix']],i.kind,'Type of '+itemName(i),v=>{i.kind=v||i.kind;checks();itemsChanged(true)}))),el('div',{className:'acts'},out,del))}
+function bulk(v){const k=$('i-what').value,L=chosen().filter(i=>!i.out);let n=0;L.forEach(i=>{for(const{k:c}of itemChecks(r,i))if(k==='*'||k===c){if(v)i.a[c]=v;else delete i.a[c];n++}});itemsChanged(true);$('i-msg').textContent=n?`Done for ${plural(L.length,'item')}.`:"That check isn't used for the items you ticked."}
+$('i-add').onclick=addItems;$('i-filter').onchange=e=>{proj=e.target.value;openIt='';itemList()};$('i-all').onchange=e=>{shown().forEach(i=>e.target.checked?picked.add(i.id):picked.delete(i.id));itemList()};
+$('i-what').append(el('option',{value:'*',textContent:'Every check'}),...[['app','Change record approved'],['test','Tested and passed'],['near','Nearby functions still work'],['uat','Accepted by the business'],['build','In the final, tested build'],['env','Ready in production'],['back','Covered by the rollback plan'],['note','In the release notes']].map(([v,t])=>el('option',{value:v,textContent:t})));
+$('i-set').append(...[...Object.entries(LAB),['','Clear']].map(([v,t])=>{const b=el('button',{type:'button',className:'btn',textContent:t});b.onclick=()=>bulk(v);return b}));
+$('i-out').onclick=()=>{chosen().forEach(i=>i.out=true);checks();itemsChanged(true);$('i-msg').textContent='Taken out. You can put them back at any time.'};
+const only=id=>document.querySelectorAll('#checks .area').forEach(d=>d.open=d.id===id);
+function checks(){const L=checksFor(r),K=Object.keys(AREAS).filter(k=>L.some(c=>c.area===k)),first=K.find(k=>L.some(c=>c.area===k&&(!ans(r,c)||'pn'.includes(ans(r,c)))))||K[0];
+ $('checks').replaceChildren(...K.map((k,i)=>{const nx=K[i+1],b=el('button',{type:'button',className:'btn next',textContent:nx?`Next: ${AREAS[nx]}`:'Next: time to roll back'});b.onclick=()=>{only(nx?'a-'+nx:'');const t=nx?$('a-'+nx):$('s-time');t.scrollIntoView({behavior:calm(),block:'start'});(nx?t.querySelector('summary'):t.querySelector('input')).focus({preventScroll:true})};
+  const d=el('details',{id:'a-'+k,className:'area',open:k===first},el('summary',{},el('i'),el('h3',{textContent:AREAS[k]}),el('span',{className:'count'})),...L.filter(c=>c.area===k).map(check),b);d.dataset.k=k;return d}));lamps()}
+function check(c){
+ const box=el('div',{className:'ck',id:'k-'+c.id}),q=el('div',{className:'q',textContent:c.q});if(isMust(c,r))q.append(el('span',{className:'must',textContent:'Must-have'}));
+ const get=()=>r.a[c.id]=r.a[c.id]||{};let m=null;
+ const more=()=>{const v=ans(r,c),need='pn'.includes(v||'-');if(need&&!m){const d=get(),f=(l,k,t,p)=>{const i=el('input',{type:t,value:d[k]||'',placeholder:p||'',maxLength:200});i.setAttribute('aria-label',`${l} for: ${c.q}`);i.oninput=()=>{get()[k]=i.value;touch()};return i};m=el('div',{className:'more'},f("What's left",'note','text',"What's left to do?"),f('Owner','who','text','Who owns it?'),f('Due date','due','date'));box.append(m)}else if(!need&&m){m.remove();m=null}};
+ box.append(q,sw(c.id,Object.entries(LAB),ans(r,c),c.q,v=>{get().s=v;touch();more()}));more();return box}
+function poll(){$('poll').replaceChildren(...ROLES[r.type].map((n,k)=>{const get=()=>r.poll[n]=r.poll[n]||{},p=r.poll[n]||{},i=el('input',{type:'text',value:p.name||'',placeholder:'Name',maxLength:60});i.setAttribute('aria-label',n+' name');i.oninput=()=>{get().name=i.value;touch()};
+ const box=el('div',{className:'poll',id:'p-'+k},el('b',{textContent:n}),i);let no=null;const w=()=>{const v=(r.poll[n]||{}).v;if(v==='n'&&!no){no=el('input',{type:'text',className:'no',value:(r.poll[n]||{}).note||'',placeholder:'Why is it a No-Go?',maxLength:200});no.setAttribute('aria-label',n+' reason');no.oninput=()=>{get().note=no.value;touch()};box.append(no)}else if(v!=='n'&&no){no.remove();no=null}};
+ box.append(sw('poll'+k,[['y','Go'],['x','Waiting'],['n','No-Go']],p.v==='w'?'x':p.v||'',n+' vote',v=>{get().v=v==='x'?'w':v;touch();w()}));w();return box}))}
+const due=x=>x?new Date(x+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+const owner=x=>[x.who&&`Owner: ${x.who}`,x.due&&`Due ${due(x.due)}`].filter(Boolean).join(', ');
+function report(jump){
+ const d=decide(r),[v,s]=VERD[d.verdict],o=$('out');
+ const li=x=>el('li',{},el('div',{},el('b',{textContent:x.what}),...(x.note?[el('span',{textContent:x.note})]:[])),el('div',{},el('span',{textContent:[x.area,x.why].filter(Boolean).join(': ')}),el('br'),el('span',{textContent:owner(x)||(x.why&&!['Sign-off','Timing'].includes(x.area)?'No owner yet':'')})));
+ const sec=(h,l)=>l.length?[el('section',{},el('h3',{textContent:h}),el('ul',{className:'list'},...l.map(li)))]:[];
+ const b=(t,f)=>{const x=el('button',{type:'button',className:'btn',textContent:t});x.onclick=()=>f(x);return x};
+ const say=t=>{$('msg').textContent=t;setTimeout(()=>{if($('msg'))$('msg').textContent=''},4000)};
+ const facts=[['Release',title(r)],['Type',TYPES[r.type][0]],['Window',d.t&&!d.t.bad?`${DT(d.t.s)} to ${DT(d.t.e)}`:'Not set'],['Decide on rollback by',d.t&&!d.t.bad&&d.t.slack>=0?DT(d.t.last):d.t&&!d.t.bad?'No safe time left':'Not known'],['Checks ready',`${d.ready} of ${d.total}`],...(live(r).length?[['Changes and defects ready',`${live(r).filter(i=>['go','cond'].includes(itemState(r,i).s)).length} of ${live(r).length}`]]:[]),['Open defects',`Sev1: ${+r.sev1||0}, Sev2: ${+r.sev2||0}, Sev3: ${+r.sev3||0}`]];
+ const why=el('input',{type:'text',value:r.why,maxLength:240,placeholder:'For example, agreed by all, whitelisting to finish by noon'});why.oninput=()=>{r.why=why.value;save()};
+ const vote=ROLES[r.type].map(n=>{const p=r.poll[n]||{};return el('span',{className:'tag '+({y:'go',n:'nogo'}[p.v]||''),textContent:`${n}${p.name?` (${p.name})`:''}: ${{y:'Go',n:'No-Go'}[p.v]||'waiting'}`})});
+ const tl=el('div',{className:'tl'});if(d.t&&!d.t.bad){tl.innerHTML=chart(d.t);tl.append(legend())}
+ o.replaceChildren(el('div',{className:'verdict '+d.verdict},el('div',{className:'wrap'},el('div',{},el('strong',{textContent:v}),el('p',{textContent:d.block.length?`${plural(d.block.length,'reason')} to stop${d.cond.length+d.open.length?`, and ${plural(d.cond.length+d.open.length,'other item')} to sort out`:''}.`:s})),el('div',{id:'vs'}))),
+  el('div',{className:'wrap rep'},el('div',{className:'acts'},b('Print or save as PDF',()=>print()),b('Copy as email',async()=>{try{await navigator.clipboard.writeText(mail(d));say('Copied. Paste it into an email.')}catch(e){say('Your browser blocked copying.')}}),b('Download actions (CSV)',()=>file(csv(d),'text/csv','actions')),...(r.items.length?[b('Download item list (CSV)',()=>file(itemCsv(),'text/csv','items'))]:[]),b('Download to use later',()=>{keep([r],title(r));say('Saved. Open it again from "Your releases".')}),el('span',{id:'msg',role:'status'})),
+   el('dl',{className:'facts'},...facts.map(([a,z])=>el('div',{},el('dt',{textContent:a}),el('dd',{textContent:z})))),
+   ...without(d),...itemReport(),
+   ...sec('Fix before going live',d.block),...sec('Answers still missing',d.open),...sec(d.block.length?'Also needs sorting':'Conditions to agree',d.cond),
+   ...(d.na.length?[el('section',{},el('h3',{textContent:'Must-haves marked "Not needed"'}),el('p',{textContent:'Make sure the room agrees with these: '+d.na.map(x=>x.what).join('; ')+'.'}))]:[]),
+   ...(d.t&&!d.t.bad?[el('section',{},el('h3',{textContent:'Timeline'}),tl)]:[]),
+   el('section',{},el('h3',{textContent:'The room'}),el('div',{className:'pr'},...vote)),
+   el('section',{className:'final'+(r.final||r.why?'':' unset')},el('h3',{textContent:'What did the board decide?'}),el('p',{textContent:'The tool only suggests. Record what people actually agreed, and why.'}),el('div',{className:'grid'},sw('final',[['y','Go'],['p','Conditional'],['n','No-Go']],{go:'y',cond:'p',nogo:'n'}[r.final]||'','Board decision',v=>{r.final={y:'go',p:'cond',n:'nogo'}[v]||'';save();rows();o.querySelector('.final').classList.toggle('unset',!r.final&&!r.why)}),el('label',{},el('b',{textContent:'Reason or conditions'}),why)))));
+ o.querySelector('#vs').innerHTML=signal(d.verdict);lampTop();o.hidden=false;if(jump){o.focus({preventScroll:true});o.scrollIntoView({behavior:calm()})}}
+/* where each change and defect stands, grouped by outcome */
+const groups=()=>['nogo','todo','cond','go','out'].map(s=>[s,r.items.filter(i=>itemState(r,i).s===s)]).filter(x=>x[1].length);
+const GH={go:'Can go',cond:'Can go with a condition',nogo:'Should not go yet',todo:'Not fully checked',out:'Taken out'};
+const leftOver=i=>{const z=itemState(r,i);return z.s==='out'?'':[['Not done',z.L.filter(x=>x.v==='n')],['Partly done',z.L.filter(x=>x.v==='p')],['Not answered',z.left]].filter(x=>x[1].length).map(([h,l])=>`${h}: ${l.map(x=>x.q.charAt(0).toLowerCase()+x.q.slice(1)).join('; ')}`).join('. ')};
+function itemReport(){return r.items.length?[el('section',{className:'items'},el('h3',{textContent:'Every change and defect'}),...groups().map(([s,L])=>el('div',{className:'grp'},el('p',{className:'tag '+s},`${GH[s]} (${L.length})`),el('ul',{className:'list'},...L.map(i=>el('li',{},el('div',{},el('b',{textContent:itemName(i)}),el('span',{textContent:[i.num&&i.title,i.proj].filter(Boolean).join(', ')})),el('div',{},el('span',{textContent:leftOver(i)||(s==='out'?'Test the final build without it':'Nothing left to do')}))))))))]:[]}
+/* what would the answer be if the items that are not ready stayed behind? */
+function without(d){const bad=live(r).filter(i=>itemState(r,i).s==='nogo');if(!bad.length)return[];const n=decide({...r,items:r.items.map(i=>bad.includes(i)?{...i,out:true}:i)}),x=el('button',{type:'button',className:'btn',textContent:bad.length===1?'Take it out and call again':`Take these ${bad.length} out and call again`});x.onclick=()=>{bad.forEach(i=>i.out=true);checks();itemsChanged(true);$('call').click()};
+ const names=bad.slice(0,4).map(itemName).join(', ')+(bad.length>4?` and ${bad.length-4} more`:'');return[el('section',{className:'swap'},el('h3',{textContent:`What if ${bad.length===1?itemName(bad[0])+' stays':'the items that are not ready stay'} behind?`}),el('p',{textContent:n.verdict===d.verdict?`Taking out ${names} doesn't change the answer. Something else is also stopping the release.`:`Without ${names}, the answer becomes ${VERD[n.verdict][0]}. Only do this if you can build and test without ${bad.length===1?'it':'them'}.`}),el('div',{className:'acts'},x))]}
+const cell=x=>{x=String(x||'');if(/^[=+\-@\t]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
+const itemCsv=()=>'\ufeff'+[['Number','What it is','Type','Project','Status','Still to do','Notes','Owner','Due'],...groups().flatMap(([s,L])=>L.map(i=>[i.num,i.title,i.kind==='C'?'Change':'Defect fix',i.proj,STATE[s],leftOver(i),i.note,i.who,i.due]))].map(l=>l.map(cell).join(',')).join('\r\n');
+function mail(d){const p=(h,l)=>l.length?`\n${h}\n`+l.map(x=>`- ${x.what}${x.note?` (${x.note})`:''}${owner(x)?`. ${owner(x)}`:''}`).join('\n')+'\n':'';
+ return`Subject: ${title(r)}: ${VERD[d.verdict][0]}\n\nHi all,\n\nHere is where we are on ${title(r)}.\n\nRecommendation: ${VERD[d.verdict][0]}\nChecks ready: ${d.ready} of ${d.total}\n${d.t&&!d.t.bad?`Window: ${DT(d.t.s)} to ${DT(d.t.e)}\n${d.t.slack>=0?`Latest time to start a rollback: ${DT(d.t.last)}\n`:''}`:''}${r.items.length?`\nChanges and defects:\n${groups().map(([s,L])=>`- ${GH[s]} (${L.length}): ${L.map(itemName).join(', ')}`).join('\n')}\n`:''}${p('Fix before going live:',d.block)}${p('Answers still missing:',d.open)}${p(d.block.length?'Also needs sorting:':'Conditions to agree:',d.cond)}${r.final?`\nBoard decision: ${VERD[r.final][0]}${r.why?`. ${r.why}`:''}\n`:''}\nPlease reply if anything here is wrong or has changed.\n\nThanks`}
+function csv(d){const q=x=>{x=String(x||'');if(/^[=+\-@\t]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};return'\ufeff'+[['Priority','Action','Area','Reason','Notes','Owner','Due'],...[['Stops release',d.block],['Missing answer',d.open],['Condition',d.cond]].flatMap(([k,l])=>l.map(x=>[k,x.what,x.area,x.why,x.note,x.who,x.due]))].map(l=>l.map(q).join(',')).join('\r\n')}
+const keep=(list,name)=>file(JSON.stringify(list,null,1),'application/json','saved',name);
+function file(t,type,k,name=title(r)){const a=el('a',{href:URL.createObjectURL(new Blob([t],{type})),download:`${name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').toLowerCase()||'release'}-${k}.${type==='text/csv'?'csv':'json'}`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function open(x){r=x;ask=false;rows();form();if(r.call)report(false);else $('out').hidden=true}
+/* invented example: no real client or project */
+function example(){
+ const x=blank(),p=n=>String(n).padStart(2,'0'),L=(d,h,m=0)=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(h)}:${p(m)}`,s=new Date();s.setDate(s.getDate()+((6-s.getDay()+7)%7||7));const e=new Date(s);e.setDate(e.getDate()+1);const w=new Date(s);w.setDate(w.getDate()-2);const dd=L(w,0).slice(0,10);
+ Object.assign(x,{name:'Example: Northgate Savings customer portal 4.2',type:'P',start:L(s,22),end:L(e,4),deploy:120,verify:60,roll:90,sev2:1,wa:1,sev3:3});
+ checksFor(x).forEach(c=>x.a[c.id]={s:'y'});const set=(t,v)=>{const c=CHECKS.find(c=>c.q.startsWith(t));x.a[c.id]=v};
+ set('URLs, firewall',{s:'n',note:'New web address works in test, but nobody has tried it from the branch network',who:'Priya (Networks)',due:dd});
+ set('The rollback has been',{s:'p',note:'Database step rehearsed, web step still to do',who:'Tom (Operations)',due:dd});
+ set('Users have been',{s:'p',note:'Email drafted, waiting for approval',who:'Ella (Communications)',due:dd});
+ const ok={app:'y',test:'y',uat:'y',build:'y',env:'y',back:'y',note:'y',near:'y'};
+ x.items=[['CHG-2041','Search for a payee by name','C','Payments',{}],['CHG-2043','New statement layout','C','Statements',{note:'p'},'Wording waiting for approval','Ella'],['CHG-2047','Change your address online','C','Profile',{env:'p',uat:'n'},'Business found a problem with flat numbers','Mark'],['CHG-2050','Faster login check','C','Login',{}],['DEF-318','Wrong date on old payments','D','Payments',{}],['DEF-322','Logout button hidden on small phones','D','Login',{}]].map(([num,title,kind,proj,a,note,who])=>newItem({num,title,kind,proj,a:{...ok,...a},note,who}));
+ x.poll={'Release manager':{v:'y',name:'Sam'},'Test lead':{v:'y',name:'Riya'},'Business owner':{v:'w',name:'Mark'},'Operations':{v:'y',name:'Tom'}};return x}
+$('new').onclick=()=>{const n=blank();all.unshift(n);save();open(n);$('s-rel').scrollIntoView({behavior:calm()});$('rel').querySelector('input').focus({preventScroll:true})};
+$('demo').onclick=()=>{let x=all.find(y=>y.name.startsWith('Example: '));if(!x){x=example();if(all.length===1&&!all[0].name&&!Object.keys(all[0].a).length)all=[];all.unshift(x);save()}open(x);$('s-rel').scrollIntoView({behavior:calm()})};
+$('call').onclick=()=>{if(missing().length){r.call=null;ask=true;save();rows();lamps();showMissing(true)}else{ask=false;run()}};
+function run(){const d=decide(r);const done=()=>{r.call={verdict:d.verdict,at:Date.now()};save();rows();report(true)};
+ if(calm()==='auto')return done();
+ /* a short pause, so the answer lands */
+ const o=$('out'),x=r,w=el('div',{className:'wrap'},el('div',{},el('strong',{textContent:'Checking'}),el('p',{textContent:`${plural(d.total,'check')}, open defects, rollback time and sign-off.`})),el('div'));w.lastChild.innerHTML=signal('run');o.replaceChildren(el('div',{className:'verdict run'},w));o.hidden=false;o.scrollIntoView({behavior:'smooth'});$('call').disabled=true;
+ setTimeout(()=>{$('call').disabled=false;if(r===x&&!o.hidden&&o.querySelector('.run'))done()},1250)}
+$('form').onsubmit=e=>e.preventDefault();
+/* load a backup */
+const up=el('input',{type:'file',accept:'.json,application/json',hidden:true}),ub=el('button',{className:'btn txt',textContent:'Open a saved file'}),um=el('span',{role:'status'});ub.onclick=()=>up.click();
+up.onchange=async()=>{try{let j=JSON.parse(await up.files[0].text());if(j&&!Array.isArray(j)&&j.type)j=[j];if(!Array.isArray(j)||!j.length||!j.every(x=>x&&typeof x==='object'))throw 0;
+ /* the same release with different answers comes in as its own row, so nothing is overwritten */
+ const n=[];for(const x of j.map(clean)){const same=all.find(y=>y.id===x.id);if(!same)n.push(x);else if(JSON.stringify({...clean(same),call:0})!==JSON.stringify({...x,call:0})){x.id=blank().id;x.name=title(x)+' (from file)';n.push(x)}}all=[...n,...all].filter(x=>x.name||Object.keys(x.a).length||x.start);if(!all.length)all=[blank()];save();open(n[0]||r);um.textContent=n.length?`${plural(n.length,'release')} opened.`:'That release is already here.'}catch(e){um.textContent="That file wasn't saved from this tool."}up.value=''};
+const da=el('button',{className:'btn txt',textContent:'Download all'});da.onclick=()=>keep(all,'go-no-go-all');
+document.querySelector('.track .acts').append(ub,da,up,um);
+if(!all.length)all=[blank()];open(all[0]);
+</script>
+</body>
+</html>
