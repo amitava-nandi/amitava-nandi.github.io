@@ -78,6 +78,10 @@ nav {
 }
 
 .nav-links a:hover { color: var(--gold); }
+.nav-links a:focus-visible, .menu-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.menu-btn { display: none; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 0.4rem; background: none; border: 0; color: var(--white); font: 500 1rem 'Outfit', sans-serif; cursor: pointer; }
+.menu-btn svg { width: 22px; height: 22px; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; }
 
 /* ─── HERO ─── */
 .hero {
@@ -703,7 +707,12 @@ footer {
 /* ─── RESPONSIVE ─── */
 @media (max-width: 900px) {
   nav { padding: 1rem 1.5rem; }
-  .nav-links { display: none; }
+  .menu-btn { display: inline-flex; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--navy); padding: 0.5rem 1.5rem 1.2rem; border-bottom: 1px solid rgba(200,169,110,0.35); max-height: calc(100vh - 60px); overflow-y: auto; }
+  .nav-links.open { display: flex; }
+  .nav-links a { display: flex; align-items: center; min-height: 50px; font-size: 1.05rem; letter-spacing: 0.02em; text-transform: none; color: var(--white); border-top: 1px solid rgba(255,255,255,0.12); }
+  .nav-links li:first-child a { border-top: 0; }
+  section[id] { scroll-margin-top: 64px; }
   section, .hero { padding: 4rem 1.5rem; }
   .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
   .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
@@ -716,7 +725,8 @@ footer {
 <!-- NAV -->
 <nav>
   <div class="nav-logo">AN</div>
-  <ul class="nav-links">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M2 5H20M2 11H20M2 17H20"/></svg><span>Menu</span></button>
+  <ul class="nav-links" id="site-menu">
     <li><a href="#about">About</a></li>
     <li><a href="#experience">Experience</a></li>
     <li><a href="#projects">Projects</a></li>
@@ -1196,6 +1206,18 @@ footer {
       box.querySelector('button').onclick = () => box.remove();
       document.body.appendChild(box);
     });
+  })();
+</script>
+
+<script>
+  // Phone menu
+  (function () {
+    const btn = document.querySelector('.menu-btn'), menu = document.getElementById('site-menu');
+    const set = open => { menu.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); btn.querySelector('span').textContent = open ? 'Close' : 'Menu'; };
+    btn.addEventListener('click', () => set(!menu.classList.contains('open')));
+    menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); btn.focus(); } });
+    document.addEventListener('click', e => { if (!e.target.closest('nav')) set(false); });
   })();
 </script>
 
