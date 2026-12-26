@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worksheet Maker | Amitava Nandi</title>
+<meta name="description" content="Free worksheets for primary children in England and India. Pick a year, subjects and level, then print or answer on screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1628;--navy2:#1a2e56;--gold:#e2c98a;--ink:#15203a;--mid:#4a5570;--sq:#dfe6f1;--page:#f3f6fb}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Outfit','Noto Sans Devanagari','Noto Sans Bengali',system-ui,sans-serif;color:var(--ink);line-height:1.5;background:var(--page)}
+h1,h2,h3,.plate,.sheet{font-family:'Andika','Noto Sans Devanagari','Noto Sans Bengali','Comic Neue',sans-serif}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #d08a00;outline-offset:2px}
+.wrap{max-width:1360px;margin:auto;padding:0 clamp(1rem,3.5vw,2.6rem)}
+header{background:var(--navy);color:#fff}
+header .wrap{padding-top:1rem;padding-bottom:1.6rem}
+.back{color:var(--gold);text-decoration:none;display:inline-block;padding:.35rem 0}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(2rem,4.6vw,3rem);line-height:1.2;margin-bottom:1.1rem}
+.set{display:flex;flex-wrap:wrap;gap:1rem 2.2rem}
+fieldset{border:0;min-width:0}
+legend{padding:0}
+.set legend{color:#c5cee0;margin-bottom:.35rem}
+.seg{display:flex;flex-wrap:wrap;gap:.35rem}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.seg span{display:grid;place-items:center;min-height:44px;min-width:44px;padding:0 .9rem;border:1.5px solid #54668c;border-radius:6px}
+.seg label:hover span{border-color:var(--gold)}
+.seg input:checked+span{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:600}
+.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+/* the shelf of exercise books */
+.shelf{background-color:#fff;background-image:linear-gradient(var(--sq) 1px,transparent 1px),linear-gradient(90deg,var(--sq) 1px,transparent 1px);background-size:22px 22px;border-bottom:10px solid var(--navy2)}
+.shelf .wrap{padding-top:1.2rem}
+.head{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;align-items:baseline;margin-bottom:1.3rem}
+.head h2{font-size:1.45rem;line-height:1.3;background:#fff;padding-right:.4rem}
+.link{background:#fff;border:0;color:var(--navy2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px;padding:0 .2rem}
+.link:hover{color:#000}
+#subjects{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:.7rem}
+.book{--c:#333;position:relative;display:block;height:136px;margin-bottom:-20px;background:linear-gradient(90deg,rgba(0,0,0,.28) 0 9px,transparent 9px),var(--c);border-radius:3px 7px 0 0;padding:12px 8px 0 17px;cursor:pointer;transition:transform .18s ease-out}
+#subjects{overflow:hidden;overflow:clip;padding:16px 3px 0}
+.book::after{content:"";position:absolute;left:0;right:0;top:100%;height:140px;background:inherit}
+.book:hover{transform:translateY(-4px)}
+.book:has(input:checked){transform:translateY(-14px)}
+.plate{display:flex;flex-direction:column;gap:.2rem;align-items:flex-start;background:#fff;border-radius:2px;padding:.4rem .35rem;min-height:86px;font-size:.93rem;line-height:1.25}
+.plate input{width:20px;height:20px;flex:none;accent-color:var(--c)}
+.book:has(input:focus-visible){outline:3px solid #d08a00;outline-offset:-3px}
+.plate input:focus-visible{outline:0}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:2.2rem;padding-top:1.8rem!important;padding-bottom:3rem!important;align-items:start}
+#form h2{font-size:1.25rem;margin-bottom:.5rem}
+details{border-left:6px solid var(--c);background:#fff;margin-bottom:.6rem;padding:0 .8rem}
+summary{display:flex;align-items:center;gap:.6rem;min-height:46px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--mid);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.nm{font-weight:600}.cnt{color:var(--mid);margin-left:auto;font-size:.93rem;white-space:nowrap}
+details .chk:last-child{padding-bottom:.8rem}
+.chk{display:flex;gap:.65rem;align-items:flex-start;padding:.36rem 0;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--c,var(--navy2))}
+.hint{color:var(--mid);padding:.4rem 0 .8rem}
+.opt{border-top:1px solid #c9d3e4;margin-top:1.2rem;padding-top:1.1rem;display:grid;gap:.35rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.4rem}
+.row label{display:grid;gap:.25rem;min-width:0}
+select,input[type=text]{width:100%;min-height:44px;padding:0 .65rem;border:1.5px solid #8493b0;border-radius:6px;background:#fff}
+.btn{font-weight:600;min-height:48px;padding:0 1.2rem;border-radius:6px;border:1.5px solid var(--navy);background:#fff;cursor:pointer}
+.btn:hover{background:#e6ecf6}
+.btn.go{background:var(--navy);color:#fff}.btn.go:hover{background:var(--navy2)}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.9rem}
+#msg{color:var(--mid);flex:1 1 220px}
+textarea{font:inherit;width:100%;padding:.5rem .65rem;border:1.5px solid #8493b0;border-radius:6px;background:#fff;color:inherit;resize:vertical}
+#ownbox{display:grid;gap:.25rem}
+.mode{display:inline-flex;margin-bottom:.8rem;border:1.5px solid var(--navy);border-radius:6px;overflow:hidden}
+.mode button{border:0;background:#fff;min-height:44px;padding:0 1rem;cursor:pointer}
+.mode button[aria-pressed=true]{background:#dbe5f5;font-weight:600;box-shadow:inset 0 -4px 0 var(--navy2)}
+.mode button:focus-visible{outline-offset:-4px}
+#sheet:focus{outline:0}
+.ready{background:#fff;border:2px dashed #8493b0;border-radius:10px;padding:clamp(2rem,7vw,5rem) 1.4rem;text-align:center}
+.ready h2{font-size:1.7rem;line-height:1.3}
+.ready p{max-width:46ch;margin:.5rem auto 1.4rem;color:var(--mid)}
+.ready .btn{min-height:56px;padding:0 1.8rem;font-size:1.1rem}
+#done{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center;margin-bottom:1.6rem}
+#result{font-size:1.15rem;font-weight:600;flex:1 1 260px}
+.rep{color:var(--navy2);display:inline-block;padding:.4rem 0}
+.think{margin-top:1.1rem;border:2px dashed var(--c);border-radius:10px;padding:.7rem 1rem .9rem;break-inside:avoid}
+.think strong{color:var(--c)}
+input.in[type=text]{font-family:inherit;width:6.5em;max-width:100%;min-height:40px;padding:0 .5rem;border:1.5px solid #5d6d8e;border-radius:6px;background:#fff}
+input.in.long[type=text]{display:block;width:100%;margin-top:.4rem}
+.q small{display:block;color:var(--mid)}
+.opts label{display:flex;gap:.5rem;align-items:center;min-height:42px;cursor:pointer}
+.opts label input{width:21px;height:21px;accent-color:var(--c);flex:none}
+.opts label span{padding:0}.opts label span::before{display:none}
+.fb{font-weight:700;margin-top:.25rem}
+.ok .fb{color:#17683a}.no .fb{color:#a3232a}
+.score i{font-style:normal;display:grid!important;place-items:center;font-size:1.3rem;font-weight:700;color:var(--ink)}
+.ws{display:grid;grid-template-columns:repeat(var(--w),1fr);max-width:430px;border:2px solid var(--ink);margin:.7rem 0;break-inside:avoid}
+.ws>*{aspect-ratio:1;display:grid;place-items:center;font:inherit;font-size:1.05rem;border:0;background:#fff;padding:0}
+.ws button{cursor:pointer}.ws button[aria-pressed=true],.ws .hit{background:#f3dc9c;font-weight:700}
+#key .ws{max-width:280px}#key .ws>*{font-size:.8rem}
+.words{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}
+.spell{width:100%;border-collapse:collapse;margin-top:.7rem}.spell th,.spell td{border:1.5px solid #8591a8;height:2.6em;padding:0 .6rem;text-align:left;width:25%;overflow-wrap:anywhere}
+.extra{break-inside:avoid}
+/* the paper */
+.sheet{background:#fff;padding:clamp(1.1rem,3.6vw,3rem);box-shadow:0 0 0 1px #d3dceb,0 14px 34px -18px rgba(11,22,40,.45);margin-bottom:1.6rem;font-size:1.02rem;line-height:1.55}
+.sheet h2{font-size:1.9rem;line-height:1.25}
+.top{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.sub{color:var(--mid)}
+.score{text-align:center;color:var(--mid);font-size:.88rem;flex:none}
+.score i{display:block;width:62px;height:44px;border:2px solid var(--ink);border-radius:50%;margin:0 auto .15rem}
+.who{display:flex;flex-wrap:wrap;gap:.4rem 1.8rem;margin:.7rem 0 .2rem}
+.who span{display:flex;gap:.5rem;align-items:flex-end;flex:2 1 220px}.who span+span{flex:1 1 130px}
+.who i{flex:1;border-bottom:1.5px solid var(--ink);min-height:1.7em;font-style:normal}
+.sec{margin-top:1.4rem}
+.sheet h3{font-size:1.15rem;line-height:1.4;color:#fff;background:var(--c);padding:.25rem .8rem;margin-bottom:.9rem;break-after:avoid;border-radius:0 14px 14px 0;width:fit-content;min-width:42%}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.05rem 2rem}
+.q{display:flex;gap:.7rem;break-inside:avoid;min-width:0}.q.wide{grid-column:1/-1}
+.q>b{color:var(--c);min-width:1.35em;text-align:right}
+.q>div{flex:1;min-width:0;overflow-wrap:break-word}
+.gap{display:inline-block;width:3.4em;border-bottom:1.5px solid var(--ink);text-decoration:none;height:1.1em;vertical-align:-.15em}
+.ans{border-bottom:1.5px solid #8591a8;height:2em}
+.work{height:4.4em;margin-top:.4rem;background-image:linear-gradient(var(--sq) 1px,transparent 1px),linear-gradient(90deg,var(--sq) 1px,transparent 1px);background-size:1.1em 1.1em;border:1px solid var(--sq)}
+.opts{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin-top:.2rem}
+.opts span{padding-left:1.4em;position:relative}
+.opts span::before{content:"";position:absolute;left:0;top:.33em;width:.9em;height:.9em;border:1.6px solid var(--ink);border-radius:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;font-size:.9em;margin:0 .15em}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
+svg{display:block;max-width:100%;height:auto;margin:.45rem 0}
+svg text{fill:#15203a}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.3rem 1.4rem}
+#key section{margin-top:1.1rem}#key h3{margin-bottom:.5rem}
+.key div{display:flex;gap:.6rem;break-inside:avoid;min-width:0}.key b{min-width:1.6em;text-align:right;color:var(--c)}.key span{min-width:0;overflow-wrap:anywhere}
+.empty{padding:3rem 0;text-align:center}
+.about{border-top:1px solid #c9d3e4;padding-top:1.4rem!important;padding-bottom:3rem!important}
+.about h2{font-size:1.25rem;margin-bottom:.4rem}.about p{max-width:72ch;margin-bottom:.6rem;color:var(--mid)}
+.dock{display:none}
+.ink .sheet *{--c:#15203a!important}.ink .sheet h3{background:none;color:var(--ink);border-bottom:2px solid var(--ink);border-radius:0;padding:0;width:auto}
+@media(max-width:1200px){#subjects{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);gap:1.4rem}
+ .dock{display:flex;gap:.6rem;position:sticky;bottom:0;z-index:5;background:var(--navy);padding:.6rem 1rem}
+ .dock .btn{flex:1;padding:0 .5rem}.dock .go{background:var(--gold);color:var(--navy);border-color:var(--gold)}.dock .go:hover{background:#fff}.bar .doprint,.bar .donew{display:none}}
+@media(max-width:560px){#subjects{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.book{padding:10px 5px 0 13px;height:124px}.plate{font-size:.85rem;padding:.3rem}.set{gap:.8rem 1.4rem}.seg span{padding:0 .75rem}.qs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{@page{size:A4;margin:13mm}
+ body{background:#fff}header,.shelf,#form,.bar,.about,.dock,.mode,#done{display:none!important}
+ main,.wrap{display:block;padding:0!important;max-width:none}
+ .sheet{box-shadow:none;padding:0;margin:0;font-size:11.5pt;line-height:1.45}
+ .qs{grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.8rem}
+ #key{break-before:page}.split .sec+.sec{break-before:page}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="back" href="./">Back to Amitava Nandi</a>
+ <h1>Make a new school worksheet</h1>
+ <div class="set">
+  <fieldset><legend>Country</legend><div class="seg" id="country"></div></fieldset>
+  <fieldset><legend id="yearname">Year</legend><div class="seg" id="year"></div></fieldset>
+  <fieldset><legend>Term</legend><div class="seg" id="term"></div></fieldset>
+  <fieldset><legend>Level</legend><div class="seg" id="level"></div></fieldset>
+ </div>
+</div></header>
+<section class="shelf" aria-labelledby="sh"><div class="wrap">
+ <div class="head"><h2 id="sh">Pick your subjects</h2><button type="button" class="link" id="allsub"></button></div>
+ <div id="subjects" role="group" aria-labelledby="sh"></div>
+</div></section>
+<main class="wrap">
+<form id="form">
+ <h2 id="th">Topics</h2>
+ <div id="topics" role="group" aria-labelledby="th"></div>
+ <div class="opt">
+  <div class="row">
+   <label>Questions per subject<select id="per"><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
+   <label style="align-content:end">Child's name<input id="child" type="text" maxlength="40" autocomplete="off" placeholder="Optional"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="showkey" checked><span>Add an answer sheet</span></label>
+  <label class="chk"><input type="checkbox" id="think"><span>Add a “Think about it” question</span></label>
+  <label class="chk"><input type="checkbox" id="ws"><span>Add a word search</span></label>
+  <label class="chk"><input type="checkbox" id="sp"><span>Add a spelling page</span></label>
+  <label id="ownbox" hidden>Your spelling words<textarea id="own" rows="3" maxlength="400" placeholder="because, friend, island"></textarea></label>
+  <label class="chk"><input type="checkbox" id="split"><span>Print each subject on its own page</span></label>
+  <label class="chk"><input type="checkbox" id="ink"><span>Save ink (black and white)</span></label>
+ </div>
+</form>
+<div>
+ <section class="ready" id="ready"><h2>Ready when you are</h2><p id="readytext"></p><button class="btn go domake" type="button">Make my worksheet</button></section>
+ <div class="mode" id="mode" role="group" aria-label="How to use this worksheet"><button type="button" id="paper">On paper</button><button type="button" id="tablet">Answer on screen</button></div>
+ <div class="bar" id="bar"><button class="btn go doprint" type="button">Print or save as PDF</button><button class="btn donew" type="button">New questions</button><button class="btn" type="button" id="share">Copy link</button><p id="msg" role="status"></p></div>
+ <section class="sheet" id="sheet" tabindex="-1" aria-label="Worksheet"></section>
+ <div id="done" hidden><button class="btn go" type="button" id="checkbtn">Check my answers</button><button class="btn" type="button" id="retry" hidden>Fix my mistakes</button><p id="result" role="status"></p></div>
+ <section class="sheet" id="key" aria-label="Answers"></section>
+</div>
+</main>
+<div class="dock"><button class="btn go domake" type="button">Make my worksheet</button><button class="btn go doprint" type="button">Print or save</button><button class="btn donew" type="button">New questions</button></div>
+<section class="wrap about">
+ <h2>How the topics are chosen</h2>
+ <p>England: maths follows the national curriculum for each year. Other subjects cover common primary topics, placed in a suggested year and term. Schools choose their own order, and many teach a language other than French. PE and religious education are not included.</p>
+ <p>India: maths follows the main topics in the NCERT textbooks for Classes 1 to 5. The other subjects are general practice and are not matched to textbook chapters.</p>
+ <p>Levels change how hard the numbers are, how many choices there are and how often a child has to spot a mistake. Each sheet uses only part of a topic, and your browser remembers recent questions so the next sheet repeats as little as possible.</p>
+ <p>This is an independent practice tool, not endorsed by the Department for Education, NCERT or CBSE. Questions are made inside your browser. A child's name is never sent anywhere or added to the link.</p>
+ <p><a class="rep" id="report" href="mailto:amitavanandi@hotmail.com">Report a mistake or send an idea</a></p>
+</section>
+<script>
+"use strict";
+/* ---------- random numbers: the same seed always gives the same sheet ---------- */
+function Rng(seed){let s=seed>>>0;const n=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+ const r={int:(a,b)=>a+Math.floor(n()*(b-a+1)),pick:a=>a[Math.floor(n()*a.length)],shuf:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(n()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}};return r}
+let LOC='en-GB',CUR='£',SUB='p';
+const F=n=>n.toLocaleString(LOC,{maximumFractionDigits:6});
+const D=(n,p=2)=>n.toFixed(p);
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const red=(a,b)=>{const g=gcd(a,b);a/=g;b/=g;if(b===1)return''+a;if(a>b)return`${Math.floor(a/b)} ${a%b}/${b}`;return`${a}/${b}`};
+const NAMES=['Aisha','Ben','Maya','Tom','Riya','Leo','Zara','Arjun','Ella','Kabir'];
+const L='____';
+const money=x=>CUR==='₹'?'₹'+F(x):'£'+D(x);
+const S=(w,h,b,label)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+const Q=(q,a,o={})=>({q,a:String(a),...o});
+
+/* ---------- maths question makers ---------- */
+const G={
+pv:(lo,hi)=>r=>{const n=r.int(lo,hi),t=r.int(0,3);
+ if(t===0&&hi>20){const s=''+n,i=r.shuf([...s].map((_,i)=>i)).find(i=>s[i]!=='0'&&s.split(s[i]).length===2);if(i!==undefined)return Q(`What is the value of the digit ${s[i]} in ${F(n)}?`,F(+s[i]*10**(s.length-1-i)))}
+ if(t===1){let m=r.int(lo,hi);if(m===n)m=n===hi?n-1:n+1;return Q(`Write &lt; or &gt;: &nbsp; ${F(n)} ${L} ${F(m)}`,n<m?'<':'>')}
+ if(t===2){const a=new Set([n]);while(a.size<4)a.add(r.int(lo,hi));const x=[...a];return Q(`Put in order, smallest first: ${x.map(F).join('; ')}`,x.slice().sort((p,q)=>p-q).map(F).join('; '),{wide:1,line:1})}
+ const st=hi<=20?1:hi<=100?r.pick([1,10]):hi<=1000?r.pick([10,100]):r.pick([100,1000]);const up=n+st>hi||r.int(0,1)===0&&n-st>=0?-1:1;const base=up<0&&n<st?n+st:n;return Q(`What is ${F(st)} ${up>0?'more':'less'} than ${F(base)}?`,F(base+up*st))},
+seq:(steps,k)=>r=>{const s=r.pick(steps),a=s*r.int(0,k),d=r.int(0,3)===0;let x=[0,1,2,3,4,5].map(i=>a+i*s);if(d)x.reverse();return Q(`Fill in the next two numbers: ${x.slice(0,4).map(F).join(', ')}, ${L}, ${L}`,x.slice(4).map(F).join(', '),{wide:1})},
+add:(lo,hi,max)=>r=>{let a,b;do{a=r.int(lo,hi);b=r.int(lo,hi)}while(a+b>max);const w=max>100?{work:1}:{};if(max<=100&&r.int(0,3)===0)return Q(`${F(a)} + ${L} = ${F(a+b)}`,F(b));return Q(`${F(a)} + ${F(b)} = ${L}`,F(a+b),w)},
+sub:(lo,hi)=>r=>{let a=r.int(lo,hi),b=r.int(lo,hi);if(a<b)[a,b]=[b,a];if(a===b)a++;const w=hi>100?{work:1}:{};if(hi<=100&&r.int(0,3)===0)return Q(`${F(a)} − ${L} = ${F(a-b)}`,F(b));return Q(`${F(a)} − ${F(b)} = ${L}`,F(a-b),w)},
+word:(lo,hi,max)=>r=>{const p=r.shuf(NAMES),t=r.pick(['stickers','marbles','shells','cards','beads']);lo=Math.max(2,lo);let a=r.int(lo,hi),b=r.int(lo,hi);if(r.int(0,1)){while(a+b>max){a=r.int(lo,hi);b=r.int(lo,hi)}return Q(`${p[0]} has ${F(a)} ${t}. ${p[1]} has ${F(b)} ${t}. How many ${t} do they have altogether?`,F(a+b),{wide:1,line:1})}
+ if(a<b)[a,b]=[b,a];if(a===b)a++;return Q(`${p[0]} has ${F(a)} ${t} and gives ${F(b)} to ${p[1]}. How many ${t} does ${p[0]} have left?`,F(a-b),{wide:1,line:1})},
+tab:(ts,m)=>r=>{const t=r.pick(ts),k=r.int(1,m);switch(r.int(0,3)){case 0:return Q(`${k} × ${t} = ${L}`,k*t);case 1:return Q(`${t*k} ÷ ${t} = ${L}`,k);case 2:return Q(`${L} × ${t} = ${t*k}`,k);default:return Q(`${t} × ${k} = ${L}`,k*t)}},
+tabword:(ts,m)=>r=>{const t=r.pick(ts),k=r.int(2,m);return r.int(0,1)?Q(`There are ${k} bags with ${t} apples in each bag. How many apples are there?`,k*t,{wide:1,line:1}):Q(`${k*t} pencils are shared equally between ${t} children. How many does each child get?`,k,{wide:1,line:1})},
+mul:(a1,a2,b1,b2)=>r=>{const a=r.int(a1,a2),b=r.int(b1,b2);return Q(`${F(a)} × ${F(b)} = ${L}`,F(a*b),{work:1})},
+div:(q1,q2,d1,d2,rem)=>r=>{const d=r.int(d1,d2),q=r.int(q1,q2),m=rem?r.int(0,d-1):0;return Q(`${F(q*d+m)} ÷ ${d} = ${L}`,F(q)+(m?` remainder ${m}`:''),{work:1})},
+round:(ts,lo,hi)=>r=>{const t=r.pick(ts);let n=r.int(lo,hi);if(n%t===0)n+=n<hi?1:-1;return Q(`Round ${F(n)} to the nearest ${F(t)}.`,F(Math.floor(n/t+.5)*t))},
+roman:(hi)=>r=>{const n=r.int(1,hi);let m=n,s='';for(const[v,c]of[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(m>=v){s+=c;m-=v}return r.int(0,1)?Q(`Write ${s} as a number.`,F(n)):Q(`Write ${F(n)} in Roman numerals.`,s)},
+neg:()=>r=>{const a=r.int(1,9),b=a+r.int(1,9);return r.int(0,1)?Q(`The temperature is ${a}°C. It falls by ${b} degrees. What is it now?`,`−${b-a}°C`,{wide:1}):Q(`The temperature is −${a}°C. It rises by ${b} degrees. What is it now?`,`${b-a}°C`,{wide:1})},
+fof:(ds,k,unit)=>r=>{const d=r.pick(ds),n=unit?1:r.int(1,d-1),w=d*r.int(1,k);return Q(`Find ${fr(n,d)} of ${F(w)}.`,F(w/d*n))},
+half:(ds,k)=>r=>{const d=r.pick(ds),w=d*r.int(1,k);return Q(`What is ${d===2?'half':'a quarter'} of ${w}?`,w/d)},
+shade:(ds)=>r=>{const d=r.pick(ds),n=r.int(1,d-1),w=200/d;let b='';for(let i=0;i<d;i++)b+=`<rect x="${1+i*w}" y="1" width="${w}" height="30" fill="${i<n?'#b9c4dc':'#fff'}" stroke="#1a2e56" stroke-width="1.5"/>`;const g=gcd(n,d);return Q(`What fraction is shaded?${S(202,32,b,`Bar split into ${d} equal parts with ${n} shaded`)}${L}`,`${n}/${d}`+(g>1?` or ${n/g}/${d/g}`:''))},
+feq:(ds,k)=>r=>{const d=r.pick(ds),n=r.int(1,d-1),m=r.int(2,k);return r.int(0,1)?Q(`Fill the gap: ${fr(n,d)} = ${fr('?',d*m)}`,`${n*m}/${d*m}`):Q(`Fill the gap: ${fr(n*m,d*m)} = ${fr('?',d)}`,`${n}/${d}`)},
+fsame:(ds,over)=>r=>{const d=r.pick(ds);if(r.int(0,1)){const a=r.int(1,d-1),b=over?r.int(1,d-1):d-a>1?r.int(1,d-a):1;return Q(`${fr(a,d)} + ${fr(b,d)} = ${L}`,(a+b)%d===0?red(a+b,d):`${a+b}/${d}`+(red(a+b,d)!==`${a+b}/${d}`?` or ${red(a+b,d)}`:''))}
+ const a=r.int(2,d-1),b=r.int(1,a-1),x=`${a-b}/${d}`;return Q(`${fr(a,d)} − ${fr(b,d)} = ${L}`,x+(red(a-b,d)!==x?` or ${red(a-b,d)}`:''))},
+fdiff:(ps)=>r=>{const[d,e]=r.pick(ps),a=r.int(1,d-1),b=r.int(1,e-1),l=d*e/gcd(d,e),x=a*l/d,y=b*l/e;if(x>y&&r.int(0,1))return Q(`${fr(a,d)} − ${fr(b,e)} = ${L}`,red(x-y,l),{work:1});return Q(`${fr(a,d)} + ${fr(b,e)} = ${L}`,red(x+y,l),{work:1})},
+fmul:(div)=>r=>{const d=r.int(2,6),n=r.int(1,d-1),e=r.int(2,6),m=r.int(1,e-1);if(div&&r.int(0,1)){const k=r.int(2,5);return Q(`${fr(n,d)} ÷ ${k} = ${L}`,red(n,d*k),{work:1})}return Q(`${fr(n,d)} × ${fr(m,e)} = ${L}`,red(n*m,d*e),{work:1})},
+fint:()=>r=>{const d=r.int(3,8),n=r.int(1,d-1),k=r.int(2,6);return Q(`${fr(n,d)} × ${k} = ${L}`,red(n*k,d),{work:1})},
+clock:(ms)=>r=>{const h=r.int(1,12),m=r.pick(ms),A=(x,l)=>{const t=(x-90)*Math.PI/180;return`x2="${(50+l*Math.cos(t)).toFixed(1)}" y2="${(50+l*Math.sin(t)).toFixed(1)}"`};let b='<circle cx="50" cy="50" r="48" fill="#fff" stroke="#1a2e56" stroke-width="2"/>';for(let i=1;i<=12;i++){const t=(i*30-90)*Math.PI/180;b+=`<text x="${(50+39*Math.cos(t)).toFixed(1)}" y="${(50+39*Math.sin(t)+3.5).toFixed(1)}" font-size="10" text-anchor="middle">${i}</text>`}
+ b+=`<line x1="50" y1="50" ${A(h*30+m/2,20)} stroke="#1a1a2e" stroke-width="3.6" stroke-linecap="round"/><line x1="50" y1="50" ${A(m*6,32)} stroke="#1a1a2e" stroke-width="1.8" stroke-linecap="round"/><circle cx="50" cy="50" r="2.6"/>`;const nx=h%12+1,w=m===0?`${h} o'clock`:m===30?`half past ${h}`:m===15?`quarter past ${h}`:m===45?`quarter to ${nx}`:m<30?`${m} minutes past ${h}`:`${60-m} minutes to ${nx}`;return Q(`What time is it?${S(120,120,b,'Clock face').replace('0 0 120 120','0 0 100 100')}`,`${w} (${h}:${String(m).padStart(2,'0')})`,{line:1})},
+t24:()=>r=>{const h=r.int(0,23),m=5*r.int(0,11),z=x=>String(x).padStart(2,'0'),a=`${h%12||12}:${z(m)} ${h<12?'am':'pm'}`,b=`${z(h)}:${z(m)}`;return r.int(0,1)?Q(`Write ${a} as a 24-hour time.`,b):Q(`Write ${b} as a 12-hour time, using am or pm.`,a)},
+dur:(step)=>r=>{const s=r.int(7,10)*60+step*r.int(0,Math.floor(59/step)),d=step*r.int(1,Math.floor(150/step)),f=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`,e=s+d;const am=x=>x<720?'am':'pm',g=x=>f(x>=780?x-720:x)+' '+am(x),H=Math.floor(d/60),M=d%60;return Q(`A film starts at ${g(s)} and ends at ${g(e)}. How long is it?`,[H?`${H} hour${H>1?'s':''}`:'',M?`${M} minutes`:''].filter(Boolean).join(' '),{wide:1,line:1})},
+coins:(max)=>r=>{const a=r.int(1,max-1),b=r.int(1,max-a),u=x=>CUR==='₹'?'₹'+x:x+'p';return r.int(0,1)?Q(`A pencil costs ${u(a)} and a rubber costs ${u(b)}. How much altogether?`,u(a+b),{wide:1,line:1}):Q(`You have ${u(a+b)} and spend ${u(a)}. How much is left?`,u(b),{wide:1,line:1})},
+shop:(max)=>r=>{const x=()=>CUR==='₹'?r.int(12,max):r.int(110,max*100)/100,a=x(),b=x(),p=r.shuf(['book','toy car','lunch box','ball','cap']);if(r.int(0,1))return Q(`A ${p[0]} costs ${money(a)} and a ${p[1]} costs ${money(b)}. What is the total cost?`,money(a+b),{wide:1,line:1});const pay=(CUR==='₹'?[50,100,200,500,1000,2000]:[5,10,20,50,100]).find(n=>n>a);return Q(`A ${p[0]} costs ${money(a)}. How much change do you get from ${CUR}${F(pay)}?`,money(pay-a),{wide:1,line:1})},
+unit:(us)=>r=>{const[a,b,k,m]=r.pick(us),n=r.int(2,m);return r.int(0,1)?Q(`${n} ${a} = ${L} ${b}`,`${F(n*k)} ${b}`):Q(`${F(n*k)} ${b} = ${L} ${a}`,`${n} ${a}`)},
+unitd:(us)=>r=>{const[a,b,k]=r.pick(us),n=r.int(11,99)/10;return r.int(0,1)?Q(`${n} ${a} = ${L} ${b}`,`${F(Math.round(n*k))} ${b}`):Q(`${F(Math.round(n*k))} ${b} = ${L} ${a}`,`${n} ${a}`)},
+rect:(what,m)=>r=>{const w=r.int(4,m),h=r.int(2,w-1),W=130,H=Math.max(34,Math.min(90,W*h/w));const p=what==='both'?r.pick(['perimeter','area']):what;return Q(`Find the ${p} of this rectangle.${S(190,H+26,`<rect x="4" y="20" width="${W}" height="${H}" fill="#eef1f8" stroke="#1a2e56" stroke-width="2"/><text x="${4+W/2}" y="13" font-size="13" text-anchor="middle">${w} cm</text><text x="${W+10}" y="${24+H/2}" font-size="13">${h} cm</text>`,`Rectangle ${w} cm by ${h} cm`)}${L}`,p==='area'?`${w*h} cm²`:`${2*(w+h)} cm`)},
+grid:()=>r=>{const w=r.int(3,7),h=r.int(2,4);const cut=r.int(0,1)?r.int(1,w-2):0;let b='';for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!(y===0&&x>=w-cut))b+=`<rect x="${1+x*18}" y="${1+y*18}" width="18" height="18" fill="#dbe1ef" stroke="#1a2e56"/>`;return Q(`Count the squares to find the area.${S(w*18+2,h*18+2,b,'Shape on a square grid')}${L} squares`,`${w*h-cut} squares`)},
+tri:()=>r=>{const b=2*r.int(2,9),h=r.int(3,12);return Q(`A triangle has base ${b} cm and height ${h} cm. What is its area?`,`${b*h/2} cm²`,{line:1})},
+vol:()=>r=>{const a=r.int(2,9),b=r.int(2,8),c=r.int(2,6);return Q(`A cuboid is ${a} cm long, ${b} cm wide and ${c} cm high. What is its volume?`,`${a*b*c} cm³`,{line:1})},
+angk:()=>r=>{const t=r.int(0,2),a=t===0?r.int(10,85):t===1?90:r.int(95,170),x=a*Math.PI/180;return Q(`Is this angle acute, right or obtuse?${S(150,84,`<path d="M75 76H140M75 76L${(75+64*Math.cos(x)).toFixed(1)} ${(76-64*Math.sin(x)).toFixed(1)}" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>`,'Two lines meeting at an angle')}`,['acute','right','obtuse'][t],{line:1})},
+angm:(tri)=>r=>{if(tri&&r.int(0,1)){const a=r.int(25,85),b=r.int(25,85);return Q(`Two angles of a triangle are ${a}° and ${b}°. What is the third angle?`,`${180-a-b}°`,{line:1})}if(r.int(0,1)){const a=r.int(20,160);return Q(`Two angles make a straight line. One is ${a}°. What is the other?`,`${180-a}°`,{line:1})}const a=r.int(60,150),b=r.int(60,150);return Q(`Three angles meet at a point. Two are ${a}° and ${b}°. What is the third?`,`${360-a-b}°`,{line:1})},
+coord:()=>r=>{const x=r.int(1,6),y=r.int(1,6);let b='';for(let i=0;i<=6;i++)b+=`<path d="M${20+i*16} 6V102M20 ${102-i*16}H116" stroke="#b8bfd0" fill="none"/><text x="${20+i*16}" y="115" font-size="9" text-anchor="middle">${i}</text><text x="13" y="${105-i*16}" font-size="9" text-anchor="end">${i}</text>`;b+=`<path d="M20 6V102H116" stroke="#1a1a2e" stroke-width="1.8" fill="none"/><circle cx="${20+x*16}" cy="${102-y*16}" r="4" fill="#1a2e56"/><text x="${20+x*16+(x>5?-13:6)}" y="${102-y*16+(y>5?12:-5)}" font-size="11" font-weight="600">A</text>`;return Q(`What are the coordinates of point A?${S(124,120,b,'Coordinate grid with one point')}`,`(${x}, ${y})`,{line:1})},
+bar:(k)=>r=>{const it=r.pick([['Apple','Banana','Mango','Grapes'],['Red','Blue','Green','Yellow'],['Cat','Dog','Fish','Bird']]),v=r.shuf([1,2,3,4,5,6,7,8]).slice(0,4).map(x=>x*k);let b='';for(let i=0;i<=8;i++)b+=`<path d="M30 ${120-i*13}H250" stroke="#d5d9e4"/><text x="25" y="${123.5-i*13}" font-size="9" text-anchor="end">${i*k}</text>`;it.forEach((n,i)=>{b+=`<rect x="${43+i*54}" y="${120-v[i]/k*13}" width="32" height="${v[i]/k*13}" fill="#5b6f9e"/><text x="${59+i*54}" y="134" font-size="10.5" text-anchor="middle">${n}</text>`});b+='<path d="M30 10V120H250" stroke="#1a1a2e" fill="none" stroke-width="1.6"/>';const g=S(260,140,b,'Bar chart: '+it.map((n,i)=>n+' '+v[i]).join(', '));const[i,j]=r.shuf([0,1,2,3]).slice(0,2).sort((p,q)=>v[q]-v[p]);const t=r.int(0,2);
+ const h='The chart shows how many children chose each one.';return t===0?Q(`${h}${g}How many more children chose ${it[i].toLowerCase()} than ${it[j].toLowerCase()}? ${L}`,v[i]-v[j],{wide:1}):t===1?Q(`${h}${g}How many children chose ${it[i].toLowerCase()} and ${it[j].toLowerCase()} altogether? ${L}`,v[i]+v[j],{wide:1}):Q(`${h}${g}How many children were asked altogether? ${L}`,v.reduce((a,b)=>a+b),{wide:1})},
+dadd:(p)=>r=>{const k=10**p;let a=r.int(k,20*k),b=r.int(k,20*k);if(r.int(0,1))return Q(`${D(a/k,p)} + ${D(b/k,p)} = ${L}`,D((a+b)/k,p),{work:1});if(a<b)[a,b]=[b,a];if(a===b)a++;return Q(`${D(a/k,p)} − ${D(b/k,p)} = ${L}`,D((a-b)/k,p),{work:1})},
+d10:(ks,whole)=>r=>{const k=r.pick(ks),n=r.int(2,99);if(whole||r.int(0,1))return Q(`${n} ÷ ${F(k)} = ${L}`,F(n/k));const m=r.int(11,999);return Q(`${m/100} × ${F(k)} = ${L}`,F(Math.round(m*k)/100))},
+dround:()=>r=>{const n=r.int(101,1999);if(r.int(0,1)){return Q(`Round ${D(n/100)} to one decimal place.`,D(Math.floor(n/10+.5)/10,1))}const m=r.int(11,199);return Q(`Round ${D(m/10,1)} to the nearest whole number.`,Math.floor((m+5)/10))},
+f2d:(ps)=>r=>{const[n,d]=r.pick(ps);return r.int(0,1)?Q(`Write ${fr(n,d)} as a decimal.`,F(n/d)):Q(`Write ${F(n/d)} as a fraction.`,red(n,d))},
+f2p:(ps)=>r=>{const[n,d]=r.pick(ps);return r.int(0,1)?Q(`Write ${fr(n,d)} as a percentage.`,`${n/d*100}%`.replace(/\.0+%/,'%')):Q(`Write ${Math.round(n/d*100)}% as a fraction in its simplest form.`,red(n,d))},
+pct:(ps)=>r=>{const p=r.pick(ps),n=20*r.int(2,30);return Q(`Find ${p}% of ${F(n)}.`,F(p*n/100))},
+prime:(m)=>r=>{const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},P=[],C=[];for(let i=4;i<=m;i++)(isP(i)?P:C).push(i);const a=r.pick(P);return Q('Which number is prime?',a,{opts:r.shuf([a,...r.shuf(C).slice(0,3)])})},
+factors:(lo,hi)=>r=>{const n=r.int(lo,hi),a=[];for(let i=1;i<=n;i++)if(n%i===0)a.push(i);return Q(`List all the factors of ${n}.`,a.join(', '),{line:1})},
+sq:()=>r=>{const n=r.int(2,12);return r.int(0,2)?Q(`${n}² = ${L}`,n*n):(k=>Q(`${k}³ = ${L}`,k**3))(r.int(2,5))},
+hcf:()=>r=>{if(r.int(0,1)){const g=r.int(2,9),[a,b]=r.pick([[2,3],[3,4],[2,5],[3,5],[1,3],[1,2]]);return Q(`Find the highest common factor of ${g*a} and ${g*b}.`,g,{line:1})}const a=r.int(2,9);let b=r.int(3,12);if(a===b)b++;return Q(`Find the lowest common multiple of ${a} and ${b}.`,a*b/gcd(a,b),{line:1})},
+bod:()=>r=>{const a=r.int(2,12),b=r.int(2,9),c=r.int(2,9);switch(r.int(0,3)){case 0:return Q(`${a} + ${b} × ${c} = ${L}`,a+b*c);case 1:return Q(`(${a} + ${b}) × ${c} = ${L}`,(a+b)*c);case 2:return Q(`${b*c} ÷ ${b} + ${a} = ${L}`,c+a);default:return Q(`${b*c+a} − ${b} × ${c} = ${L}`,a)}},
+alg:()=>r=>{const x=r.int(2,12),k=r.int(2,9),c=r.int(1,15);switch(r.int(0,2)){case 0:return Q(`${k}n + ${c} = ${k*x+c}. What is n?`,`n = ${x}`,{line:1});case 1:return Q(`If a = ${x}, what is ${k}a + ${c}?`,k*x+c,{line:1});default:return Q(`${k}y = ${k*x}. What is y?`,`y = ${x}`,{line:1})}},
+ratio:()=>r=>{const[a,b]=r.pick([[1,2],[2,3],[1,3],[3,4],[2,5],[1,4]]),k=r.int(3,9);return r.int(0,1)?Q(`Red and blue beads are in the ratio ${a}:${b}. There are ${a*k} red beads. How many are blue?`,b*k,{wide:1,line:1}):Q(`Share ${(a+b)*k} sweets in the ratio ${a}:${b}.`,`${a*k} and ${b*k}`,{line:1})},
+mean:()=>r=>{const n=r.int(4,5),m=r.int(5,15);let a;do{a=Array.from({length:n-1},()=>r.int(m-4,m+4));a.push(m*n-a.reduce((x,y)=>x+y,0))}while(a[n-1]<1||a[n-1]>m+9);return Q(`Find the mean of ${a.join(', ')}.`,m,{line:1})}
+};
+const mix=(...g)=>r=>r.pick(g)(r);
+
+/* ---------- question banks: question | answer | wrong | wrong ---------- */
+const B={
+/* History */
+past1:`Which word means a long time ago?|past|future|now
+Which of these is the oldest way to travel?|horse and cart|car|aeroplane
+Who is usually the oldest in a family?|great-grandparent|parent|baby
+What was used to light homes before electricity?|candles|torches with batteries|televisions
+Which of these is a very old toy?|spinning top|games console|remote control car
+Where can we go to see old objects?|museum|swimming pool|supermarket
+Which came first?|steam train|electric car|mobile phone`,
+flight1:`What was the first Wright aeroplane made mostly from?|wood and cloth|gold|glass
+In which year did people first walk on the Moon?|1969|1903|2001
+Who was the first woman to fly alone across the Atlantic Ocean?|Amelia Earhart|Florence Nightingale|Mary Seacole
+What did people use to fly before aeroplanes?|hot air balloons|helicopters|rockets`,
+fire1666:`In which year was the Great Fire of London?|1666|1066|1966
+Where did the Great Fire of London start?|a bakery|a school|a castle
+What was the name of the street where the fire began?|Pudding Lane|Baker Street|Abbey Road
+Who wrote about the fire in his diary?|Samuel Pepys|William Shakespeare|Guy Fawkes
+What were most houses in London made from in 1666?|wood|steel|glass
+Which cathedral was destroyed and later rebuilt?|St Paul's|York Minster|Canterbury
+Which architect designed the new cathedral?|Christopher Wren|Samuel Pepys|Isaac Newton`,
+famous1:`What job did Florence Nightingale do?|nurse|pilot|painter
+In which war did Florence Nightingale and Mary Seacole help soldiers?|the Crimean War|the Second World War|the Wars of the Roses
+What was Florence Nightingale's nickname?|the Lady with the Lamp|the Iron Lady|the Maid of Orleans
+Who refused to give up her seat on a bus in America in 1955?|Rosa Parks|Queen Victoria|Emily Davison
+What did Christopher Columbus do in 1492?|sailed across the Atlantic|flew to the Moon|built a railway
+What is George Stephenson remembered for?|railways|medicine|painting`,
+stone:`What did Stone Age people make tools from?|flint|plastic|steel
+What were the first people who moved about to find food called?|hunter-gatherers|farmers|shopkeepers
+What came after the Stone Age in Britain?|the Bronze Age|the Iron Age|the Victorian age
+Which famous stone circle is in Wiltshire?|Stonehenge|Skara Brae|Hadrian's Wall
+What is Skara Brae?|a Stone Age village|a Roman road|a Viking ship
+What was an Iron Age village on a hill called?|a hill fort|a castle|a monastery
+Two metals are mixed to make bronze. Which are they?|copper and tin|iron and gold|silver and lead`,
+egypt:`Which river did the ancient Egyptians live beside?|the Nile|the Thames|the Amazon
+What was a king of ancient Egypt called?|a pharaoh|an emperor|a chief
+What was the picture writing of ancient Egypt called?|hieroglyphics|the alphabet|runes
+What were the pyramids built for?|tombs|schools|markets
+What did the Egyptians write on?|papyrus|plastic|slate boards
+Whose tomb did Howard Carter find in 1922?|Tutankhamun|Cleopatra|Julius Caesar
+What do we call a body preserved by the Egyptians?|a mummy|a fossil|a statue`,
+romans:`Which Roman emperor ordered the successful invasion of Britain in AD 43?|Claudius|Hadrian|Nero
+Who led a revolt against the Romans?|Boudica|Cleopatra|Elizabeth I
+Which wall did the Romans build across northern England?|Hadrian's Wall|the Great Wall|the Berlin Wall
+What language did the Romans speak?|Latin|French|Greek only
+What was a Roman soldier in a legion called?|a legionary|a knight|a samurai
+What did the Romans call London?|Londinium|Eboracum|Aquae Sulis
+Roman roads are famous for being what?|straight|very short|made of wood`,
+greece:`Which games began in ancient Greece?|the Olympic Games|the World Cup|Wimbledon
+Which Greek city is the birthplace of democracy?|Athens|Rome|Cairo
+Which Greek city was famous for its soldiers?|Sparta|Paris|London
+Who was the king of the Greek gods?|Zeus|Mars|Thor
+What is the name of the famous temple in Athens?|the Parthenon|the Colosseum|the Taj Mahal
+What creature with a bull's head lived in the Labyrinth?|the Minotaur|the Cyclops|the Sphinx`,
+vikings:`Where did the Vikings come from?|Scandinavia|Egypt|Spain
+What was a Viking ship called?|a longship|a submarine|a galleon
+Which monastery did Vikings raid in AD 793?|Lindisfarne|Westminster|Canterbury
+Which Anglo-Saxon king fought the Vikings and is called "the Great"?|Alfred|Harold|Henry
+What was the area ruled by the Vikings in England called?|the Danelaw|Wessex|Normandy
+In which year was the Battle of Hastings?|1066|1666|793
+What was found at Sutton Hoo?|an Anglo-Saxon ship burial|a Roman bath|a pyramid`,
+maya:`Where did the ancient Maya live?|Central America|North Africa|Northern Europe
+What did the Maya make from cacao beans?|a chocolate drink|bread|paper
+Which crop was most important to the Maya?|maize|rice|potatoes
+What shape were many Maya temples?|stepped pyramids|round towers|domes
+Which number did the Maya have a symbol for, long before most of Europe?|zero|one hundred|a million
+What is Chichen Itza?|a Maya city|a type of food|a river`,
+ww2:`In which year did the Second World War begin?|1939|1914|1945
+In which year did the Second World War end?|1945|1918|1939
+Who was Prime Minister of Britain for most of the war?|Winston Churchill|Robert Walpole|Clement Attlee
+What was it called when children were moved to the countryside for safety?|evacuation|rationing|invasion
+What was limiting the amount of food people could buy called?|rationing|recycling|trading
+What was the bombing of British cities in 1940 and 1941 called?|the Blitz|D-Day|the Armada
+Victory in Europe Day is remembered on which date?|8 May|11 November|25 December`,
+victorians:`Who was queen of Britain from 1837 to 1901?|Victoria|Elizabeth I|Anne
+What powered most Victorian trains?|steam|electricity|petrol
+Who invented the telephone in 1876?|Alexander Graham Bell|Isaac Newton|James Watt
+Which job did some poor Victorian children do?|chimney sweep|computer programmer|pilot
+Where did very poor Victorian people go to live and work?|the workhouse|the palace|the airport
+Who designed the Great Western Railway?|Isambard Kingdom Brunel|Christopher Wren|Charles Darwin`,
+/* Geography */
+uk:`How many countries make up the United Kingdom?|4|3|5
+Which sea is between England and Denmark?|North Sea|Irish Sea|Red Sea`,
+weather:`What do we use to measure temperature?|thermometer|ruler|clock
+Which weather do we need an umbrella for?|rain|sunshine|fog
+What falls from clouds when it is very cold?|snow|sand|leaves
+Which place is hotter?|near the Equator|near the North Pole
+What is moving air called?|wind|frost|cloud
+What are the North Pole and South Pole like?|very cold|very hot|very green`,
+world2:`How many continents are there?|7|5|10
+How many oceans are there?|5|7|3
+Which is the largest ocean?|Pacific|Atlantic|Arctic
+Which is the largest continent?|Asia|Europe|Australia
+Which continent is the UK in?|Europe|Asia|Africa
+Which continent is the coldest?|Antarctica|Africa|South America
+Which continent is Egypt in?|Africa|Europe|Asia`,
+compass:`What do we use to find north?|a compass|a thermometer|a ruler
+Where does the Sun rise?|in the east|in the west|in the north
+What tells us what the symbols on a map mean?|a key|a title|a border
+What do we call a picture of a place seen from above?|a plan or map|a portrait|a diary`,
+europe:`What is the capital of France?|Paris|Rome|Madrid
+What is the capital of Spain?|Madrid|Lisbon|Paris
+What is the capital of Italy?|Rome|Athens|Berlin
+What is the capital of Germany?|Berlin|Vienna|Paris
+Which mountains run through Switzerland?|the Alps|the Andes|the Himalayas
+Which country is shaped like a boot?|Italy|Greece|Norway
+Which sea is south of Europe?|Mediterranean|North Sea|Baltic`,
+volcano:`What is hot liquid rock under the ground called?|magma|lava|ash
+What is it called once it reaches the surface?|lava|magma|granite
+What is the Earth's outer layer called?|crust|core|mantle
+What are the huge moving pieces of the Earth's surface called?|tectonic plates|continents|fossils
+What causes an earthquake?|plates moving|heavy rain|strong wind
+What is a volcano that will probably never erupt again called?|extinct|active|dormant
+Which volcano buried Pompeii?|Vesuvius|Etna|Everest`,
+rivers:`What is the start of a river called?|the source|the mouth|the bank
+What is the place where a river meets the sea called?|the mouth|the source|the valley
+What is a bend in a river called?|a meander|a waterfall|a dam
+What is a smaller river that joins a bigger one called?|a tributary|a canal|a glacier
+Which is the longest river in the UK?|Severn|Thames|Trent
+In the water cycle, what is water turning into vapour called?|evaporation|condensation|precipitation
+In the water cycle, what are rain, snow and hail called?|precipitation|evaporation|collection`,
+climate:`Which climate is hot and wet all year?|tropical rainforest|desert|polar
+Which climate is very dry?|desert|rainforest|temperate
+Which rainforest is in South America?|Amazon|Congo|Sherwood
+What is the top layer of a rainforest called?|emergent layer|forest floor|understorey
+Which half of the Earth is the UK in?|Northern Hemisphere|Southern Hemisphere`,
+mountains:`Which is the highest mountain in the world?|Mount Everest|Ben Nevis|Mont Blanc
+Which is the highest mountain in the UK?|Ben Nevis|Snowdon (Yr Wyddfa)|Scafell Pike
+Which is the highest mountain in England?|Scafell Pike|Ben Nevis|Helvellyn
+Which mountains are in South America?|Andes|Alps|Himalayas
+What is the top of a mountain called?|summit|base|valley
+What lines on a map join places of the same height?|contour lines|grid lines|rivers`,
+coast:`What is the wearing away of rock by the sea called?|erosion|deposition|evaporation
+What is the dropping of sand and stones by the sea called?|deposition|erosion|condensation
+What is a pillar of rock standing in the sea called?|a stack|a bay|a beach
+What is a rock bridge at the coast called?|an arch|a dune|a spit
+What causes the tides?|mainly the Moon's gravity|fish|the wind only
+What is built to protect the coast from waves?|a sea wall|a railway|a windmill`,
+latlong:`What do lines of latitude measure?|how far north or south a place is|how high a place is|how hot a place is
+Which line of longitude is 0°?|Prime Meridian|Equator|Tropic of Cancer
+Through which part of London does the Prime Meridian pass?|Greenwich|Wembley|Heathrow
+Which tropic is north of the Equator?|Tropic of Cancer|Tropic of Capricorn
+Why do countries have different times?|the Earth spins|the Moon moves|the oceans are deep
+When it is noon in London in winter, what time is it in New York?|7 am|5 pm|midnight`,
+resources:`Which of these is a renewable energy source?|wind|coal|oil
+Which of these is a fossil fuel?|natural gas|solar|wind
+What are goods sold to another country called?|exports|imports|taxes
+What are goods bought from another country called?|imports|exports|gifts
+What does a fair trade label help farmers get?|a fair price|free holidays|more rain
+Which energy comes from the Sun?|solar|tidal|nuclear`,
+/* Computing */
+comp1:`Which part shows you the picture?|screen|mouse|keyboard
+What do you use to move the pointer?|mouse|speaker|printer
+What should you do so you do not lose your work?|save it|close the lid|turn off the light
+Which of these is a computer?|tablet|pencil|book`,
+algo:`What is a set of steps to do a job called?|an algorithm|a password|a picture
+Which step comes first when you brush your teeth?|put toothpaste on the brush|rinse your mouth|put the brush away
+What is a mistake in a program called?|a bug|a virus|a file
+What is finding and fixing mistakes called?|debugging|printing|saving
+A robot faces north and turns right. Which way does it face now?|east|west|south
+A robot moves forward 3 and then back 1. How far is it from the start?|2 steps|3 steps|4 steps`,
+safe1:`Who should you tell if something online upsets you?|a trusted adult|nobody|a stranger
+Which of these should you keep private?|your address|your favourite colour|your favourite animal
+Should you share your password with friends?|no|yes
+Someone you do not know sends you a message. What should you do?|tell a grown-up|send your address|meet them
+Is everything on the internet true?|no|yes
+How should we speak to people online?|kindly|rudely`,
+prog:`A loop runs "move 10 steps" 4 times. How far does it move?|40 steps|14 steps|10 steps
+Which word helps a program make a choice?|if|the|loop
+What is an input?|something you give the computer|something the computer throws away
+Which of these is an output device?|speaker|keyboard|microphone
+Which of these is an input device?|microphone|printer|speaker`,
+net:`What do we call computers that are joined together?|a network|a folder|a loop
+What is the internet?|a worldwide network of computers|one very big computer|a type of screen
+Which of these is a web address?|www.example.com|Hello there|12 May`,
+safe2:`Which password is strongest?|Purple7!Kite_Rain|password|123456
+What is being unkind to someone online called?|cyberbullying|debugging|streaming
+What should you do with a message that asks for your password?|do not reply, and tell an adult|send it quickly
+Before you share a friend's photo, what should you do?|ask them first|post it at once
+What is an email that tries to trick you called?|phishing|browsing|coding
+What do we call the trail of information you leave online?|digital footprint|web page|search result`,
+data:`What do we call an organised collection of information?|a database|a loop|a pixel
+In a spreadsheet, what is one box called?|a cell|a slide|a page
+In a spreadsheet, which symbol starts a formula?|=|?|#
+What is one tiny dot in a digital picture called?|a pixel|a byte|a cell
+Which is the largest?|gigabyte|megabyte|kilobyte
+Which chart is best to show how temperature changes over a day?|line graph|pie chart|pictogram`,
+prog2:`What do we call a named place to store a value in a program?|a variable|a loop|a screen
+A score starts at 5. The program adds 2 three times. What is the score?|11|10|7
+Which two digits are used in binary?|0 and 1|1 and 2|0 and 9
+If score is 8, is "score > 10" true or false?|false|true
+What do we call splitting a big problem into smaller parts?|decomposition|repetition|compression
+What is the number 5 in binary?|101|110|011`,
+/* Art */
+art1:`What do you add to a colour to make it lighter?|white|black|blue
+Which of these is a warm colour?|orange|blue|green`,
+art2:`What do we call a design that repeats?|a pattern|a portrait|a frame
+What do we call how something feels or looks like it feels?|texture|tone|line
+What do we call sticking paper and cloth to make a picture?|collage|sculpture|weaving
+What do we call a picture of a person?|a portrait|a landscape|a still life
+What do we call art you can walk around, made from clay or stone?|sculpture|drawing|print
+Which pencil line is good for showing shadow?|shading|dotted line|ruled margin`,
+art3:`Who painted the Mona Lisa?|Leonardo da Vinci|Vincent van Gogh|Pablo Picasso
+Who painted The Starry Night?|Vincent van Gogh|Claude Monet|L. S. Lowry
+Who is famous for painting water lilies?|Claude Monet|Banksy|Henri Matisse
+Which artist started Cubism with Georges Braque?|Pablo Picasso|Leonardo da Vinci|Claude Monet
+Who painted industrial towns with "matchstick" figures?|L. S. Lowry|Henri Matisse|Frida Kahlo
+Which Mexican artist painted many self-portraits?|Frida Kahlo|Claude Monet|Barbara Hepworth`,
+art4:`What do we call a painting of a bowl of fruit?|a still life|a portrait|a landscape
+Which paint is mixed with water and looks see-through?|watercolour|oil paint|wax
+What do we call drawing so that far things look smaller?|perspective|collage|pattern
+What do we call the lightness or darkness of a colour?|tone|shape|line
+What is a quick drawing to plan an idea?|a sketch|a frame|a print`,
+/* Music */
+mus1:`Which instrument has strings?|guitar|trumpet|drum
+Which instrument has black and white keys?|piano|flute|triangle
+What do we call music made with our voices?|singing|clapping|drumming
+Which instrument do you shake?|maraca|piano|violin`,
+mus2:`What do we call a loud or quiet sound?|volume (dynamics)|colour|shape
+What is the steady pulse in music called?|beat|melody|lyrics
+Which animal sound is low?|a bear growling|a mouse squeaking|a bird tweeting`,
+mus3:`How many lines are in a stave?|5|4|6
+What do we call a sign for silence in music?|a rest|a clef|a bar
+Which letters name musical notes?|A to G|A to Z|H to P`,
+mus4:`Which family does the violin belong to?|strings|brass|percussion
+Which family does the trumpet belong to?|brass|woodwind|strings
+Which family does the clarinet belong to?|woodwind|brass|strings
+Which family do cymbals belong to?|percussion|strings|woodwind
+Who leads an orchestra?|the conductor|the composer|the audience
+What does "crescendo" mean?|getting louder|getting quieter|getting faster
+Who wrote The Four Seasons?|Vivaldi|Beethoven|Mozart`,
+/* Design and technology */
+dt1:`What should you do before you cook?|wash your hands|watch television
+Where do eggs come from?|hens|trees|cows
+Which food should we eat plenty of?|fruit and vegetables|sweets|crisps`,
+dt2:`Which shape makes a strong frame?|triangle|circle|star
+How can you make a tower more stable?|give it a wide base|make it very tall|make it thinner
+Which material is best for a strong bridge?|steel|paper|wool
+Which tool cuts paper?|scissors|ruler|stapler
+What can you use to join two pieces of card?|glue|water|sand
+What does a hinge let a door do?|open and close|change colour|float`,
+dt3:`What do we call a wheel with teeth?|a gear|a lever|a pulley
+What is the rod that joins two wheels?|an axle|a spring|a cog
+What is a bar that turns on a pivot?|a lever|a gear|a belt
+What can a pulley help you do?|lift heavy things|cut paper|measure time
+Which of these uses a lever?|a see-saw|a candle|a book
+Two gears touch. One turns clockwise. Which way does the other turn?|anticlockwise|clockwise`,
+dt4:`What do we call a list of what a product must do?|design criteria|a receipt|a recipe
+What should you do after testing a product?|improve it|hide it
+Which nutrient helps the body grow and repair?|protein|sugar|salt
+Which food group gives us most of our energy?|carbohydrates|water|vitamins
+What do we call food that grows at a certain time of year?|seasonal|frozen|tinned`,
+/* French */
+frgreet:`What does "bonjour" mean?|hello|goodbye|please
+What does "au revoir" mean?|goodbye|thank you|hello
+What does "merci" mean?|thank you|please|sorry
+What does "oui" mean?|yes|no|maybe
+What does "s'il vous plaît" mean?|please|sorry|good night
+What is the French word for "no"?|non|oui|merci
+What does "Comment t'appelles-tu ?" mean?|What is your name?|How old are you?|Where do you live?`,
+frnum:`Write the number: deux|2
+Write the number: cinq|5
+Write the number: huit|8
+Write the number: dix|10
+Write the number: douze|12
+Write the number: quinze|15
+Write the number: vingt|20
+Write the number: trois|3`,
+frcol:``,
+frday:`What day is "lundi"?|Monday|Tuesday|Sunday
+What day is "mercredi"?|Wednesday|Friday|Monday
+What day is "vendredi"?|Friday|Saturday|Thursday
+What day is "dimanche"?|Sunday|Saturday|Monday
+What month is "août"?|August|April|October
+What month is "juin"?|June|January|July`,
+frfam:`What does "la mère" mean?|the mother|the sister|the aunt
+What does "le frère" mean?|the brother|the father|the uncle
+What does "la sœur" mean?|the sister|the mother|the cousin
+What does "le chien" mean?|the dog|the cat|the horse
+What does "le chat" mean?|the cat|the dog|the bird
+What does "le père" mean?|the father|the brother|the grandfather`,
+frfood:`What does "le pain" mean?|bread|milk|cheese
+What does "le fromage" mean?|cheese|butter|ham
+What does "l'eau" mean?|water|juice|tea
+What does "la pomme" mean?|apple|potato|pear
+What does "le lait" mean?|milk|water|bread
+What does "J'aime les fraises" mean?|I like strawberries|I eat bread|I have a dog`,
+frgram:`Choose the right word: ____ maison (house)|une|un
+Choose the right word: ____ livre (book)|un|une
+Finish the sentence: J'____ dix ans.|ai|suis|es
+Finish the sentence: Je ____ anglais.|suis|ai|as
+Make it plural: le chat, les ____|chats
+What does "J'habite à Londres" mean?|I live in London|I like London|I am going to London
+What does "Il fait froid" mean?|It is cold|It is hot|It is raining`,
+/* Hindi */
+hiakshar:`‘कमल’ किस अक्षर से शुरू होता है?|क|म|ल
+‘घर’ किस अक्षर से शुरू होता है?|घ|र|ग
+‘नल’ किस अक्षर से शुरू होता है?|न|ल|म
+‘बस’ किस अक्षर से शुरू होता है?|ब|स|व
+‘फल’ किस अक्षर से शुरू होता है?|फ|ल|प
+‘आम’ किस अक्षर से शुरू होता है?|आ|म|इ
+‘जल’ किस अक्षर से शुरू होता है?|ज|ल|च`,
+hiarth:`‘पानी’ का अंग्रेज़ी शब्द चुनो।|water|milk|fire
+‘किताब’ का अंग्रेज़ी शब्द चुनो।|book|pen|bag
+‘फूल’ का अंग्रेज़ी शब्द चुनो।|flower|tree|leaf
+‘घर’ का अंग्रेज़ी शब्द चुनो।|house|road|shop
+‘सूरज’ का अंग्रेज़ी शब्द चुनो।|sun|moon|star
+‘पेड़’ का अंग्रेज़ी शब्द चुनो।|tree|grass|fruit
+‘दूध’ का अंग्रेज़ी शब्द चुनो।|milk|water|curd`,
+hiank:`‘तीन’ को अंक में लिखो।|3
+‘पाँच’ को अंक में लिखो।|5
+‘सात’ को अंक में लिखो।|7
+‘आठ’ को अंक में लिखो।|8
+‘दस’ को अंक में लिखो।|10
+‘चार’ को अंक में लिखो।|4`,
+hivilom:`विलोम शब्द लिखो: दिन|रात
+विलोम शब्द लिखो: बड़ा|छोटा
+विलोम शब्द लिखो: ऊपर|नीचे
+विलोम शब्द लिखो: गरम|ठंडा
+विलोम शब्द लिखो: अंदर|बाहर
+विलोम शब्द लिखो: नया|पुराना
+विलोम शब्द लिखो: सच|झूठ
+विलोम शब्द लिखो: मोटा|पतला`,
+hivachan:`बहुवचन लिखो: लड़का|लड़के
+बहुवचन लिखो: किताब|किताबें
+बहुवचन लिखो: लड़की|लड़कियाँ
+बहुवचन लिखो: कपड़ा|कपड़े
+बहुवचन लिखो: मिठाई|मिठाइयाँ
+बहुवचन लिखो: पंखा|पंखे
+बहुवचन लिखो: आँख|आँखें
+बहुवचन लिखो: चिड़िया|चिड़ियाँ`,
+hiling:`स्त्रीलिंग शब्द लिखो: राजा|रानी
+स्त्रीलिंग शब्द लिखो: पिता|माता
+स्त्रीलिंग शब्द लिखो: भाई|बहन
+स्त्रीलिंग शब्द लिखो: शेर|शेरनी
+स्त्रीलिंग शब्द लिखो: दादा|दादी
+स्त्रीलिंग शब्द लिखो: मोर|मोरनी
+स्त्रीलिंग शब्द लिखो: घोड़ा|घोड़ी`,
+hiparyay:`‘जल’ का समान अर्थ वाला शब्द चुनो।|पानी|आग|हवा
+‘सूर्य’ का समान अर्थ वाला शब्द चुनो।|सूरज|चाँद|तारा
+‘पृथ्वी’ का समान अर्थ वाला शब्द चुनो।|धरती|आकाश|सागर
+‘पुष्प’ का समान अर्थ वाला शब्द चुनो।|फूल|फल|पत्ता
+‘वृक्ष’ का समान अर्थ वाला शब्द चुनो।|पेड़|घास|पहाड़
+‘आकाश’ का समान अर्थ वाला शब्द चुनो।|आसमान|धरती|नदी`,
+hivyak:`क्रिया शब्द चुनो: राम पुस्तक पढ़ता है।|पढ़ता है|राम|पुस्तक
+सर्वनाम शब्द चुनो: मैं स्कूल जाता हूँ।|मैं|स्कूल|जाता हूँ
+विशेषण शब्द चुनो: मीठा आम खाओ।|मीठा|आम|खाओ
+संज्ञा शब्द चुनो: मोहन तेज़ दौड़ता है।|मोहन|तेज़|दौड़ता है
+सर्वनाम शब्द चुनो: वह गाना गाती है।|वह|गाना|गाती है
+क्रिया शब्द चुनो: बच्चे मैदान में खेल रहे हैं।|खेल रहे हैं|बच्चे|मैदान`,
+himuhavare:`‘आँखों का तारा’ मुहावरे का अर्थ चुनो।|बहुत प्यारा|बहुत दूर|आसमान का तारा
+‘नौ दो ग्यारह होना’ मुहावरे का अर्थ चुनो।|भाग जाना|गिनती करना|मिल जाना
+‘अंगूठा दिखाना’ मुहावरे का अर्थ चुनो।|साफ़ मना कर देना|चोट दिखाना|रास्ता बताना
+‘हवा से बातें करना’ मुहावरे का अर्थ चुनो।|बहुत तेज़ दौड़ना|अकेले बोलना|पतंग उड़ाना
+‘कान भरना’ मुहावरे का अर्थ चुनो।|चुगली करना|कान साफ़ करना|गाना सुनाना`,
+/* India: arts and general knowledge */
+inarts:`Which of these is an Indian drum?|tabla|sitar|bansuri
+Which of these is a flute?|bansuri|veena|dholak
+Which of these has strings?|sitar|tabla|shehnai
+Bharatanatyam is a dance from which state?|Tamil Nadu|Punjab|Assam
+Which dance is from Punjab?|bhangra|Kathakali|bihu
+What are the seven notes of Indian music called?|sa re ga ma pa dha ni|do re mi so|A B C D`,
+incraft:`Which powder pattern is made on the floor at festivals?|rangoli|origami|batik
+What does a potter make?|clay pots|shoes|furniture
+What is folding paper into shapes called?|origami|weaving|carving
+What does a weaver make?|cloth|pots|bread`,
+gkin1:`How many colours are on the Indian flag stripes?|3|4|2
+How many spokes are in the Ashoka Chakra?|24|12|36
+On which date is Independence Day in India?|15 August|26 January|2 October
+On which date is Republic Day in India?|26 January|15 August|14 November`,
+gkin2:`Who wrote the national anthem of India?|Rabindranath Tagore|Premchand|Sarojini Naidu
+Who was the first Prime Minister of India?|Jawaharlal Nehru|Sardar Patel|Lal Bahadur Shastri
+Which city is called the Pink City?|Jaipur|Kochi|Pune
+Who was the first Indian in space?|Rakesh Sharma|Kalpana Chawla|A. P. J. Abdul Kalam
+Which is the highest civilian award in India?|Bharat Ratna|Padma Shri|Arjuna Award`,
+gkworld:`Which is the largest animal in the world?|blue whale|elephant|giraffe
+Which is the tallest animal?|giraffe|elephant|camel
+Which is the largest ocean?|Pacific|Indian|Arctic
+How many players are in a cricket team on the field?|11|9|15
+Which planet is called the Red Planet?|Mars|Venus|Jupiter
+In which country are the pyramids of Giza?|Egypt|Greece|Mexico
+Who invented the telephone?|Alexander Graham Bell|Thomas Edison|Isaac Newton`,
+inmap:`Which river flows past Varanasi?|Ganga|Godavari|Narmada
+Which water body is to the west of India?|Arabian Sea|Bay of Bengal|Red Sea
+Which water body is to the east of India?|Bay of Bengal|Arabian Sea|Pacific Ocean
+What is the capital of West Bengal?|Kolkata|Patna|Guwahati
+What is the capital of Maharashtra?|Mumbai|Nagpur|Surat
+What is the capital of Tamil Nadu?|Chennai|Madurai|Bengaluru
+Which direction are the Himalayas from the centre of India?|north|south|west`,
+inpast:`Who is called the Father of the Nation in India?|Mahatma Gandhi|Bhagat Singh|Akbar
+In which year did India become independent?|1947|1950|1857
+Which emperor put up pillars with messages of peace?|Ashoka|Babur|Aurangzeb
+Who built the Taj Mahal?|Shah Jahan|Ashoka|Humayun
+Which ancient city had planned streets and drains?|Mohenjo-daro|New Delhi|Chandigarh
+Which queen of Jhansi fought the British in 1857?|Rani Lakshmibai|Razia Sultan|Sarojini Naidu`,
+shapes2:`How many corners does a rectangle have?|4
+Which shape has no straight sides?|circle|square|triangle
+Which shape has four equal sides?|square|circle|triangle
+Which of these is a 3D shape?|cube|circle|square
+Which 3D shape is like a ball?|sphere|cube|cone
+Which 3D shape is like a tin can?|cylinder|sphere|cube`,
+shapes3:`How many faces does a cube have?|6
+How many edges does a cuboid have?|12
+How many vertices (corners) does a cube have?|8
+Which shape has one curved surface and no edges?|sphere|cube|pyramid
+Which shape has 6 rectangular faces?|cuboid|cone|sphere
+How many lines of symmetry does a square have?|4`,
+days:`How many days are in a week?|7
+How many months are in a year?|12
+Which day comes before Sunday?|Saturday|Monday|Friday
+Which month is the last in the year?|December|January|November`,
+/* English */
+caps:`Write the sentence correctly: my name is sam|My name is Sam.
+Write the sentence correctly: i like apples|I like apples.
+Write the sentence correctly: we went to london|We went to London.
+Write the sentence correctly: it is monday today|It is Monday today.
+Write the sentence correctly: can i have a drink|Can I have a drink?
+Write the sentence correctly: where is the cat|Where is the cat?
+Write the sentence correctly: ravi has a red ball|Ravi has a red ball.
+Write the sentence correctly: my birthday is in june|My birthday is in June.`,
+plur1:`Write the plural: one cat, two ____|cats
+Write the plural: one box, two ____|boxes
+Write the plural: one dish, two ____|dishes
+Write the plural: one book, two ____|books
+Write the plural: one bus, two ____|buses
+Write the plural: one tree, two ____|trees
+Write the plural: one fox, two ____|foxes
+Write the plural: one bench, two ____|benches`,
+plur2:`Write the plural: one baby, two ____|babies
+Write the plural: one leaf, two ____|leaves
+Write the plural: one child, two ____|children
+Write the plural: one tooth, two ____|teeth
+Write the plural: one city, two ____|cities
+Write the plural: one mouse, two ____|mice
+Write the plural: one knife, two ____|knives
+Write the plural: one story, two ____|stories`,
+un:`Add un- to make the opposite: happy|unhappy
+Add un- to make the opposite: kind|unkind
+Add un- to make the opposite: lock|unlock
+Add un- to make the opposite: fair|unfair
+Add un- to make the opposite: tie|untie
+Add un- to make the opposite: well|unwell
+Add un- to make the opposite: pack|unpack
+Add un- to make the opposite: safe|unsafe`,
+ending:`Finish the word: Yesterday I jump____ over the log.|jumped
+Finish the word: Yesterday we play____ in the park.|played
+Finish the word: She is sing____ a song now.|singing
+Finish the word: He is eat____ his lunch now.|eating
+Finish the word: Yesterday Mum cook____ the dinner.|cooked
+Finish the word: The dog is bark____ now.|barking
+Finish the word: A person who teaches is a teach____.|teacher
+Finish the word: This tree is tall____ than that one.|taller`,
+types:`What type of sentence is this? Where are you going?|question|statement|command
+What type of sentence is this? Close the door.|command|question|statement
+What type of sentence is this? The sky is blue.|statement|question|command
+What type of sentence is this? What a lovely day it is!|exclamation|question|command
+What type of sentence is this? Do you like fish?|question|statement|command
+What type of sentence is this? Put your shoes on.|command|statement|question
+What type of sentence is this? My sister is six.|statement|command|question
+What type of sentence is this? How fast you ran!|exclamation|statement|question`,
+nva:`Which word is a noun? The dog ran quickly.|dog|ran|quickly
+Which word is a verb? The girl kicked the ball.|kicked|girl|ball
+Which word is an adjective? He wore a red hat.|red|wore|hat
+Which word is a verb? Birds fly in the sky.|fly|Birds|sky
+Which word is a noun? She sang a happy song.|song|sang|happy
+Which word is an adjective? The tiny mouse hid.|tiny|mouse|hid
+Which word is an adverb? He spoke softly.|softly|spoke|He
+Which word is an adverb? The snail moved slowly.|slowly|snail|moved`,
+suff:`Add -ful or -less: The kitten was play____.|playful
+Add -ful or -less: Take care on the road. Be care____.|careful
+Add -ful or -less: The sky had no clouds. It was cloud____.|cloudless
+Add -ful or -less: Thank you for helping. You are very help____.|helpful
+Add -er or -est: This is the tall____ tower of all.|tallest
+Add -er or -est: My bag is small____ than yours.|smaller
+Add -ly: The boy sang loud____.|loudly
+Add -ness: Thank you for your kind____.|kindness`,
+contr:`Write the short form: do not|don't
+Write the short form: I am|I'm
+Write the short form: cannot|can't
+Write the short form: it is|it's
+Write the short form: did not|didn't
+Write the short form: we will|we'll
+Write the full words: you're|you are
+Write the full words: hasn't|has not`,
+conj1:`Choose the best word: I was hungry ____ I ate an apple.|so|or|but
+Choose the best word: Would you like tea ____ juice?|or|but|because
+Choose the best word: I like cats ____ I don't like dogs.|but|or|if
+Choose the best word: He wore a coat ____ it was cold.|because|or|but
+Choose the best word: Mia has a brother ____ a sister.|and|but|because
+Choose the best word: We will play outside ____ it stops raining.|when|or|but`,
+conj2:`Choose the best word: Wash your hands ____ you eat.|before|although|so
+Choose the best word: ____ it was raining, we still went out.|Although|Because|So
+Choose the best word: She read a book ____ she waited for the bus.|while|so|or
+Choose the best word: We had pudding ____ we finished dinner.|after|although|or
+Choose the best word: Tom was late ____ he missed the bus.|because|although|before
+Choose the best word: You can go out ____ you finish your homework.|if|although|or`,
+aan:`Write a or an: ____ apple|an
+Write a or an: ____ banana|a
+Write a or an: ____ elephant|an
+Write a or an: ____ open box|an
+Write a or an: ____ umbrella|an
+Write a or an: ____ yellow kite|a
+Write a or an: ____ hour|an
+Write a or an: ____ uniform|a`,
+pref:`Add dis-, mis- or re-: agree (to have a different opinion)|disagree
+Add dis-, mis- or re-: spell (to spell wrongly)|misspell
+Add dis-, mis- or re-: appear (to go out of sight)|disappear
+Add dis-, mis- or re-: write (to write again)|rewrite
+Add dis-, mis- or re-: behave (to behave badly)|misbehave
+Add dis-, mis- or re-: like (to not like)|dislike
+Add dis-, mis- or re-: visit (to visit again)|revisit
+Add super-, anti- or auto-: market (a very large shop)|supermarket`,
+homo:`Choose the right word: The children left ____ bags at school.|their|there|they're
+Choose the right word: ____ going to win the match.|They're|There|Their
+Choose the right word: I can ____ the birds singing.|hear|here
+Choose the right word: Please may I have a ____ of cake?|piece|peace
+Choose the right word: The wind ____ the leaves away.|blew|blue
+Choose the right word: Can I come ____?|too|to|two
+Choose the right word: She ate the ____ pizza.|whole|hole
+Choose the right word: We ____ the game last night.|won|one`,
+speech:`Add the speech marks: Hello, said Ben.|"Hello," said Ben.
+Add the speech marks: Are we there yet? asked Zara.|"Are we there yet?" asked Zara.
+Add the speech marks: Stop! shouted the guard.|"Stop!" shouted the guard.
+Add the speech marks: Mum said, It is time for bed.|Mum said, "It is time for bed."
+Add the speech marks: I love this book, said Leo.|"I love this book," said Leo.
+Add the speech marks: Riya asked, Can I help?|Riya asked, "Can I help?"`,
+past:`Write in the past tense: I go to school.|I went to school.
+Write in the past tense: She eats an apple.|She ate an apple.
+Write in the past tense: They run fast.|They ran fast.
+Write in the past tense: He sees a bird.|He saw a bird.
+Write in the past tense: We buy some bread.|We bought some bread.
+Write in the past tense: I write a letter.|I wrote a letter.
+Write in the past tense: The boy swims well.|The boy swam well.
+Write in the past tense: She takes the bus.|She took the bus.`,
+adv:`Underline the fronted adverbial: After lunch, we played football.|After lunch
+Underline the fronted adverbial: In the forest, an owl hooted.|In the forest
+Underline the fronted adverbial: Very slowly, the door opened.|Very slowly
+Underline the fronted adverbial: Last night, it snowed.|Last night
+Add the missing comma: Before school Maya feeds the cat.|Before school, Maya feeds the cat.
+Add the missing comma: Without a sound the fox crept away.|Without a sound, the fox crept away.`,
+poss:`Write with an apostrophe: the bone of the dog|the dog's bone
+Write with an apostrophe: the hat of the man|the man's hat
+Write with an apostrophe: the toys of the girls (more than one girl)|the girls' toys
+Write with an apostrophe: the coats of the children|the children's coats
+Write with an apostrophe: the nests of the birds (more than one bird)|the birds' nests
+Write with an apostrophe: the car of my uncle|my uncle's car`,
+std:`Choose the right word: We ____ late yesterday.|were|was
+Choose the right word: I ____ my homework last night.|did|done
+Choose the right word: She ____ at the park this morning.|was|were
+Choose the right word: He has ____ a lovely picture.|drawn|drew
+Choose the right word: They ____ not finished yet.|have|has
+Choose the right word: Pass me ____ books, please.|those|them`,
+modal:`Which word is a modal verb? You should drink more water.|should|drink|more
+Which word is a modal verb? It might rain later.|might|rain|later
+Which word is a modal verb? We must leave now.|must|leave|now
+Which word is a modal verb? She can speak French.|can|speak|She
+Which sentence is most certain?|It will rain.|It might rain.|It could rain.
+Which sentence is least certain?|I might come.|I will come.|I must come.`,
+rel:`Choose the best word: The boy ____ lives next door is my friend.|who|which|where
+Choose the best word: This is the house ____ I was born.|where|who|which
+Choose the best word: The cake, ____ was delicious, soon disappeared.|which|who|where
+Choose the best word: The girl ____ bag was lost was upset.|whose|who|which
+Choose the best word: I met the doctor ____ helped my gran.|who|where|whose
+Choose the best word: That is the park ____ we play.|where|who|whose`,
+verbp:`Add de-, over- or mis- to complete the word: Thaw the car: ____frost the window.|defrost
+Add de-, over- or mis- to complete the word: I woke up late because I ____slept.|overslept
+Add de-, over- or mis- to complete the word: He got it wrong because he ____understood.|misunderstood
+Turn this word into a verb: simple|simplify
+Turn this word into a verb: class|classify
+Turn this word into a verb: apology|apologise`,
+paren:`Add the brackets: My cousin the one from Leeds is visiting.|My cousin (the one from Leeds) is visiting.
+Add two commas: My teacher Mrs Shah loves maths.|My teacher, Mrs Shah, loves maths.
+Add two commas: The dog which was very muddy ran indoors.|The dog, which was very muddy, ran indoors.
+Add the brackets: Mount Everest 8,849 m is the highest mountain.|Mount Everest (8,849 m) is the highest mountain.
+Add a comma so the meaning is clear: Let's eat Grandma!|Let's eat, Grandma!`,
+passive:`Change to the passive: The cat chased the mouse.|The mouse was chased by the cat.
+Change to the passive: Ella broke the window.|The window was broken by Ella.
+Change to the passive: The chef cooked the meal.|The meal was cooked by the chef.
+Change to the active: The ball was kicked by Tom.|Tom kicked the ball.
+Change to the active: The song was sung by the choir.|The choir sang the song.
+Is this active or passive? The letter was posted by Dad.|passive|active`,
+syn:`Which word means nearly the same as "big"?|large|tiny|narrow
+Which word means nearly the same as "angry"?|furious|calm|sleepy
+Which word means nearly the same as "brave"?|courageous|timid|lazy
+Which word means nearly the same as "begin"?|commence|finish|pause
+Which word means nearly the same as "quiet"?|silent|noisy|busy
+Which word means nearly the same as "quick"?|rapid|slow|heavy`,
+ant:`Which word is the opposite of "ancient"?|modern|old|dusty
+Which word is the opposite of "generous"?|mean|kind|giving
+Which word is the opposite of "expand"?|shrink|grow|stretch
+Which word is the opposite of "victory"?|defeat|win|prize
+Which word is the opposite of "arrive"?|depart|reach|enter
+Which word is the opposite of "smooth"?|rough|flat|soft`,
+opp:`Write the opposite: hot|cold
+Write the opposite: up|down
+Write the opposite: fast|slow
+Write the opposite: day|night
+Write the opposite: open|closed or shut
+Write the opposite: full|empty
+Write the opposite: early|late
+Write the opposite: wet|dry`,
+semi:`Which mark fits the gap? It was dark__ I turned on the lamp.|;|?|,
+Which mark fits the gap? You will need three things__ a pen, a ruler and glue.|:|;|?
+Add the hyphen so it means a shark that eats people: man eating shark|man-eating shark
+Join with a semi-colon: The sun set. The stars came out.|The sun set; the stars came out.
+Join with a semi-colon: Leo likes tea. Maya prefers juice.|Leo likes tea; Maya prefers juice.`,
+prep:`Choose the best word: The book is ____ the table.|on|at|of
+Choose the best word: The fish swims ____ the water.|in|on|over
+Choose the best word: The cat hid ____ the bed.|under|at|of
+Choose the best word: We wake up ____ seven o'clock.|at|on|in
+Choose the best word: My birthday is ____ May.|in|at|on
+Choose the best word: The ball rolled ____ the two chairs.|between|at|of`,
+pron:`Replace the name with a pronoun: Riya is my sister. ____ is ten.|She
+Replace the name with a pronoun: Arjun has a bat. ____ plays cricket.|He
+Replace the names with a pronoun: Tom and Ben are here. ____ are early.|They
+Choose the right word: This pen belongs to me. It is ____.|mine|my|me
+Choose the right word: Dad gave ____ a present.|me|I|my
+Choose the right word: ____ am going home.|I|Me|My`,
+/* Science */
+plants1:`Which part of a plant is usually under the ground?|roots|flower|leaves
+Which part of a plant is often brightly coloured?|flower|roots|stem
+What do we call the woody stem of a tree?|trunk|root|petal
+Which tree loses its leaves in winter?|deciduous tree|evergreen tree
+Which part holds the plant up?|stem|petal|seed
+Which tree keeps its leaves all year?|evergreen tree|deciduous tree`,
+animals1:`Which animal is a mammal?|dog|frog|robin
+Which animal is a bird?|penguin|bat|shark
+Which animal is a fish?|salmon|dolphin|frog
+Which animal is an amphibian?|frog|snake|cat
+Which animal is a reptile?|snake|rabbit|owl
+What do we call an animal that eats only plants?|herbivore|carnivore|omnivore
+What do we call an animal that eats only other animals?|carnivore|herbivore|omnivore`,
+senses:`Which body part do we use to see?|eyes|ears|nose
+Which body part do we use to smell?|nose|tongue|eyes
+Which body part do we use to taste?|tongue|ears|skin
+Which body part do we use to hear?|ears|eyes|nose
+Which sense do we use most to feel if something is rough?|touch|taste|smell`,
+mat1:`What is a window usually made of?|glass|wool|paper
+Which material is best for an umbrella?|plastic|paper|sponge
+Which material is stretchy?|rubber|brick|glass
+Which material comes from trees?|wood|metal|glass
+Which word describes glass in a window?|transparent|furry|stretchy
+What is a door key usually made of?|metal|wool|paper`,
+seasons:`Which season comes after winter?|spring|autumn|summer
+In the UK, which season is usually the hottest?|summer|winter|spring
+In which season do many trees drop their leaves?|autumn|spring|summer
+In the UK, when are the days shortest?|winter|summer|spring
+How many seasons are there in a year in the UK?|4|2|6`,
+living2:`Which of these is alive?|tree|rock|toy car
+Which of these was never alive?|glass bottle|dry leaf|wooden spoon
+Where would you find a camel?|desert|ocean|pond
+Where would you find a polar bear?|the Arctic|a rainforest|a desert
+What is the name for the place where an animal lives?|habitat|shelf|season
+Where does a food chain usually start?|a plant|a fox|a rabbit`,
+grow2:`Which three things do most plants need to stay healthy?|water, light and a suitable temperature|sugar, sand and wind
+What does a seed grow into?|a plant|a stone|an animal
+What does a tadpole grow into?|a frog|a fish|a snake
+What does a caterpillar turn into?|a butterfly or moth|a beetle|a worm
+What do all animals need to survive?|water, food and air|water, toys and sun
+Why should we wash our hands?|to remove germs|to grow taller`,
+nutri:`Which part of a plant takes in water from the soil?|roots|flower|leaves
+Where does a plant make its food?|leaves|roots|petals
+What carries pollen from flower to flower?|bees and other insects|worms|roots
+What is the job of the skeleton?|to support and protect the body|to digest food
+Which organ is protected by the skull?|brain|heart|lungs
+What helps bones to move?|muscles|hair|nails
+What do we call the spreading of seeds away from the plant?|seed dispersal|pollination|germination`,
+rocks:`What do we call the remains of living things preserved in rock?|fossils|crystals|soils
+What is soil made from?|bits of rock and dead plants and animals|only sand|only water
+What word describes a rock that lets water through?|permeable|transparent|magnetic
+Which of these is a rock?|granite|plastic|wood
+Who studies rocks?|a geologist|a dentist|a chef`,
+light3:`What do we need in order to see things?|light|sound|wind
+What is the absence of light called?|darkness|shadow|reflection
+What is made when an object blocks light?|a shadow|a mirror|an echo
+Which surface reflects light best?|a mirror|black cloth|brown paper
+Why should you never look straight at the Sun?|it can damage your eyes|it is too far away
+As an object moves closer to the light, its shadow gets...|bigger|smaller`,
+magnets:`Which object will a magnet attract?|an iron nail|a wooden ruler|a plastic cup
+What are the two ends of a magnet called?|poles|sides|tips
+What happens when two north poles are put together?|they repel|they attract
+What happens when a north and a south pole are put together?|they attract|they repel
+Is a push a force?|yes|no
+On which surface will a toy car travel furthest?|smooth floor|thick carpet|gravel`,
+digest:`Where does digestion begin?|mouth|stomach|large intestine
+Which tube carries food to the stomach?|oesophagus|windpipe|vein
+Where are most nutrients absorbed?|small intestine|mouth|oesophagus
+In a food chain, what do we call an animal that hunts others?|predator|prey|producer
+In a food chain, what is a green plant called?|producer|predator|prey`,
+states:`What are the three states of matter?|solid, liquid and gas|hot, warm and cold
+What is it called when a solid turns to a liquid?|melting|freezing|condensing
+What is it called when a liquid turns to a gas?|evaporation|melting|freezing
+What is it called when a gas turns to a liquid?|condensation|evaporation|melting
+At what temperature does pure water freeze?|0°C|50°C|100°C
+At what temperature does water boil at sea level?|100°C|0°C|50°C
+Which of these is a gas?|oxygen|milk|ice`,
+sound:`What makes a sound?|vibrations|shadows|magnets
+What word describes how high or low a sound is?|pitch|volume|echo
+What word describes how loud a sound is?|volume|pitch|tone
+What happens to a sound as you move away from it?|it gets fainter|it gets louder
+Which part of the body picks up sound?|ear|eye|nose
+Can sound travel through water?|yes|no`,
+elec:`Which material conducts electricity?|copper|plastic|rubber
+Which material is an electrical insulator?|plastic|iron|copper
+Will a bulb light if there is a gap in the circuit?|no|yes
+Which of these provides energy in a simple circuit?|a cell (battery)|a bulb|a buzzer
+What happens to a bulb if more cells are added to the circuit?|it gets brighter|it gets dimmer`,
+classif:`Which group has a backbone?|vertebrates|invertebrates
+Which of these is an invertebrate?|spider|frog|horse
+What do we call a chart of yes or no questions used to sort living things?|a classification key|a food chain|a life cycle
+Which of these is a microorganism?|bacteria|beetle|mouse
+Which group do mushrooms belong to?|fungi|plants|animals
+How many legs do insects have?|6|8|4`,
+cycles:`Which animal lays eggs?|chicken|cow|cat
+What is the process of a caterpillar changing into a butterfly called?|metamorphosis|germination|pollination
+Which part of a flower makes pollen?|stamen (anther)|root|stem
+What do we call the time an unborn baby grows before birth?|gestation|puberty|childhood`,
+space:`What is at the centre of our Solar System?|the Sun|the Earth|the Moon
+How many planets are in our Solar System?|8|7|10
+What does the Moon orbit?|the Earth|Mars|Venus
+What causes day and night?|the Earth spinning|the Moon moving|clouds
+About how long does the Earth take to orbit the Sun?|365 days|24 hours|28 days
+What shape is the Earth, roughly?|a sphere|a cube|a flat disc`,
+forces5:`Which force pulls objects towards the Earth?|gravity|friction|magnetism
+Which force acts between two surfaces that rub together?|friction|gravity
+Which force slows down a parachute?|air resistance|magnetism|water resistance
+Which force slows down a swimmer?|water resistance|magnetism|air resistance
+Which of these lets a small force have a bigger effect?|a lever|a pillow|a mirror
+What unit do we use to measure force?|newtons|metres|litres`,
+mat5:`What do we call a substance that has dissolved in water?|a solution|a solid|a magnet
+Which mixture could you separate with a filter?|sand and water|salt dissolved in water
+How could you get salt back from salty water?|evaporate the water|use a magnet|use a sieve
+Which change is hard to reverse?|burning wood|melting ice|dissolving salt
+Which change can be reversed?|melting chocolate|baking a cake|burning paper
+Which material is a good thermal insulator?|wool|copper|steel`,
+heart:`Which organ pumps blood around the body?|heart|lungs|brain
+What carries blood away from the heart?|arteries|veins|nerves
+What carries blood back to the heart?|veins|arteries|nerves
+What does blood carry around the body?|oxygen and nutrients|only air
+What happens to your heart rate when you exercise?|it goes up|it goes down
+Which gas do we breathe in that our body needs?|oxygen|carbon dioxide|helium`,
+evo:`Who is famous for the theory of evolution by natural selection?|Charles Darwin|Isaac Newton|Marie Curie
+What tells us about living things from millions of years ago?|fossils|clouds|magnets
+What do we call a feature that helps a living thing survive?|an adaptation|a habitat|a reaction
+Why does a polar bear have thick fur?|to keep warm|to swim deeper|to run faster
+Are children usually identical to their parents?|no|yes
+What do we call characteristics passed from parents to children?|inherited|magnetic|dissolved`,
+light6:`How does light travel?|in straight lines|in circles|in zigzags
+How do we see a book?|light reflects off it into our eyes|our eyes send out light
+What is the symbol for in an electrical circuit diagram: a circle with a cross inside?|bulb (lamp)|cell|switch
+Why does a shadow have the same shape as the object?|light travels in straight lines|light bends round it
+What happens to a buzzer if you use a higher voltage?|it gets louder|it gets quieter`,
+/* EVS */
+food:`Which food comes from an animal?|milk|rice|spinach
+Which food comes from a plant?|dal|eggs|fish
+Which of these is a grain?|wheat|potato|banana
+What should we do before eating?|wash our hands|go to sleep
+Which of these is a leafy vegetable?|spinach|onion|carrot`,
+water:`Which of these is a natural source of water?|river|tap|bottle
+How can we save water?|turn off the tap while brushing|leave the tap running
+What should we do to make unsafe water safer to drink?|boil it|colour it
+What is water in the sky that falls to the ground called?|rain|steam|ice
+What do we call collecting and storing rainwater?|rainwater harvesting|evaporation|irrigation
+Which of these floats on water?|a dry leaf|an iron nail|a stone`,
+home:`Which of these gives us warmth and light in the day?|the Sun|the Moon|a tree
+Who treats sick people?|a doctor|a carpenter|a tailor
+Who grows crops for us?|a farmer|a pilot|a potter
+Where do we go to post a letter?|post office|bank|hospital
+Which vehicle runs on rails?|train|bus|boat
+Which vehicle travels on water?|boat|car|train`,
+env:`Which of these can be recycled?|newspaper|banana peel|cooked rice
+Which bin do vegetable peels belong in?|wet waste|dry waste
+What do trees give us that we need to breathe?|oxygen|smoke|dust
+Which of these causes air pollution?|smoke from vehicles|planting trees|riding a bicycle
+Which way of travelling makes the least pollution?|walking|car|bus
+What is waste turned into manure called?|compost|plastic|cement`,
+india:`What is the national animal of India?|tiger|lion|elephant
+What is the national bird of India?|peacock|sparrow|parrot
+What is the capital of India?|New Delhi|Mumbai|Kolkata
+Which mountains are in the north of India?|Himalayas|Alps|Andes
+Which ocean is to the south of India?|Indian Ocean|Atlantic Ocean|Arctic Ocean
+Which Indian state is known for the Thar Desert?|Rajasthan|Kerala|Assam`
+};
+const X=`+shapes2
+K
+a flat (2D) shape:circle,square,triangle,rectangle,oval,hexagon;a solid (3D) shape:cube,sphere,cone,cylinder,pyramid,cuboid
+P !How many sides does a {a} have?|Which shape has {b} sides?
+triangle=3;square=4;pentagon=5;hexagon=6
++shapes3
+P !How many sides does {a} have?|Which shape has {b} sides?
+a triangle=3;a square=4;a pentagon=5;a hexagon=6;a heptagon=7;an octagon=8
+K
+a 2D shape:circle,square,triangle,rectangle,pentagon,octagon;a 3D shape:cube,sphere,cone,cylinder,pyramid,cuboid
++days
+P !Which day comes straight after {a}?|{b} comes straight after which day?
+Monday=Tuesday;Tuesday=Wednesday;Wednesday=Thursday;Thursday=Friday;Friday=Saturday;Saturday=Sunday;Sunday=Monday
+P !Which month comes straight after {a}?|{b} comes straight after which month?
+January=February;February=March;April=May;May=June;June=July;July=August;August=September;September=October;October=November
++plur1
+W Write the plural: one {a}, two ____
+hat=hats;glass=glasses;brush=brushes;pen=pens;watch=watches;star=stars;lunch=lunches;dress=dresses;frog=frogs;peach=peaches;wish=wishes;car=cars;duck=ducks;class=classes
++plur2
+W Write the plural: one {a}, two ____
+lady=ladies;wolf=wolves;foot=feet;man=men;puppy=puppies;shelf=shelves;party=parties;goose=geese;berry=berries;loaf=loaves;woman=women;family=families;half=halves;monkey=monkeys
++un
+W Add un- to make the opposite: {a}
+do=undo;wrap=unwrap;able=unable;true=untrue;lucky=unlucky;zip=unzip;load=unload;tidy=untidy;button=unbutton;even=uneven;wise=unwise;usual=unusual
++ending
+W Finish the word: Yesterday I {a}____ my friend.
+help=helped;call=called;thank=thanked
+W Write the word with -ing: {a}
+play=playing;read=reading;jump=jumping;sleep=sleeping;look=looking;walk=walking
+W Write the word with -er: {a} (more than)
+fast=faster;cold=colder;long=longer;kind=kinder;old=older
++types
+K What type of sentence is this? {a}
+a statement:The bus is late.,My cat likes fish.,It rained all day.,Grandad has a green car.,The shop opens at nine.;a question:Where is my shoe?,Have you eaten?,What time is it?,Is it your turn?,Who broke the vase?;a command:Sit down.,Pass the salt.,Turn off the light.,Stir the soup slowly.,Open your books.
++nva
+K What kind of word is “{a}”?
+a noun:table,river,teacher,pencil,garden,elephant,bottle;a verb:write,sing,throw,listen,eat,carry,build;an adjective:happy,purple,enormous,noisy,brave,sticky,ancient;an adverb:quietly,quickly,happily,bravely,neatly,gently
++suff
+W Add -ful to finish the word: {a}____
+hope=hopeful;use=useful;pain=painful;thank=thankful;colour=colourful
+W Add -less to finish the word: {a}____
+end=endless;fear=fearless;home=homeless;spot=spotless
+W Add -ly: {a}
+slow=slowly;quick=quickly;neat=neatly;brave=bravely
++contr
+W Write the short form: {a}
+I will=I'll;is not=isn't;are not=aren't;she is=she's;they are=they're;could not=couldn't;we are=we're;was not=wasn't;I have=I've;should not=shouldn't;he is=he's;will not=won't
++conj1
+Choose the best word: Take an umbrella ____ it is raining.|because|or|but
+Choose the best word: Do you want to walk ____ take the bus?|or|because|but
+Choose the best word: The soup was hot, ____ I waited.|so|or|if
+Choose the best word: I tried to reach the shelf ____ it was too high.|but|or|if
+Choose the best word: We packed sandwiches ____ fruit.|and|because|but
+Choose the best word: Wear a hat ____ it is sunny.|if|but|and
+Choose the best word: She smiled ____ she won the race.|because|or|but
+Choose the best word: It was dark, ____ he turned on the lamp.|so|or|because
+Choose the best word: The puppy is small ____ very strong.|but|or|if
++conj2
+Choose the best word: Look both ways ____ you cross the road.|before|although|so
+Choose the best word: ____ he was tired, he finished the race.|Although|So|Because
+Choose the best word: The bell rang ____ we were eating.|while|or|so
+Choose the best word: I will wait here ____ you come back.|until|although|so
+Choose the best word: Stay inside ____ the storm has passed.|until|or|so
+Choose the best word: We cannot start ____ everyone is here.|unless|so|or
+Choose the best word: He has played chess ____ he was five.|since|so|or
+Choose the best word: Mum was cross ____ the kitchen was a mess.|because|although|before
++aan
+W Write a or an: ____ {a}
+orange=an;table=a;igloo=an;ant=an;dragon=a;egg=an;unicorn=a;old man=an;honest girl=an;house=a;ice cream=an;zebra=a;octopus=an;university=a
++pref
+W Add dis-, mis- or re-: {a}
+obey (to not obey)=disobey;read (to read wrongly)=misread;play (to play again)=replay;trust (to not trust)=distrust;lead (to lead the wrong way)=mislead;build (to build again)=rebuild;connect (to break a link)=disconnect;honest (not honest)=dishonest;fill (to fill again)=refill;judge (to judge wrongly)=misjudge
++homo
+Choose the right word: The ____ shone brightly.|sun|son
+Choose the right word: We walked by the ____.|sea|see
+Choose the right word: I ____ who did it.|know|no
+Choose the right word: He has long brown ____.|hair|hare
+Choose the right word: She ____ all her vegetables.|ate|eight
+Choose the right word: The ____ galloped across the field.|horse|hoarse
+Choose the right word: I do not know ____ to wear.|which|witch
+Choose the right word: The baker used ____ to make bread.|flour|flower
+Choose the right word: It took an ____ to get home.|hour|our
+Choose the right word: The king sat on his ____.|throne|thrown
++past
+W Write the past tense of this verb: {a}
+come=came;give=gave;sing=sang;make=made;tell=told;find=found;drink=drank;fall=fell;think=thought;catch=caught;bring=brought;teach=taught;grow=grew;sleep=slept
++adv
+Underline the fronted adverbial: Early in the morning, the farmer woke up.|Early in the morning
+Underline the fronted adverbial: Without warning, the lights went out.|Without warning
+Underline the fronted adverbial: Behind the shed, a fox was hiding.|Behind the shed
+Underline the fronted adverbial: As quietly as a mouse, Ella crept downstairs.|As quietly as a mouse
+Underline the fronted adverbial: Every Saturday, we visit Gran.|Every Saturday
+Add the missing comma: Under the bed Tom found his slipper.|Under the bed, Tom found his slipper.
+Add the missing comma: Once a week Dad bakes bread.|Once a week, Dad bakes bread.
+Add the missing comma: All of a sudden the horse stopped.|All of a sudden, the horse stopped.
+Add the missing comma: In the distance thunder rumbled.|In the distance, thunder rumbled.
+Which part could be a fronted adverbial?|After the storm|the tall tree|jumped over
++poss
+W Write with an apostrophe: {a}
+the tail of the cat=the cat's tail;the book of the teacher=the teacher's book;the toys of the babies (more than one baby)=the babies' toys;the bike of my brother=my brother's bike;the shoes of the men=the men's shoes;the lids of the boxes (more than one box)=the boxes' lids;the crown of the queen=the queen's crown;the bags of the boys (more than one boy)=the boys' bags;the leaves of the tree=the tree's leaves;the ideas of the women=the women's ideas
++std
+Choose the right word: We ____ going to the zoo.|are|is
+Choose the right word: I have ____ my lunch.|eaten|ate
+Choose the right word: She ____ like carrots.|doesn't|don't
+Choose the right word: They ____ playing outside.|were|was
+Choose the right word: He ____ the race yesterday.|ran|run
+Choose the right word: I have ____ that film.|seen|saw
+Choose the right word: You should ____ told me.|have|of
+Choose the right word: She sang ____.|well|good
+Choose the right word: My brother and ____ went home.|I|me
++modal
+Which word is a modal verb? He could swim at four.|could|swim|four
+Which word is a modal verb? You may leave the table.|may|leave|table
+Which word is a modal verb? They would love a puppy.|would|love|puppy
+Which word is a modal verb? I shall write to her.|shall|write|her
+Which word is a modal verb? We ought to be quiet.|ought|quiet|be
+Which modal verb gives permission? You ____ go out to play.|may|must
+Which modal verb gives advice? You ____ wear a helmet.|should|might
+Which modal verb shows something is possible? It ____ snow tomorrow.|might|must
+Which sentence shows someone is able to do something?|Zara can juggle.|Zara must juggle.|Zara should juggle.
++rel
+Choose the best word: The man ____ sold us the car was friendly.|who|which|where
+Choose the best word: The book ____ I borrowed was funny.|that|who|where
+Choose the best word: The town ____ we stayed was by the sea.|where|who|which
+Choose the best word: The boy ____ dog ran away was crying.|whose|which|where
+Choose the best word: The bus, ____ was full, did not stop.|which|who|where
+Choose the best word: The teacher ____ helped me is leaving.|who|which|where
+Choose the best word: The author ____ book won the prize was thrilled.|whose|which|where
+Which words are the relative clause? The cat, which was black, purred.|which was black|The cat|purred
++verbp
+W Turn this word into a verb using -ate, -ise or -ify: {a}
+pure=purify;solid=solidify;active=activate;special=specialise;memory=memorise;note=notify;advert=advertise;medic=medicate;horror=horrify;decor=decorate
++paren
+Add two commas: My brother who is six loves trains.|My brother, who is six, loves trains.
+Add two commas: The bridge built in 1890 needs repairs.|The bridge, built in 1890, needs repairs.
+Add two commas: Leeds a large city is in Yorkshire.|Leeds, a large city, is in Yorkshire.
+Add the brackets: The match 90 minutes long was exciting.|The match (90 minutes long) was exciting.
+Add the brackets: Our dog a poodle loves the beach.|Our dog (a poodle) loves the beach.
+Which mark can show extra information?|brackets|full stop|question mark
+Which words are the extra information? The cake, still warm, was perfect.|still warm|The cake|was perfect
++passive
+Change to the passive: The dog ate the biscuit.|The biscuit was eaten by the dog.
+Change to the passive: The teacher marked the books.|The books were marked by the teacher.
+Change to the passive: Maya painted the fence.|The fence was painted by Maya.
+Change to the passive: The storm damaged the roof.|The roof was damaged by the storm.
+Change to the active: The tree was planted by the children.|The children planted the tree.
+Change to the active: The car was washed by Leo.|Leo washed the car.
+K Is this sentence active or passive? {a}
+active:The goat chewed the rope.,Riya opened the box.,The crowd cheered the team.,Ben found the key.,Dad fixed the tap.;passive:The rope was chewed by the goat.,The box was opened by Riya.,The team was cheered by the crowd.,The key was found by Ben.,The tap was fixed by Dad.
++syn
+P Which word means nearly the same as “{a}”?|Which word means nearly the same as “{b}”?
+happy=joyful;sad=miserable;small=tiny;tired=weary;clever=intelligent;scared=frightened;wealthy=rich;strange=peculiar;difficult=challenging;beautiful=gorgeous;hungry=famished;old=elderly;shout=yell;cold=chilly
++ant
+P Which word is the opposite of “{a}”?|Which word is the opposite of “{b}”?
+accept=refuse;strong=weak;polite=rude;increase=decrease;cheap=expensive;love=hate;success=failure;public=private;permanent=temporary;tight=loose;brave=cowardly;question=answer
++opp
+W Write the opposite: {a}
+tall=short;left=right;soft=hard;heavy=light;clean=dirty;thick=thin;first=last;push=pull;loud=quiet;top=bottom;happy=sad;strong=weak
++semi
+Join with a semi-colon: It was late. We went to bed.|It was late; we went to bed.
+Join with a semi-colon: The door was locked. Nobody was home.|The door was locked; nobody was home.
+Join with a semi-colon: Summer is hot. Winter is cold.|Summer is hot; winter is cold.
+Join with a semi-colon: I love reading. My sister loves art.|I love reading; my sister loves art.
+Add the colon: Bring these things a hat, a coat and boots.|Bring these things: a hat, a coat and boots.
+Add the colon: He had one wish to go home.|He had one wish: to go home.
+Which mark introduces a list?|colon|hyphen|apostrophe
+Which mark can join two closely linked sentences?|semi-colon|question mark|apostrophe
+Add the hyphen: a well known singer|a well-known singer
+Add the hyphen: a ten year old boy (two hyphens)|a ten-year-old boy
++prep
+Choose the best word: She put the shoes ____ the box.|in|at|of
+Choose the best word: The plane flew ____ the clouds.|above|of|at
+Choose the best word: We walked ____ the bridge.|across|of|in
+Choose the best word: The picture hangs ____ the wall.|on|of|in
+Choose the best word: The train goes ____ the tunnel.|through|on|of
+Choose the best word: School finishes ____ three o'clock.|at|on|in
+Choose the best word: The party is ____ Saturday.|on|in|of
+Choose the best word: The dog ran ____ the ball.|after|of|at
+Choose the best word: Come and sit ____ me.|beside|of|into
++pron
+Replace the name with a pronoun: The cat is hungry. ____ wants food.|It
+Replace the names with a pronoun: Mum and I cook. ____ make soup.|We
+Replace the name with a pronoun: Mrs Khan is kind. ____ helps us.|She
+Choose the right word: That coat belongs to him. It is ____.|his|him|he
+Choose the right word: The ball belongs to us. It is ____.|ours|us|our
+Choose the right word: Please help ____.|them|they|their
+Choose the right word: ____ are my best friend.|You|Your|Yours
+Choose the right word: Gran read ____ a story.|us|we|our
+Choose the right word: Is this book ____?|yours|you|your
++plants1
+K
+a tree:oak,ash,beech,pine,birch,willow;a garden flower:daisy,tulip,rose,daffodil,sunflower,poppy;a vegetable:carrot,cabbage,onion,cauliflower,leek
+P Which part of a plant {b}?|What does the {a} do?
+root=takes in water from the soil;leaf=uses sunlight to make food;petal=attracts insects;seed=can grow into a new plant
++animals1
+K What kind of animal is this: {a}?
+a mammal:cow,elephant,mouse,whale,bat,lion,rabbit;a bird:owl,eagle,duck,robin,ostrich,parrot;a fish:shark,goldfish,cod,tuna,trout;a reptile:lizard,crocodile,tortoise,cobra,gecko;an amphibian:toad,newt,salamander,tree frog
+P What is a baby {a} called?|A {b} grows into which animal?
+dog=puppy;cat=kitten;sheep=lamb;horse=foal;duck=duckling;cow=calf;pig=piglet;hen=chick
++senses
+P Which sense tells you {a}?|Which of these can you find out using {b}?
+that a lemon is sour=taste;that a bell is ringing=hearing;that a flower has a scent=smell;that ice is cold=touch;that a car is red=sight
+P Which body part is {a}?|Where is your {b}?
+at the end of your arm=hand;between your head and shoulders=neck;halfway down your leg=knee;halfway along your arm=elbow;at the end of your leg=foot;joining your hand to your arm=wrist
++mat1
+K What is this usually made of: {a}?
+metal:a saucepan,a coin,a spanner,a paper clip,a nail;wood:a tree trunk,a log,a matchstick,a cricket bat;glass:a light bulb,a window pane,a mirror,a jam jar;fabric:a T-shirt,a curtain,a scarf,a pillowcase
+P Which word means {a}?|What does “{b}” mean?
+keeps water out=waterproof;soaks up water=absorbent;bends easily=flexible;cannot be seen through=opaque;lets you see through it clearly=transparent
++seasons
+K In the UK, which season is best known for this: {a}?
+spring:lambs being born,daffodils flowering,blossom on trees;summer:the longest days,long school holidays,the warmest weather;autumn:leaves changing colour,conkers falling,blackberries and harvest;winter:the shortest day,frost and ice,Christmas Day
+P !Which season comes straight after {a}?|{b} comes straight after which season?
+winter=spring;spring=summer;summer=autumn;autumn=winter
++living2
+P Which habitat does a {a} live in?|Which animal lives in {b}?
+polar bear=the Arctic ice;camel=a hot desert;clownfish=a coral reef;monkey=a rainforest;frog=a pond;squirrel=a woodland;crab=the seashore;penguin=Antarctica
+K
+alive:a daisy,a spider,a mushroom,an oak tree,a snail;no longer alive but once was:a wooden chair,a fallen leaf,an empty shell,a paper bag;never alive:a stone,a metal spoon,a plastic toy,a glass jar
++grow2
+P What does a {a} grow into?|What was a {b} when it was young?
+tadpole=frog;caterpillar=butterfly;kitten=cat;lamb=sheep;acorn=oak tree;cub=lion;chick=hen;foal=horse
+K
+a healthy choice every day:eating fruit,drinking water,brushing your teeth,playing outside,getting enough sleep;something to have only sometimes:fizzy drinks,sweets,chocolate cake,crisps
++nutri
+P What is the job of {a} in a plant?|Which part {b}?
+the petals=attracts insects;the stem=carries water up to the leaves;the roots=holds the plant in the ground;the leaves=makes food using sunlight
+K Which food group does this belong to: {a}?
+protein:eggs,fish,chicken,beans,lentils;carbohydrates:bread,rice,pasta,potatoes,porridge;dairy:milk,cheese,yoghurt;fruit and vegetables:apples,spinach,oranges,broccoli,peas
+K
+an animal with a skeleton inside its body:horse,trout,sparrow,frog,human;an animal with no skeleton inside its body:worm,slug,jellyfish,beetle,octopus
++rocks
+K What type of rock is {a}?
+an igneous rock:granite,basalt,obsidian,pumice;a sedimentary rock:chalk,limestone,sandstone;a metamorphic rock:marble,slate
+P Which rock {b}?|What is true about {a}?
+pumice=floats on water;chalk=can write on a blackboard;slate=is used for roof tiles;coal=is burned as a fuel
++light3
+K
+a source of light:the Sun,a candle flame,a lit torch,a star,a glow-worm;not a source of light:the Moon,a mirror,a window,a shiny spoon,a white wall
+K Does light pass through this? {a}
+transparent (clear):a glass window,clear plastic,clean water;translucent (some light gets through):tracing paper,frosted glass,thin tissue paper;opaque (no light gets through):a brick,a wooden door,cardboard,metal foil
++magnets
+K
+attracted to a magnet:a steel paper clip,an iron nail,a steel spanner,an iron gate;not attracted to a magnet:a plastic ruler,a wooden spoon,a copper pipe,a rubber,aluminium foil
+K Is this mainly a push or a pull? {a}
+a push:kicking a ball,pressing a doorbell,shutting a drawer,pedalling a bike;a pull:opening a drawer,a tug of war,tightening shoelaces,towing a car
++digest
+P What is the job of {a}?|Which part {b}?
+the incisors=cuts food;the canines=tears food;the molars=grinds food;the stomach=mixes food with acid;the large intestine=takes water out of waste
+K
+a predator:fox,shark,eagle,lion,crocodile;a producer:grass,seaweed,oak tree,lettuce,algae
+P !In the food chain “{a}”, which animal does the last one eat?|In which food chain does the last animal eat the {b}?
+grass, rabbit, fox=rabbit;lettuce, slug, hedgehog=slug;leaf, caterpillar, blue tit=caterpillar;algae, tadpole, newt=tadpole
++states
+K Is this a solid, a liquid or a gas at room temperature? {a}
+a solid:iron,wood,sand,chocolate,plastic;a liquid:milk,cooking oil,orange juice,vinegar;a gas:oxygen,helium,carbon dioxide,air
+K
+melting:ice turning to water,butter going runny in a pan,a candle dripping;freezing:water turning to ice,making ice lollies;evaporation:a puddle drying up,washing drying on a line;condensation:water drops on a cold window,a steamed-up mirror
++sound
+K
+a high sound:a whistle,a squeaking mouse,a small bell,a piccolo;a low sound:a big bass drum,a tuba,a lion's roar,a double bass
+P What vibrates to make the sound when you play {a}?|Which instrument makes its sound when {b} vibrates?
+a guitar=the string;a drum=the skin;a recorder=the air inside;a cymbal=the metal disc
+Sound cannot travel through...|empty space|a wall|water
+How can you make a drum sound louder?|hit it harder|hit it more gently|stop hitting it
+A shorter string on a guitar usually makes a sound that is...|higher|lower
++elec
+K
+an electrical conductor:a copper wire,a steel spoon,an iron nail,a gold ring,aluminium foil;an electrical insulator:a plastic ruler,a wooden stick,a rubber glove,a glass rod,a wool sock
+K
+powered by mains electricity:a washing machine,a fridge,an electric oven,a hair dryer;usually powered by batteries:a torch,a TV remote,a wrist watch
+P Which part {b}?|What does a {a} do in a circuit?
+bulb=gives out light;buzzer=makes a sound;motor=turns round;cell=pushes electricity round;switch=opens and closes the circuit
++classif
+K Which group does this belong to: {a}?
+a mammal:dolphin,hedgehog,bat,kangaroo;a bird:penguin,sparrow,emu;an insect:ant,ladybird,moth,wasp;an arachnid:spider,scorpion,tick;an amphibian:toad,newt;a reptile:turtle,iguana,python
+K
+a vertebrate:horse,salmon,eagle,lizard,frog;an invertebrate:worm,snail,crab,jellyfish,bee
++cycles
+P What hatches or grows from {a}?|What does {b} come from?
+frogspawn=a tadpole;an acorn=an oak seedling;a hen's egg=a chick;a butterfly's egg=a caterpillar
+K
+an animal that lays eggs:duck,crocodile,salmon,platypus,ladybird;an animal that gives birth to live young:horse,whale,bat,human,elephant
+P Which human stage comes straight after {a}?|{b} comes straight after which stage?
+baby=toddler;toddler=child;child=teenager;teenager=adult
++space
+P !Which planet {a}?|Which of these is true about {b}?
+is closest to the Sun=Mercury;is the hottest=Venus;do we live on=Earth;is known as the Red Planet=Mars;is the largest=Jupiter;is best known for its bright rings=Saturn;is furthest from the Sun=Neptune;spins on its side=Uranus
+K
+a planet:Mars,Venus,Neptune,Saturn,Mercury;not a planet:the Sun,the Moon,Pluto (a dwarf planet),the Pole Star
+About how long does the Moon take to orbit the Earth?|about 27 days|365 days|24 hours
++forces5
+K Which force is most important here? {a}
+gravity:an apple falling from a tree,a ball coming back down,a skydiver falling;friction:car brakes stopping a wheel,rubbing your hands together,shoes gripping the ground;air resistance:a parachute slowing down,a feather floating down slowly;water resistance:a boat moving through a lake,wading through the sea
+Which shape moves through water most easily?|a pointed shape|a flat square shape|a wide cup shape
+Why do football boots have studs?|to increase friction|to reduce friction|to look smart
+Why is oil put on a bike chain?|to reduce friction|to increase friction|to make it heavier
++mat5
+K Can this change be reversed? {a}
+reversible:melting butter,freezing water,dissolving sugar in water,mixing sand and gravel;irreversible:frying an egg,burning paper,baking bread,a nail going rusty
+P How would you separate {a}?|Which mixture would you separate by using {b}?
+sand and water=a filter;salt and water=evaporation;iron filings and sand=a magnet;stones and flour=a sieve
+K
+soluble in water:sugar,salt,instant coffee;insoluble in water:sand,flour,chalk,pebbles
++heart
+P What is the job of {a}?|Which part {b}?
+the heart=pumps blood;the lungs=takes in oxygen;the brain=controls the body;the kidneys=cleans the blood;the stomach=breaks down food
+K
+good for your heart:running,swimming,eating vegetables,dancing;bad for your heart:smoking,eating lots of fried food,sitting still all day
+How many chambers does the human heart have?|4|2|6
+What are the smallest blood vessels called?|capillaries|arteries|veins
++evo
+P How does {a} help the animal?|Which feature is most useful for {b}?
+a giraffe's long neck=reaching high leaves;a duck's webbed feet=swimming;a cactus's thick stem=storing water;an owl's large eyes=seeing at night;a stick insect's shape=hiding from predators;a camel's wide feet=walking on sand
+K
+a feature you can inherit:eye colour,natural hair colour,blood group;something you learn or gain:speaking French,riding a bike,a scar,a haircut
+Darwin studied birds on which islands?|the Galapagos Islands|the Isle of Wight|Iceland
+What do we call it when no members of a species are left alive?|extinction|evolution|migration
++light6
+P Which part of a circuit {b}?|What does a {a} do?
+bulb=lights up;buzzer=makes a noise;motor=spins;cell=supplies energy;switch=turns the circuit on and off
+Two bulbs share one cell. One more cell is added. What happens?|the bulbs get brighter|the bulbs get dimmer|the bulbs go out
+What does a periscope use to let you see round corners?|mirrors|magnets|filters
+What do we call light bouncing off a surface?|reflection|absorption|evaporation
+What splits white light into colours?|a prism|a magnet|a mirror
+Move a torch closer to an object. What happens to its shadow?|it gets bigger|it gets smaller|it disappears
++food
+K How is this eaten? {a}
+eaten as a root:carrot,radish,beetroot,turnip;eaten as leaves:spinach,cabbage,lettuce,coriander;eaten as a fruit:mango,tomato,orange,cucumber;eaten as seeds:rice,wheat,peas,chickpeas
+K
+a food from an animal:honey,eggs,milk,fish,ghee;a food from a plant:dal,rice,bread,apple,sugar
++water
+K
+a natural source of water:lake,river,spring,sea,pond;a man-made way to store water:tank,bucket,dam,bottle
+K
+a good way to save water:fixing a leaking tap,reusing water for plants,using a bucket to wash the car;a waste of water:leaving a tap running,letting a tank overflow,hosing the pavement every day
+K
+something that floats on water:a cork,a dry leaf,an empty plastic bottle,a wooden stick;something that sinks in water:a stone,a coin,an iron key,a steel spoon
++home
+P !Who {b}?|What does a {a} do?
+carpenter=makes things from wood;tailor=stitches clothes;baker=bakes bread;plumber=mends water pipes;teacher=teaches in a school;potter=makes clay pots;pilot=flies aeroplanes;vet=treats sick animals
+K Where does this travel? {a}
+on land:bus,bicycle,train,tractor;on water:boat,ship,ferry,canoe;in the air:aeroplane,helicopter,hot air balloon
++env
+K Which bin does this belong in: {a}?
+wet waste (compost):vegetable peel,tea leaves,egg shells,banana skin;dry waste (recycling):newspaper,plastic bottle,glass jar,metal can
+K
+good for the environment:planting trees,walking to school,using a cloth bag,switching off lights;bad for the environment:burning plastic,cutting down forests,dumping rubbish in rivers
++india
+P !Which festival is known for {a}?|What is {b} known for?
+lamps and lights=Diwali;throwing colours=Holi;ending the month of Ramadan=Eid al-Fitr;decorating a tree and Santa=Christmas;harvest and flower carpets in Kerala=Onam;harvest in Punjab in April=Baisakhi
+P !Which state has {a} as its capital?|What is the capital of {b}?
+Jaipur=Rajasthan;Kolkata=West Bengal;Chennai=Tamil Nadu;Bengaluru=Karnataka;Mumbai=Maharashtra;Lucknow=Uttar Pradesh;Bhopal=Madhya Pradesh;Patna=Bihar
++past1
+K Is this from long ago or from today? {a}
+long ago:a horse-drawn coach,a gas street lamp,a quill pen,a washing tub and board,a penny-farthing;today:an electric car,a smartphone,a tablet computer,a satnav
+P What did people use before {a}?|What replaced {b}?
+electric lights=candles;washing machines=a tub and washboard;emails=letters by post;cars=horses and carts;fridges=a cold larder
++flight1
+P !Who {a}?|What did {b} do?
+flew the first powered aeroplane=the Wright brothers;was first to walk on the Moon=Neil Armstrong;flew solo from Britain to Australia in 1930=Amy Johnson;was the first person in space=Yuri Gagarin;was the first British astronaut=Helen Sharman
+Put these in order. Which came first?|hot air balloon|aeroplane|space rocket
+Which came last?|walking on the Moon|the first aeroplane|the first hot air balloon
+How long did the first Wright flight last?|12 seconds|12 hours|2 days
++fire1666
+In which month did the Great Fire start?|September|January|May
+About how many days did the fire last?|4|40|1
+Who was the baker whose shop caught fire?|Thomas Farriner|Samuel Pepys|Christopher Wren
+What did people use to pull down burning houses?|fire hooks|cranes|tractors
+Who was king during the Great Fire?|Charles II|Henry VIII|George V
+What did many people use to escape?|boats on the river|trains|buses
+What did Samuel Pepys bury in his garden?|cheese|gold crowns|books only
+Why did the fire spread so quickly?|the houses were close together|there was heavy rain|the streets were very wide
+What had the summer been like before the fire?|hot and dry|cold and snowy|very wet
+What were new houses built from after the fire?|brick and stone|straw|wood only
++famous1
+P !Who is remembered for {a}?|What is {b} remembered for?
+improving hospitals and nursing=Florence Nightingale;writing Romeo and Juliet=William Shakespeare;leading the fight for women to vote=Emmeline Pankhurst;giving the speech “I Have a Dream”=Martin Luther King Jr;exploring Antarctica in 1912=Captain Scott;discovering radium=Marie Curie;finding fossils at Lyme Regis=Mary Anning;inventing a practical light bulb=Thomas Edison
++stone
+K Which age does this belong to? {a}
+the Stone Age:flint hand axes,cave paintings,hunting mammoths;the Bronze Age:the first metal swords,round barrows for burials;the Iron Age:hill forts,Celtic tribes,iron ploughs
+What does “prehistoric” mean?|before written records|very famous|in the future
+What were animal skins used for in the Stone Age?|clothes and shelter|money|paper
+What did people begin to do in the New Stone Age?|farm|drive|print books
+What did Stone Age people use fire for?|cooking and warmth|powering engines|lighting streets
+What is a person who digs up the past called?|an archaeologist|an astronaut|an architect
++egypt
+P !Which Egyptian god {a}?|What do we know about {b}?
+was the sun god=Ra;had the head of a jackal=Anubis;was god of the underworld=Osiris;was god of the sky=Horus
+What did Egyptian farmers wait for each year?|the Nile to flood|snow|the pharaoh's birthday
+What is the giant statue with a lion's body called?|the Great Sphinx|the Minotaur|the Colossus
+Which stone helped people read hieroglyphics?|the Rosetta Stone|the Blarney Stone|the Coronation Stone
+What were canopic jars used for?|storing body organs|cooking soup|holding flowers
+Who was a famous queen of Egypt?|Cleopatra|Boudica|Victoria
+What is a coffin for a mummy called?|a sarcophagus|a chariot|a scroll
+What did a scribe do?|write|build boats|bake bread
++romans
+P What was {a} used for in Roman times?|What did Romans call the place for {b}?
+an aqueduct=carrying water;the baths=washing and meeting friends;the forum=markets and meetings;an amphitheatre=watching gladiators;a villa=living in the country
+What did the Romans use to make floor pictures?|mosaics|posters|carpets
+Which people did Boudica lead?|the Iceni|the Vikings|the Normans
+How many hills was Rome built on?|seven|three|twelve
+Which twins are said to have founded Rome?|Romulus and Remus|Castor and Zeus|Mars and Venus
+What was under a Roman floor to heat a house?|a hypocaust|a radiator|a boiler
+Which British city did the Romans call Aquae Sulis?|Bath|York|Chester
++greece
+P !Which Greek god or goddess ruled {a}?|What did {b} rule?
+the sea=Poseidon;the underworld=Hades;love=Aphrodite;wisdom=Athena;war=Ares
+Which wooden animal was used to get into Troy?|a horse|a lion|a bull
+Which race is named after a Greek battle?|the marathon|the relay|the triathlon
+What does democracy mean?|people vote on decisions|one king decides|soldiers decide
+Which hero killed the Minotaur?|Theseus|Hercules|Achilles
+What was the prize at the ancient Olympics?|an olive wreath|a gold medal|money
+Who had snakes for hair?|Medusa|Athena|Helen
++vikings
+P What does the Anglo-Saxon or Viking word “{a}” mean?|Which word means {b}?
+thane=an important landowner;runes=letters carved in stone or wood;Danegeld=money paid to stop attacks;longhouse=a Viking family home
+P !Which Viking god {a}?|What do we know about {b}?
+had a great hammer=Thor;was king of the gods=Odin;was a trickster=Loki
+Who won the Battle of Hastings?|William of Normandy|King Harold|Alfred the Great
+What was the Viking name for York?|Jorvik|Londinium|Camelot
+Which famous poem tells of a hero who fights Grendel?|Beowulf|Macbeth|The Odyssey
++maya
+What did the Maya use to write?|glyphs|the alphabet|Morse code
+What was the Maya ball game played with?|a heavy rubber ball|a football|a tennis ball
+Which modern country has many Maya ruins?|Mexico|Egypt|India
+What did the Maya study very carefully?|the stars and planets|the ocean floor|magnets
+What do the Maya number dots and bars show? A bar is worth...|5|1|10
+In Maya numbers, one bar and two dots make...|7|3|12
+What did the Maya use as money?|cacao beans|coins|paper notes
+Which animal was important in Maya beliefs?|the jaguar|the tiger|the kangaroo
+What were Maya books made from?|tree bark|plastic|silk
++ww2
+P !Who led {a} for most or all of the Second World War?|Which country did {b} lead?
+Britain=Winston Churchill;Germany=Adolf Hitler;Italy=Benito Mussolini;the USA=Franklin D. Roosevelt;the Soviet Union=Joseph Stalin
+Which country did Germany invade on 1 September 1939?|Poland|France|Spain
+Whose famous diary was written in hiding in Amsterdam?|Anne Frank|Samuel Pepys|Florence Nightingale
+What did people carry in case of a gas attack?|a gas mask|a ladder|a bucket
+What was an Anderson shelter for?|safety from bombs|storing coal|keeping hens
+What did “Dig for Victory” ask people to do?|grow food|dig tunnels|mine coal
+What were lights hidden from at night?|enemy planes|burglars|animals
+What was the Battle of Britain fought with?|aeroplanes|ships|tanks
++victorians
+Who was Queen Victoria's husband?|Prince Albert|Prince Philip|King George
+What did Victorian children write on at school?|slates|tablets|whiteboards
+Which great show was held in the Crystal Palace in 1851?|the Great Exhibition|the Olympic Games|the World Cup
+Which writer wrote Oliver Twist?|Charles Dickens|William Shakespeare|Roald Dahl
+What was the first stamp called?|the Penny Black|the Blue Mauritius|the First Class
+Who helped to stop children working as chimney sweeps?|Lord Shaftesbury|Guy Fawkes|Robert Scott
+What was the time of new machines and factories called?|the Industrial Revolution|the Stone Age|the Blitz
+What was mined to power steam engines?|coal|silver|salt
+Who opened homes for poor children in London?|Dr Barnardo|Dr Watson|Isaac Newton
++uk
+P !What is the capital city of {a}?|{b} is the capital of which country?
+England=London;Scotland=Edinburgh;Wales=Cardiff;Northern Ireland=Belfast
+P !Which UK country has {a} as its symbol?|What is a symbol of {b}?
+a rose=England;a thistle=Scotland;a daffodil=Wales;a shamrock=Northern Ireland
+Which river flows through London?|Thames|Severn|Mersey
+Which sea is between Great Britain and Ireland?|the Irish Sea|the North Sea|the Black Sea
+Which water is between England and France?|the English Channel|the Irish Sea|the Red Sea
+What do we call land with sea all around it?|an island|a hill|a river
++weather
+K What is the best thing to wear? {a}
+wellies and a raincoat:heavy rain,a wet and muddy walk,puddles everywhere;a sun hat:a hot sunny day,a day on the beach;gloves and a scarf:a snowy day,a frosty morning
+P Which weather {b}?|What does {a} do?
+snow=turns the ground white;fog=makes it hard to see far;wind=can blow your hat off;thunder=makes a loud rumbling noise;rain=fills up puddles
+How many seasons does the UK have?|4|2|6
++world2
+P Which continent is {a} in?|Which country is in {b}?
+France=Europe;China=Asia;Kenya=Africa;Brazil=South America;Canada=North America;New Zealand=Oceania
+K
+a continent:Asia,Africa,Europe,Antarctica;an ocean:Pacific,Atlantic,Indian,Arctic,Southern
+P Which animal would you see in the wild in {b}?|Where would you see a wild {a}?
+kangaroo=Australia;lion=Africa;penguin=Antarctica;giant panda=China
++compass
+P !On a compass, which direction is opposite {a}?|{b} is opposite which direction?
+north=south;south=north;east=west;west=east
+P !You face {a} and make a quarter turn right. Which way do you face now?|You turn a quarter turn right and now face {b}. Which way did you face before?
+north=east;east=south;south=west;west=north
+K
+something people made:bridge,church,road,factory,harbour;a natural feature:river,hill,beach,forest,cliff
++europe
+P !What is the capital of {a}?|{b} is the capital of which country?
+Portugal=Lisbon;Greece=Athens;Austria=Vienna;Poland=Warsaw;Norway=Oslo;Sweden=Stockholm;Ireland=Dublin;Hungary=Budapest;Denmark=Copenhagen;Finland=Helsinki
+P !Which country is famous for {a}?|What is {b} famous for?
+the Eiffel Tower=France;the Colosseum=Italy;the Acropolis=Greece;the Brandenburg Gate=Germany;flamenco dancing=Spain;windmills and tulips=the Netherlands
++volcano
+P In which country is {a}?|Which volcano is in {b}?
+Mount Etna=Italy;Mount Fuji=Japan;Mount Kilimanjaro=Tanzania;Mount St Helens=the USA;Popocatepetl=Mexico
+P What is {a}?|Which word means {b}?
+a crater=the hollow at the top of a volcano;a tsunami=a giant wave caused by an earthquake;the epicentre=the point on the ground above an earthquake;a seismometer=a machine that measures earthquakes
+What should you do indoors in an earthquake?|get under a strong table|stand by a window|use the lift
+What is the area of many volcanoes around the Pacific called?|the Ring of Fire|the Gulf Stream|the Prime Meridian
++rivers
+P !Which river flows through {a}?|Which city is on the {b}?
+London=Thames;Paris=Seine;Cairo=Nile;Newcastle=Tyne;Glasgow=Clyde;Liverpool=Mersey;Rome=Tiber
+P What is {a}?|Which word means {b}?
+a waterfall=water dropping over a steep edge;a delta=land built up where a river meets the sea;a flood plain=flat land beside a river that can flood;an oxbow lake=a curved lake cut off from a river
+Water vapour cooling into drops is called...|condensation|evaporation|precipitation
++climate
+P What is the climate like in {a}?|Which place is {b}?
+the Sahara=hot and very dry;the Amazon=hot and very wet;Antarctica=freezing and very dry;the UK=mild, with rain all year
+K Which layer of the rainforest is this? {a}
+the forest floor:the darkest layer,where leaves rot and fungi grow,the bottom of the forest;the canopy:a thick roof of leaves,where most monkeys and birds live;the emergent layer:the tops of the tallest trees,the sunniest and windiest part
+Why are rainforests cut down?|for farming and wood|to make rain|to cool the Earth
+Which line is 23.5 degrees south?|Tropic of Capricorn|Tropic of Cancer|Equator
+Places near the Equator are usually...|hot|cold|dark
++mountains
+P !In which range is {a}?|Which mountain is in the {b}?
+Everest=Himalayas;Mont Blanc=Alps;Aconcagua=Andes;Ben Nevis=Grampians;Mount Elbert=Rocky Mountains
+P How are {a} mountains made?|What kind of mountain is made when {b}?
+fold=two plates push together;volcanic=lava builds up and hardens;dome=magma pushes rock up from below
+What happens to the air as you climb higher?|it gets colder and thinner|it gets warmer|it does not change
+What is a group of mountains called?|a range|a flock|a chain store
+Which is the highest mountain in Wales?|Snowdon (Yr Wyddfa)|Ben Nevis|Scafell Pike
++coast
+P What is {a}?|Which word means {b}?
+a cliff=a steep wall of rock by the sea;a bay=a curved area of sea with land on three sides;a headland=land that sticks out into the sea;a cave=a hollow worn into rock;a spit=a long strip of sand reaching out from the shore
+K
+made by erosion:arch,stack,cave,cliff;made by deposition:beach,spit,sand dune
+Which comes first as the sea wears away a headland?|a crack|an arch|a stack
+What are wooden fences on a beach that trap sand called?|groynes|hedges|locks
+How many high tides are there on most UK coasts each day?|2|10|1
++latlong
+P !Which line {a}?|Which is true about the {b}?
+goes round the middle of the Earth=Equator;goes from pole to pole through Greenwich=Prime Meridian;is near the North Pole=Arctic Circle;is near the South Pole=Antarctic Circle
+P It is noon in London in winter. What time is it in {a}?|It is noon in London in winter. In which city is it {b}?
+Paris=1 pm;New York=7 am;New Delhi=5:30 pm;Tokyo=9 pm;Los Angeles=4 am
+What is the latitude of the Equator?|0°|90°|180°
+What is the latitude of the North Pole?|90° north|0°|45° north
++resources
+K
+a renewable energy source:wind,sunlight,waves,tides,flowing water;a non-renewable energy source:coal,oil,natural gas,petrol
+P Which natural resource is {a} made from?|What can be made from {b}?
+paper=trees;glass=sand;petrol=crude oil;a steel car=iron ore;bread=wheat
+P Which country is a big producer of {a}?|What does {b} produce a lot of?
+coffee=Brazil;tea=China;cocoa=the Ivory Coast;olive oil=Spain
+What is it called when goods are bought and sold between countries?|trade|tourism|erosion
++comp1
+K
+an input device:keyboard,mouse,microphone,camera;an output device:screen,printer,speaker,headphones
+P What do you use a {a} for?|What do you use to {b}?
+keyboard=type letters;microphone=record your voice;camera=take a photo;printer=put work on paper
+Which key makes a gap between words?|space bar|enter|shift
+Which key removes the last letter you typed?|backspace|enter|space bar
+What do we call opening the computer with your name and password?|logging on|printing|dragging
++algo
+P !A robot faces {a} and turns left. Which way does it face now?|A robot turns left and now faces {b}. Which way did it face before?
+north=west;west=south;south=east;east=north
+Which step comes last when you make toast?|spread the butter|put bread in the toaster|get the bread out
+Which step comes first when you plant a seed?|dig a hole|cover it with soil|water it
+The rule is “clap, stamp, clap, stamp”. What comes next?|clap|stamp|jump
+A robot moves forward 5 and back 2. How far is it from the start?|3 steps|7 steps|5 steps
+What happens if steps are in the wrong order?|the result may be wrong|nothing changes|it goes faster
+What must instructions for a robot be?|clear and exact|long and funny|secret
+A program says “jump” 3 times. How many jumps?|3|1|6
++safe1
+K
+safe to share online with people you do not know:your favourite food,a drawing of a cat,your favourite colour;private information:your address,your phone number,your password,your school's name
+Who can help you choose safe games?|a parent or teacher|a stranger online|nobody
+What should you do if a pop-up asks you to click?|ask a grown-up|click it quickly|type your name
+Someone online asks for your photo. What should you do?|say no and tell an adult|send it|send two
+What makes a good rule for screen time?|take regular breaks|play all night|never stop
+You see something that makes you sad online. What do you do first?|tell a trusted adult|keep it secret|share it
++prog
+P A loop runs “forward 5” {a} times. How far does it go?|A loop runs “forward 5” and goes {b} in all. How many times did it run?
+2=10 steps;3=15 steps;4=20 steps;5=25 steps;6=30 steps
+P What does {a} mean in programming?|Which word means {b}?
+sequence=doing steps in order;selection=choosing what to do;repetition=doing steps again;debugging=finding and fixing mistakes
+“If it is raining, take an umbrella.” What is the condition?|it is raining|take an umbrella|if
+Which block would keep music playing without stopping?|forever loop|wait 1 second|stop all
++net
+P What does {a} do?|What is used to {b}?
+a router=send data to the right device;a browser=show web pages;a search engine=find web pages;an email=send a message to an address
+K
+part of the internet or web:web page,email,video call,search engine;works without the internet:a ruler,a calculator,a printed book
+What does WWW stand for?|World Wide Web|World Web Work|Wide World Watch
+What is a clickable link on a web page called?|a hyperlink|a pixel|a loop
+Which search will work best to find facts about lions?|lion habitat facts|animals|I like lions a lot
+Who can write things on the internet?|almost anyone|only teachers|only scientists
++safe2
+K
+a strong password habit:using a long password,using different passwords,mixing letters and symbols;a weak password habit:using your own name,using 123456,telling your friends
+K
+a warning sign in a message:it asks for your password,it says you must act now,it comes from someone you do not know;a safe thing to do:check with an adult,block the sender,report the message
+What does an age rating on a game tell you?|who it is suitable for|how long it is|how hard it is
+What should you do if a friend is bullied online?|help them tell an adult|join in|ignore it
+Which website is most likely to be reliable?|a museum's website|a joke website|an unknown blog
++data
+P How many bytes are roughly in {a}?|Which size is roughly {b}?
+a kilobyte=one thousand;a megabyte=one million;a gigabyte=one billion
+P What is {a} best for?|Which program is best for {b}?
+a spreadsheet=working with tables of numbers;a word processor=writing a story;presentation software=showing slides;a paint program=drawing a picture
+In a spreadsheet, what is the name of the cell in column B, row 3?|B3|3B|C2
+Which formula adds cells A1 and A2?|=A1+A2|A1 and A2|+A1A2+
+In a database, what is one row of information called?|a record|a pixel|a loop
+More pixels in a picture usually means it is...|clearer|smaller|louder
++prog2
+P !What is the number {a} in binary?|Which number is {b} in binary?
+1=1;2=10;3=11;4=100;6=110;7=111;8=1000
+P Score starts at {a}. The program doubles it. What is it now?|Score is doubled and becomes {b}. What was it before?
+4=8;6=12;7=14;9=18;12=24
+If x = 3 and y = 4, what is x × y?|12|7|34
+The program says: repeat 3 times, add 5. Start at 0. What is the end value?|15|8|5
+Is “7 is greater than 7” true or false?|false|true
++art1
+P !Mix {a}. What colour do you get?|How do you make {b}?
+red and yellow=orange;blue and yellow=green;red and blue=purple;red and white=pink;black and white=grey
+K
+a primary colour:red,yellow,blue;a secondary colour:orange,green,purple
+K
+a warm colour:red,orange,yellow;a cool colour:blue,green,turquoise
++art2
+P What do we call {a}?|What does “{b}” mean?
+a picture made by pressing a shape with paint=a print;a picture made of small tiles=a mosaic;crossing threads to make cloth=weaving;a picture of the countryside=a landscape
+K
+a word for texture:rough,smooth,bumpy,furry;a word for line:wavy,zigzag,curved,straight
+What comes next in the pattern: circle, square, circle, square...?|circle|square|triangle
+What is a shape the same on both sides called?|symmetrical|broken|bumpy
++art3
+P !Who made {a}?|What did {b} make?
+the painting Sunflowers=Vincent van Gogh;the painting Guernica=Pablo Picasso;large bronze figures with holes=Henry Moore;The Snail, from cut paper=Henri Matisse;soup can prints=Andy Warhol;The Great Wave=Hokusai;the statue of David=Michelangelo
+Which art movement was Monet part of?|Impressionism|Cubism|Pop Art
+Which artist worked with squares and lines in red, blue and yellow?|Piet Mondrian|Claude Monet|L. S. Lowry
++art4
+P !What colour is opposite {a} on the colour wheel?|What colour is opposite {b} on the colour wheel?
+blue=orange;yellow=purple;red=green
+P What is {a}?|Which word means {b}?
+foreground=the part of a picture that looks nearest;background=the part that looks furthest away;composition=how things are arranged;hatching=shading with lines close together;a palette=a board for mixing paint
+Which pencil makes the darkest, softest line?|6B|HB|4H
+Which would you draw smaller to look far away?|the distant tree|the nearest tree
++mus1
+K How do you play {a}?
+by hitting it:drum,xylophone,tambourine,triangle;by blowing it:flute,trumpet,recorder,clarinet;by plucking or bowing strings:guitar,violin,harp,cello
+Which instrument is the biggest?|double bass|violin|ukulele
+How many strings does a violin have?|4|6|12
+Clap, clap, rest, clap, clap, rest... What comes next?|clap|rest
++mus2
+K Is this usually loud or quiet? {a}
+loud:thunder,a fire engine,a lion's roar,a brass band;quiet:a whisper,a leaf falling,a sleeping baby,a ticking watch
+K Does this usually sound high or low? {a}
+high:a whistle,a small bird,a triangle;low:a tuba,thunder,a big drum
+P What does {a} mean?|Which word means {b}?
+tempo=how fast the music is;pitch=how high or low a note is;rhythm=a pattern of long and short sounds;melody=the tune
++mus3
+P !How many beats does a {a} last?|Which note lasts {b}?
+crotchet=1 beat;minim=2 beats;semibreve=4 beats;quaver=half a beat;dotted minim=3 beats
+P What does “{a}” tell you to do?|Which word means {b}?
+forte=play loudly;piano=play quietly;allegro=play fast;adagio=play slowly
+Which clef is used for high notes?|treble clef|bass clef
+How many crotchets last as long as one semibreve?|4|2|8
+A minim and a crotchet together last...|3 beats|2 beats|4 beats
++mus4
+K Which family does the {a} belong to?
+strings:cello,viola,double bass,harp;woodwind:flute,oboe,bassoon,piccolo;brass:trombone,French horn,tuba;percussion:timpani,xylophone,triangle,snare drum
+P !Who composed {a}?|What did {b} compose?
+The Planets=Holst;the “Ode to Joy” tune=Beethoven;The Nutcracker=Tchaikovsky;Peter and the Wolf=Prokofiev;The Magic Flute=Mozart
++dt1
+K
+a fruit:apple,mango,grape,pear,strawberry;a vegetable:carrot,cabbage,potato,onion,broccoli;a dairy food:milk,cheese,yoghurt,butter
+P Which tool would you use to {b}?|What do you do with a {a}?
+grater=shred cheese;whisk=beat eggs;rolling pin=flatten pastry;sieve=remove lumps from flour;peeler=take the skin off a carrot
+What should you do with a knife when you finish?|put it down safely|wave it|leave it on the floor
++dt2
+P Which tool would you use to {b}?|What is a {a} for?
+saw=cut wood;hammer=hit nails;ruler=measure length;screwdriver=turn screws;hole punch=make holes in card
+K
+a good material for a raincoat:waterproof nylon,plastic-coated fabric,rubber;a poor material for a raincoat:paper,wool,cotton wool
+How can you make a sheet of paper stronger?|fold it into a zigzag|make it wet|tear it
+Which chair is most stable?|one with four wide legs|one with one thin leg|one with two legs
++dt3
+K What kind of mechanism is this? {a}
+a lever:see-saw,scissors,crowbar,wheelbarrow;a wheel and axle:toy car,roller skate,trolley;a pulley:flagpole rope,crane hook,window blind cord;a gear:bicycle cog,clock wheel,whisk with a handle and cogs
+What is the fixed point that a lever turns on called?|the pivot|the load|the effort
+What does a big gear driving a small gear make the small one do?|turn faster|turn slower|stop
+What does a cam do as it turns?|moves a follower up and down|makes light|stops the wheel
++dt4
+P What is {a}?|Which word means {b}?
+a prototype=an early model for testing;a target market=the people a product is made for;an evaluation=thinking about what went well;an exploded diagram=a drawing that shows the parts separately;a specification=a list of what the product must do
+Which step comes first?|research and ideas|testing|selling
+Which step comes last?|evaluating|sketching ideas|choosing materials
+K Which nutrient is this food a good source of? {a}
+protein:eggs,fish,beans,chicken;carbohydrate:bread,pasta,rice,potatoes;vitamin C:oranges,strawberries,peppers
++frgreet
+P !What does “{a}” mean?|Which French word or phrase means “{b}”?
+bonsoir=good evening;bonne nuit=good night;salut=hi;merci beaucoup=thank you very much;pardon=sorry;de rien=you're welcome;ça va bien=I'm fine;bienvenue=welcome;à demain=see you tomorrow
++frnum
+P !Which number is “{a}”?|What is {b} in French?
+un=1;quatre=4;six=6;sept=7;neuf=9;onze=11;treize=13;quatorze=14;seize=16;dix-huit=18;trente=30;quarante=40
++frcol
+P !What colour is “{a}”?|What is “{b}” in French?
+orange=orange;rose=pink;gris=grey;violet=purple;marron=brown;rouge=red;bleu=blue;vert=green
+W Write the French word for: {a}
+black=noir;white=blanc;yellow=jaune
++frday
+P !What does “{a}” mean?|What is “{b}” in French?
+mardi=Tuesday;jeudi=Thursday;samedi=Saturday;janvier=January;février=February;mars=March;avril=April;mai=May;juillet=July;septembre=September;octobre=October;décembre=December
++frfam
+P !What does “{a}” mean?|What is “{b}” in French?
+la grand-mère=the grandmother;le grand-père=the grandfather;le fils=the son;la fille=the daughter;l'oncle=the uncle;la tante=the aunt;le lapin=the rabbit;l'oiseau=the bird;le poisson=the fish;le cheval=the horse
++frfood
+P !What does “{a}” mean?|What is “{b}” in French?
+le beurre=butter;le poulet=chicken;le jambon=ham;les légumes=vegetables;le gâteau=cake;la glace=ice cream;le riz=rice;l'œuf=egg;la fraise=strawberry;le jus d'orange=orange juice
++frgram
+P !Finish the verb “être” (to be): {a} ____|Which word goes with “{b}”?
+je=suis;tu=es;nous=sommes;vous=êtes;ils=sont
+P !Finish the verb “avoir” (to have): {a} ____|Which word goes with “{b}”?
+j'=ai;tu=as;nous=avons;vous=avez;elles=ont
+P What does “{a}” mean?|How do you say “{b}” in French?
+Je n'aime pas le lait=I don't like milk;J'ai un frère=I have a brother;Il fait chaud=It is hot;Je joue au football=I play football;Où est la gare ?=Where is the station?
++hiakshar
+P ‘{a}’ किस अक्षर से शुरू होता है?|कौन-सा शब्द ‘{b}’ से शुरू होता है?
+रथ=र;मटर=म;गमला=ग;चम्मच=च;तरबूज=त;पतंग=प;टमाटर=ट;शहद=श;हल=ह;दवात=द
++hiarth
+P ‘{a}’ का अंग्रेज़ी शब्द क्या है?|‘{b}’ का हिंदी शब्द क्या है?
+चाँद=moon;मछली=fish;चिड़िया=bird;गाय=cow;कुत्ता=dog;बिल्ली=cat;हाथ=hand;आँख=eye;सेब=apple;दरवाज़ा=door;माँ=mother;लाल=red
++hiank
+P !‘{a}’ को अंक में लिखो।|{b} को हिंदी में क्या कहते हैं?
+एक=1;दो=2;छह=6;नौ=9;ग्यारह=11;बारह=12;पंद्रह=15;बीस=20;पचास=50;सौ=100
++hivilom
+W विलोम शब्द लिखो: {a}
+सुबह=शाम;लंबा=छोटा;हँसना=रोना;अच्छा=बुरा;आगे=पीछे;भारी=हल्का;मीठा=कड़वा;जीत=हार;आना=जाना;सुख=दुख;प्रश्न=उत्तर;मित्र=शत्रु
++hivachan
+W बहुवचन लिखो: {a}
+घोड़ा=घोड़े;पुस्तक=पुस्तकें;नदी=नदियाँ;रोटी=रोटियाँ;केला=केले;तितली=तितलियाँ;बच्चा=बच्चे;मेज़=मेज़ें;जूता=जूते;रानी=रानियाँ;गमला=गमले;रात=रातें
++hiling
+W स्त्रीलिंग शब्द लिखो: {a}
+नाना=नानी;चाचा=चाची;बेटा=बेटी;अध्यापक=अध्यापिका;लेखक=लेखिका;नौकर=नौकरानी;बूढ़ा=बूढ़ी;मामा=मामी;छात्र=छात्रा;बालक=बालिका;बकरा=बकरी
++hiparyay
+P ‘{a}’ का समान अर्थ वाला शब्द चुनो।|‘{b}’ का समान अर्थ वाला शब्द चुनो।
+नदी=सरिता;पवन=हवा;रात=रात्रि;मित्र=दोस्त;राजा=नरेश;पर्वत=पहाड़;आँख=नेत्र;चंद्रमा=चाँद;कमल=पंकज;विद्यालय=पाठशाला;अग्नि=आग
++hivyak
+K ‘{a}’ किस प्रकार का शब्द है?
+संज्ञा:दिल्ली,पुस्तक,राम,नदी,मेज़;सर्वनाम:मैं,तुम,वह,हम;क्रिया:दौड़ना,खाना बनाना,पढ़ना,लिखना;विशेषण:सुंदर,मीठा,लंबा,काला
++himuhavare
+P ‘{a}’ मुहावरे का अर्थ चुनो।|किस मुहावरे का अर्थ है ‘{b}’?
+दाँतों तले उँगली दबाना=हैरान होना;घी के दीये जलाना=बहुत खुशियाँ मनाना;पेट में चूहे कूदना=बहुत भूख लगना;आग बबूला होना=बहुत गुस्सा होना;ईद का चाँद होना=बहुत दिनों बाद दिखना;कमर कसना=तैयार होना;मुँह में पानी आना=खाने का मन करना;फूला न समाना=बहुत खुश होना
++inarts
+P Which state is {a} from?|Which dance comes from {b}?
+Kathakali=Kerala;Kuchipudi=Andhra Pradesh;Odissi=Odisha;garba=Gujarat;bihu=Assam;ghoomar=Rajasthan;lavani=Maharashtra
+K How is the {a} played?
+by striking:tabla,dholak,mridangam;by blowing:bansuri,shehnai,shankh;by plucking strings:sitar,veena,sarod
++incraft
+P Which state is famous for {a}?|Which craft is {b} famous for?
+Madhubani painting=Bihar;Warli painting=Maharashtra;Pattachitra painting=Odisha;Phulkari embroidery=Punjab;Kanjivaram silk sarees=Tamil Nadu;Chikankari embroidery=Uttar Pradesh;blue pottery=Rajasthan;Channapatna toys=Karnataka
+K
+made from clay:diya,matka,terracotta pot;made from cloth or thread:saree,shawl,carpet;made from wood:flute,cricket bat,carved door
++gkin1
+P !What is the national {a} of India?|{b} is the national what of India?
+bird=peacock;flower=lotus;fruit=mango;tree=banyan;river=Ganga;aquatic animal=river dolphin
+P !Which colour is {a} on the Indian flag?|Where is {b} on the Indian flag?
+the top stripe=saffron;the middle stripe=white;the bottom stripe=green;the wheel=navy blue
+What are the words under the national emblem?|Satyameva Jayate|Jai Jawan|Vande Mataram
+Whose birthday is Children's Day in India?|Jawaharlal Nehru|Mahatma Gandhi|Subhas Chandra Bose
++gkin2
+P !In which city is the {a}?|Which famous place is in {b}?
+Taj Mahal=Agra;Charminar=Hyderabad;Gateway of India=Mumbai;Victoria Memorial=Kolkata;Golden Temple=Amritsar;Hawa Mahal=Jaipur;Red Fort=Delhi
+P !Who was {a}?|What is {b} known for?
+the first woman Prime Minister of India=Indira Gandhi;the first President of India=Rajendra Prasad;called the Missile Man of India=A. P. J. Abdul Kalam;called the Iron Man of India=Sardar Patel;called the Nightingale of India=Sarojini Naidu
++gkworld
+P !What is the currency of {a}?|Which country uses the {b}?
+India=rupee;Japan=yen;the UK=pound;the USA=dollar;China=yuan;Russia=rouble
+P !Which is the {a} in the world?|{b} is the what in the world?
+highest mountain=Mount Everest;largest hot desert=Sahara;largest country=Russia;smallest country=Vatican City;fastest land animal=cheetah
+How many players are in a football team on the pitch?|11|9|15
+How many rings are on the Olympic flag?|5|4|6
++inmap
+P !What is the capital of {a}?|{b} is the capital of which state?
+Kerala=Thiruvananthapuram;Punjab=Chandigarh;Gujarat=Gandhinagar;Assam=Dispur;Odisha=Bhubaneswar;Jharkhand=Ranchi;Telangana=Hyderabad;Goa=Panaji
+P Which direction is {a} from Bhopal, in the middle of India?|Which place is {b} of Bhopal?
+Kashmir=north;Kerala=south;Assam=east;Gujarat=west
+Which island group is in the Bay of Bengal?|Andaman and Nicobar|Lakshadweep|Maldives
++inpast
+P !Who {a}?|What is {b} known for?
+led the Salt March=Mahatma Gandhi;built the Red Fort in Delhi=Shah Jahan;gave the slogan “Jai Hind”=Subhas Chandra Bose;wrote Gitanjali=Rabindranath Tagore;founded the Maratha kingdom=Shivaji;started the Mughal empire=Babur;led the writing of the Constitution=B. R. Ambedkar
+In which year did India become a republic?|1950|1947|1930
+What were Harappan houses made from?|baked bricks|glass|steel
+Where was the ancient university of Nalanda?|Bihar|Kerala|Punjab
++bnakshar
+P ‘{a}’ শব্দটি কোন অক্ষর দিয়ে শুরু?|কোন শব্দটি ‘{b}’ দিয়ে শুরু?
+কলম=ক;ঘর=ঘ;নখ=ন;ফল=ফ;জল=জ;বল=ব;মধু=ম;লতা=ল;হরিণ=হ;দই=দ;পথ=প;চশমা=চ;আম=আ;ইট=ই
++bnarth
+P ‘{a}’ শব্দের ইংরেজি কী?|‘{b}’ শব্দের বাংলা কী?
+বই=book;জল=water;ফুল=flower;গাছ=tree;মাছ=fish;পাখি=bird;বাড়ি=house;সূর্য=sun;চাঁদ=moon;দুধ=milk;হাত=hand;চোখ=eye;গরু=cow;বিড়াল=cat;কুকুর=dog;দরজা=door
++bnank
+P !‘{a}’ সংখ্যাটি অঙ্কে লেখো।|{b} সংখ্যাটির বাংলা নাম কী?
+এক=1;দুই=2;তিন=3;চার=4;পাঁচ=5;ছয়=6;সাত=7;আট=8;নয়=9;দশ=10;এগারো=11;বারো=12;পনেরো=15;কুড়ি=20;পঞ্চাশ=50
++bnrong
+P ‘{a}’ রঙের ইংরেজি নাম কী?|‘{b}’ রঙের বাংলা নাম কী?
+লাল=red;নীল=blue;সবুজ=green;হলুদ=yellow;সাদা=white;কালো=black;কমলা=orange;গোলাপি=pink;বেগুনি=purple;ধূসর=grey;বাদামি=brown
++bnbar
+P !‘{a}’-এর ইংরেজি কী?|‘{b}’-এর বাংলা কী?
+সোমবার=Monday;মঙ্গলবার=Tuesday;বুধবার=Wednesday;বৃহস্পতিবার=Thursday;শুক্রবার=Friday;শনিবার=Saturday;রবিবার=Sunday
+P !কোন বার ‘{a}’-এর ঠিক পরে আসে?|‘{b}’ কোন বারের ঠিক পরে আসে?
+সোমবার=মঙ্গলবার;মঙ্গলবার=বুধবার;বুধবার=বৃহস্পতিবার;শুক্রবার=শনিবার;শনিবার=রবিবার
++bnbiporit
+W বিপরীত শব্দ লেখো: {a}
+দিন=রাত;বড়=ছোট;উপর=নিচ;গরম=ঠান্ডা;নতুন=পুরোনো;ভালো=মন্দ;সাদা=কালো;আলো=অন্ধকার;হাসি=কান্না;সত্য=মিথ্যা;জয়=পরাজয়;আসা=যাওয়া;সুখ=দুঃখ;বন্ধু=শত্রু;সকাল=বিকেল or সন্ধ্যা;ধনী=গরিব or দরিদ্র
++bnlingo
+W স্ত্রীলিঙ্গ শব্দ লেখো: {a}
+বাবা=মা;ভাই=বোন;রাজা=রানি or রানী;দাদা=দিদি;ছেলে=মেয়ে;কাকা=কাকিমা or কাকি;ছাত্র=ছাত্রী;সিংহ=সিংহী;মোরগ=মুরগি;শিক্ষক=শিক্ষিকা;মামা=মামি or মামিমা;গায়ক=গায়িকা;লেখক=লেখিকা;নায়ক=নায়িকা
++bnsomarthok
+P ‘{a}’ শব্দের সমার্থক শব্দ কোনটি?|‘{b}’ শব্দের সমার্থক শব্দ কোনটি?
+সূর্য=রবি;চাঁদ=শশী;পৃথিবী=ধরণী;আকাশ=গগন;নদী=তটিনী;ফুল=পুষ্প;বাতাস=পবন;পাহাড়=পর্বত;চোখ=নয়ন;মা=জননী;বন=অরণ্য;রাজা=নৃপতি;বন্ধু=মিত্র;আগুন=অগ্নি
++bnpod
+K ‘{a}’ কোন ধরনের শব্দ?
+বিশেষ্য:কলকাতা,বই,নদী,রবীন্দ্রনাথ,টেবিল;সর্বনাম:আমি,তুমি,সে,আমরা;বিশেষণ:সুন্দর,মিষ্টি,লম্বা,লাল;ক্রিয়া:খেলছে,পড়ছি,যাব,লিখেছে`;
+/* ---------- turn the bank into questions: one fact can be asked in several ways ---------- */
+const KIDS=['Maya','Ben','Riya','Leo','Zara','Arjun','Ella','Kabir','Tom','Aisha','Sofia','Omar'];
+const XB={};X.split(/^\+/m).slice(1).forEach(b=>{const[id,...l]=b.trim().split('\n');XB[id]=l});
+const LOCAL=/^(hi|bn)/;
+const isA=c=>/^(an?|made|eaten) /.test(c);
+const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const few=(r,a,n)=>r.shuf([...new Set(a)]).slice(0,n);
+/* "Maya says ... Is that right?" makes a child check, not guess */
+function checkForm(r,q,a,w,key){const ok=r.int(0,1)===1,v=ok?a:r.pick(w);return{q:`${q}<br>${r.pick(KIDS)} says “${v}”. Is that right?`,a:ok?'Yes':'No',note:ok?'':a,opts:['Yes','No'],k:key,wide:true}}
+function mcq(r,lv,q,a,w,key){const n=lv===1?1:lv===2?2:3;return{q,a,opts:r.shuf([a,...few(r,w.filter(x=>x!==a),Math.min(n,w.length))]),k:key}}
+const okCheck=q=>!/____|which of these|which one|^(put|which (word|sentence|part|step|mark|words))/i.test(q);
+function lineFact(id,l,i){const[q,a,...w]=l.split('|'),k=id+i,loc=LOCAL.test(id);return(r,lv)=>w.length?(!loc&&w.length>1&&okCheck(q)&&r.int(1,10)<=[0,2,4][lv-1]?checkForm(r,q,a,w,k):mcq(r,lv,q,a,w,k)):{q:q+(lv===1&&!loc&&/^[a-z]/.test(a)&&a.split(' ').length===1?` (starts with ${a[0]})`:''),a,k,line:!q.includes(L)}}
+const DECKS={};
+function deck(id){return DECKS[id]||(DECKS[id]=mkDeck(id))}
+function mkDeck(id){
+ const f=[],words=[],loc=LOCAL.test(id),x=XB[id]||[];
+ const base=(B[id]||'').trim();if(base)base.split('\n').forEach((l,i)=>f.push(lineFact(id,l,i)));
+ for(let i=0;i<x.length;i++){const l=x[i];
+  if(/^P /.test(l)){let[t1,t2]=l.slice(2).split('|');const wr=t1[0]==='!';if(wr)t1=t1.slice(1);
+   const ps=x[++i].split(';').map(p=>{const j=p.indexOf('=');return[p.slice(0,j),p.slice(j+1)]}),as=ps.map(p=>p[0]),bs=ps.map(p=>p[1]);
+   ps.forEach(([a,b],n)=>{words.push(a,b);const k=id+'p'+i+'.'+n;f.push((r,lv)=>{
+    const t=lv===1?t1:r.pick([t1,t2]),toB=t.includes('{a}'),q=cap1(t.replace('{a}',a).replace('{b}',b)),ans=toB?b:a,ws=(toB?bs:as).filter(v=>v!==ans);
+    if(!loc&&ws.length>1&&lv>1&&okCheck(q)&&r.int(1,10)<=2)return checkForm(r,q,ans,ws,k);
+    if(wr&&lv===3&&ans.length<16&&toB&&r.int(0,1))return{q,a:ans,k,line:!q.includes(L)};
+    return mcq(r,lv,q,ans,ws,k)})})}
+  else if(/^W /.test(l)){const t=l.slice(2);x[++i].split(';').forEach((p,n)=>{const j=p.indexOf('='),a=p.slice(0,j),b=p.slice(j+1);words.push(b);f.push((r,lv)=>({q:t.replace('{a}',a)+(lv===1&&!loc&&b.length>3&&!b.includes(' ')?` (starts with ${b.slice(0,2)})`:''),a:b,k:id+'w'+i+'.'+n,line:!t.includes(L)}))})}
+  else if(/^K( |$)/.test(l)){const t=l.slice(2),cs=x[++i].split(';').map(c=>{const j=c.indexOf(':');return[c.slice(0,j),c.slice(j+1).split(',')]});
+   cs.forEach(([c,it],n)=>{words.push(...it);const others=cs.filter(z=>z[0]!==c).flatMap(z=>z[1]);
+    /* sort one item, find the match, find the odd one out */
+    it.forEach((v,m)=>{const k=id+'k'+i+'.'+n+'.'+m;f.push((r,lv)=>{const w=t?r.int(0,loc?0:lv===1?1:3):r.int(1,lv===1?1:2);
+     if(w===0){const ot=cs.map(z=>z[0]).filter(z=>z!==c);return{...mcq(r,Math.max(2,lv),t.replace('{a}',v),c,ot,k)}}
+     if((w===2||w===3)&&!/\b(no|not|never)\b/.test(c)){const three=few(r,it.filter(z=>z!==v),2).concat(v),odd=r.pick(others);if(three.length===3)return{q:t&&!isA(c)?`Three of these go with “${c}”. Which one does not?`:`Which one is not ${c}?`,a:odd,opts:r.shuf([...three,odd]),k,wide:three.join('').length>50}}
+     return mcq(r,lv,t&&!isA(c)?`Which of these goes with “${c}”?`:`Which of these is ${c}?`,v,others,k)})})})}
+  else f.push(lineFact(id,l,'x'+i))}
+ if(GEN[id])for(let n=0;n<10;n++)f.push((r,lv)=>GEN[id](r,lv));
+ (base?base.split('\n'):[]).forEach(l=>words.push(...l.split('|').slice(1)));
+ return{facts:f,words}}
+const low=t=>t.charAt(0).toLowerCase()+t.slice(1);
+const GEN={
+caps:(r,lv)=>{const n=r.pick(KIDS),d=r.pick(['Monday','Tuesday','Friday','Sunday']),p=r.pick(['London','Paris','Leeds','India','Wales']),t=r.pick(['bus','red kite','book','new puppy','drum']),s=lv===1?r.pick([`${n} has a ${t}.`,`I like ${n}.`,`We went to ${p}.`]):r.pick([`${n} went to ${p} on ${d}.`,`On ${d} I saw ${n}.`,`Does ${n} live in ${p}?`,`${n} and I have a ${t}.`,`Is it ${d} today?`]);return{q:`Write the sentence correctly: ${s.toLowerCase().replace(/[.?]$/,'')}`,a:s,k:s,line:true,strict:true,wide:s.length>26}},
+speech:(r)=>{const n=r.pick(KIDS),[s,p,v]=r.pick([['I am hungry',',','said'],['Where are you going','?','asked'],['Look out','!','shouted'],['We won the match','!','cheered'],['Can we play outside','?','asked'],['It is raining again',',','sighed'],['My tooth fell out',',','said'],['What is for dinner','?','asked'],['Please be quiet',',','whispered'],['That is my hat',',','said']]);return{q:`Add the speech marks: ${s}${p} ${v} ${n}.`,a:`"${s}${p}" ${v} ${n}.`,k:s+n,line:true,strict:true,wide:true}},
+aan:(r)=>{const[a,n]=r.pick([['a','big'],['an','old'],['an','empty'],['a','green'],['an','angry'],['a','tiny'],['an','ugly'],['a','happy'],['an','expensive'],['a','useful']]),w=r.pick(['hat','lion','owl','box','apple','car']);return{q:`Write a or an: ${L} ${n} ${w}`,a,k:n+w}}};
+const STRICT=/^(caps|speech|adv|poss|paren|semi|contr|passive)$/;
+const E=(name,terms,id)=>({name,terms,id});
+
+/* ---------- curriculum: [topic name, terms it appears in, maker] ---------- */
+const T=(name,terms,...m)=>({name,terms,m:m.length>1?mix(...m):m[0]});
+const KG=[['kg','g',1000,9],['litres','ml',1000,9]],LEN=[['m','cm',100,9],['cm','mm',10,20]],KM=[['km','m',1000,9]],TM=[['hours','minutes',60,6],['minutes','seconds',60,6],['weeks','days',7,8],['years','months',12,5]];
+const EASYF=[[1,2],[1,4],[3,4],[1,10],[3,10],[7,10],[9,10]];
+const PF=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10]];
+const C={
+england:{name:'England',loc:'en-GB',cur:'£',yr:'Year',terms:['Autumn','Spring','Summer'],subjects:{
+ Maths:{
+ 1:[T('Numbers to 20','1',G.pv(1,20)),T('Adding and taking away within 10','1',G.add(1,9,10),G.sub(1,10)),E('Shapes','1','shapes2'),T('Adding and taking away within 20','2',G.add(1,19,20),G.sub(1,20),G.word(1,12,20)),T('Numbers to 50','2',G.pv(10,50)),T('Counting in 2s, 5s and 10s','23',G.seq([2,5,10],4)),T('Halves and quarters','3',G.half([2,4],5)),T('Telling the time','3',G.clock([0,30])),T('Money','3',G.coins(20)),T('Numbers to 100','3',G.pv(20,100)),E('Days and months','3','days')],
+ 2:[T('Numbers to 100','1',G.pv(10,100)),T('Adding and subtracting two-digit numbers','1',G.add(5,80,100),G.sub(5,99),G.word(5,60,100)),E('2D and 3D shapes','1','shapes3'),T('Counting in 2s, 3s, 5s and 10s','12',G.seq([2,3,5,10],6)),T('2, 5 and 10 times tables','2',G.tab([2,5,10],12),G.tabword([2,5,10],10)),T('Money','2',G.coins(100)),T('Fractions of amounts','3',G.fof([2,3,4],6)),T('Telling the time to 5 minutes','3',G.clock([0,5,10,15,20,25,30,35,40,45,50,55])),T('Charts','3',G.bar(1))],
+ 3:[T('Numbers to 1,000','1',G.pv(100,1000)),T('Adding and subtracting three-digit numbers','1',G.add(45,850,999),G.sub(45,999),G.word(45,600,999)),T('3, 4 and 8 times tables','1',G.tab([3,4,8],12),G.tabword([3,4,8],10)),T('Multiplying a two-digit number','2',G.mul(12,48,2,8)),T('Length and perimeter','2',G.unit(LEN),G.rect('perimeter',14)),T('Fractions','2',G.shade([3,4,5,6,8,10]),G.fof([3,4,5,8,10],6),G.feq([2,3,4,5],3)),T('Mass and capacity','23',G.unit(KG)),T('Adding and subtracting fractions','3',G.fsame([4,5,6,7,8,9])),T('Money','3',G.shop(15)),T('Time','3',G.clock([5,10,20,25,35,40,50,55,12,23,38,47]),G.dur(5)),T('Bar charts','3',G.bar(2))],
+ 4:[T('Numbers to 10,000','1',G.pv(1000,10000)),T('Rounding to 10, 100 and 1,000','1',G.round([10,100,1000],1000,9999)),T('Roman numerals to 100','1',G.roman(100)),T('Adding and subtracting four-digit numbers','1',G.add(1000,8000,9999),G.sub(1000,9999),G.word(1000,4900,9999)),T('Times tables to 12 × 12','12',G.tab([3,4,6,7,8,9,11,12],12)),T('Negative numbers','2',G.neg()),T('Short multiplication and division','2',G.mul(23,489,3,9),G.div(12,120,3,9,false)),T('Perimeter and area','2',G.rect('perimeter',18),G.grid()),T('Fractions','2',G.feq([3,4,5,6,8],5),G.fsame([5,7,8,9,10],true)),T('Decimals','23',G.d10([10,100],true),G.f2d(EASYF),G.dround()),T('Money','3',G.shop(40)),T('12-hour and 24-hour time','3',G.t24(),G.unit(TM)),T('Angles','3',G.angk()),T('Coordinates','3',G.coord()),T('Bar charts','3',G.bar(5))],
+ 5:[T('Numbers to 1,000,000','1',G.pv(10000,1000000)),T('Rounding larger numbers','1',G.round([100,1000,10000,100000],100000,999999)),T('Adding and subtracting large numbers','1',G.add(10000,480000,999999),G.sub(10000,999999)),T('Factors, primes and squares','1',G.factors(12,48),G.prime(50),G.sq()),T('Adding and subtracting fractions','1',G.fdiff([[2,4],[3,6],[4,8],[5,10],[3,9],[4,12]])),T('Long multiplication','2',G.mul(112,2400,12,49)),T('Short division with remainders','2',G.div(120,980,3,9,true)),T('Multiplying fractions','2',G.fint()),T('Fractions, decimals and percentages','2',G.f2p(PF),G.f2d(PF)),T('Perimeter and area','2',G.rect('both',20)),T('Angles','3',G.angm(false)),T('Adding and subtracting decimals','3',G.dadd(2),G.dadd(1)),T('Multiplying and dividing by 10, 100 and 1,000','3',G.d10([10,100,1000])),T('Converting units','3',G.unitd([['km','m',1000],['kg','g',1000],['m','cm',100],['litres','ml',1000]])),T('Volume','3',G.vol())],
+ 6:[T('Numbers to 10,000,000','1',G.pv(100000,10000000)),T('Rounding','1',G.round([1000,10000,100000,1000000],1000000,9999999)),T('Long multiplication and division','1',G.mul(1024,6800,13,68),G.div(45,320,12,32,false)),T('Order of operations','1',G.bod()),T('Common factors and multiples','1',G.hcf()),T('Adding and subtracting fractions','1',G.fdiff([[2,3],[3,4],[2,5],[3,5],[4,6],[4,5],[6,8]])),T('Multiplying and dividing fractions','1',G.fmul(true)),T('Ratio','2',G.ratio()),T('Algebra','2',G.alg()),T('Decimals','2',G.dadd(3),G.d10([10,100,1000])),T('Percentages','2',G.pct([5,10,15,20,25,30,40,60,75])),T('Area and volume','2',G.tri(),G.vol()),T('Angles','3',G.angm(true)),T('Mean','3',G.mean()),T('Mixed revision','3',G.bod(),G.alg(),G.pct([10,25,35,50]),G.fdiff([[2,3],[3,4],[2,5]]),G.ratio())]},
+ English:{
+ 1:[E('Capital letters and full stops','13','caps'),E('Plurals with -s and -es','12','plur1'),E('Adding un-','2','un'),E('Word endings','23','ending'),E('Opposites','13','opp')],
+ 2:[E('Types of sentence','1','types'),E('Nouns, verbs, adjectives and adverbs','1','nva'),E('Joining words','2','conj1'),E('Word endings','2','suff'),E('Short forms with apostrophes','3','contr'),E('Plurals','3','plur2')],
+ 3:[E('A or an','1','aan'),E('Prefixes','1','pref'),E('Conjunctions','2','conj2'),E('Homophones','2','homo'),E('Speech marks','3','speech'),E('Past tense','3','past')],
+ 4:[E('Fronted adverbials','1','adv'),E('Speech marks','1','speech'),E('Apostrophes for belonging','2','poss'),E('Homophones','2','homo'),E('Standard English','3','std'),E('Pronouns','3','pron')],
+ 5:[E('Modal verbs','1','modal'),E('Verb prefixes and suffixes','1','verbp'),E('Relative clauses','2','rel'),E('Synonyms','2','syn'),E('Brackets and commas','3','paren'),E('Antonyms','3','ant')],
+ 6:[E('Synonyms','1','syn'),E('Antonyms','1','ant'),E('Active and passive','2','passive'),E('Semi-colons, colons and hyphens','2','semi'),E('Relative clauses','3','rel'),E('Brackets and commas','3','paren'),E('Modal verbs','3','modal')]},
+ Science:{
+ 1:[E('Animals','1','animals1'),E('The senses','1','senses'),E('Everyday materials','2','mat1'),E('Seasons','2','seasons'),E('Plants','3','plants1')],
+ 2:[E('Living things and habitats','1','living2'),E('Uses of materials','2','mat1'),E('Plants and animals growing','3','grow2')],
+ 3:[E('Rocks and fossils','1','rocks'),E('Light and shadows','2','light3'),E('Forces and magnets','2','magnets'),E('Plants, bones and muscles','3','nutri')],
+ 4:[E('States of matter','1','states'),E('Sound','1','sound'),E('Electricity','2','elec'),E('Digestion, teeth and food chains','2','digest'),E('Grouping living things','3','classif')],
+ 5:[E('Earth and space','1','space'),E('Forces','1','forces5'),E('Properties and changes of materials','2','mat5'),E('Life cycles','3','cycles')],
+ 6:[E('Grouping living things','1','classif'),E('Light and electricity','1','light6'),E('Heart and blood','2','heart'),E('Evolution and inheritance','3','evo')]}
+ ,History:{
+ 1:[E('Then and now','12','past1'),E('The first flights','23','flight1')],
+ 2:[E('The Great Fire of London','12','fire1666'),E('Famous people','23','famous1')],
+ 3:[E('Stone Age to Iron Age','12','stone'),E('Ancient Egypt','23','egypt')],
+ 4:[E('Romans in Britain','12','romans'),E('Ancient Greece','23','greece')],
+ 5:[E('Anglo-Saxons and Vikings','12','vikings'),E('The ancient Maya','23','maya')],
+ 6:[E('The Second World War','12','ww2'),E('The Victorians','23','victorians')]},
+ Geography:{
+ 1:[E('The United Kingdom','12','uk'),E('Weather','23','weather')],
+ 2:[E('Continents and oceans','12','world2'),E('Maps and directions','23','compass')],
+ 3:[E('Europe','12','europe'),E('Volcanoes and earthquakes','23','volcano')],
+ 4:[E('Rivers and the water cycle','12','rivers'),E('Climate and rainforests','23','climate')],
+ 5:[E('Mountains','12','mountains'),E('Coasts','23','coast')],
+ 6:[E('Latitude, longitude and time zones','12','latlong'),E('Energy and trade','23','resources')]},
+ Computing:{
+ 1:[E('Parts of a computer','12','comp1'),E('Staying safe online','23','safe1')],
+ 2:[E('Algorithms','12','algo'),E('Staying safe online','23','safe1')],
+ 3:[E('Programming','12','prog'),E('Networks and the internet','23','net')],
+ 4:[E('Programming','12','prog'),E('Online safety','23','safe2')],
+ 5:[E('Data and images','12','data'),E('Online safety','23','safe2')],
+ 6:[E('Variables and binary','12','prog2'),E('Data and images','23','data')]},
+ 'Art and design':{
+ 1:[E('Mixing colours','123','art1')],2:[E('Mixing colours','12','art1'),E('Pattern and texture','23','art2')],
+ 3:[E('Pattern and texture','123','art2')],4:[E('Famous artists','123','art3')],
+ 5:[E('Drawing and painting skills','123','art4')],6:[E('Famous artists','12','art3'),E('Drawing and painting skills','23','art4')]},
+ Music:{
+ 1:[E('Instruments','123','mus1')],2:[E('Instruments','12','mus1'),E('Loud, quiet, high and low','23','mus2')],
+ 3:[E('Beat, pitch and tempo','123','mus2')],4:[E('Reading music','123','mus3')],
+ 5:[E('Reading music','12','mus3'),E('The orchestra','23','mus4')],6:[E('The orchestra','123','mus4')]},
+ 'Design and technology':{
+ 1:[E('Food and cooking','123','dt1')],2:[E('Food and cooking','12','dt1'),E('Building and joining','23','dt2')],
+ 3:[E('Building and joining','123','dt2')],4:[E('Levers, gears and pulleys','123','dt3')],
+ 5:[E('Levers, gears and pulleys','12','dt3'),E('Designing and testing','23','dt4')],6:[E('Designing and testing','123','dt4')]},
+ French:{
+ 3:[E('Greetings','1','frgreet'),E('Numbers','12','frnum'),E('Colours','23','frcol')],
+ 4:[E('Numbers','1','frnum'),E('Days and months','12','frday'),E('Family and pets','23','frfam')],
+ 5:[E('Family and pets','1','frfam'),E('Food','23','frfood'),E('Days and months','12','frday')],
+ 6:[E('Food','12','frfood'),E('Grammar and sentences','23','frgram')]},
+ Bengali:{
+ 1:[E('অক্ষর','12','bnakshar'),E('শব্দের অর্থ','2','bnarth'),E('রং','23','bnrong')],
+ 2:[E('শব্দের অর্থ','12','bnarth'),E('সংখ্যা','2','bnank'),E('রং','23','bnrong')],
+ 3:[E('সংখ্যা','1','bnank'),E('সপ্তাহের বার','12','bnbar'),E('বিপরীত শব্দ','23','bnbiporit')],
+ 4:[E('বিপরীত শব্দ','12','bnbiporit'),E('স্ত্রীলিঙ্গ','23','bnlingo'),E('সপ্তাহের বার','1','bnbar')],
+ 5:[E('স্ত্রীলিঙ্গ','12','bnlingo'),E('সমার্থক শব্দ','23','bnsomarthok'),E('পদ','23','bnpod')],
+ 6:[E('সমার্থক শব্দ','12','bnsomarthok'),E('পদ','23','bnpod'),E('বিপরীত শব্দ','1','bnbiporit')]}
+ }},
+india:{name:'India (NCERT)',loc:'en-IN',cur:'₹',yr:'Class',terms:['Term 1','Term 2'],subjects:{
+ Maths:{
+ 1:[T('Numbers to 20','1',G.pv(1,20)),T('Adding and subtracting up to 20','1',G.add(1,19,20),G.sub(1,20),G.word(1,12,20)),E('Shapes','1','shapes2'),T('Numbers to 99','2',G.pv(20,99)),T('Adding and subtracting two-digit numbers','2',G.add(5,60,99),G.sub(5,99)),T('Patterns','2',G.seq([1,2,5,10],5)),T('Money','2',G.coins(20))],
+ 2:[T('Numbers to 100','1',G.pv(10,100)),E('2D and 3D shapes','1','shapes3'),T('Adding and subtracting two-digit numbers','1',G.add(8,80,100),G.sub(8,99),G.word(8,60,100)),T('Multiplying and sharing in groups','2',G.tab([2,3,4,5,10],10),G.tabword([2,3,5,10],8)),T('Money','2',G.coins(100)),E('Days and months','2','days'),T('Charts','2',G.bar(1))],
+ 3:[T('Numbers to 999','1',G.pv(100,999)),T('Skip counting','1',G.seq([2,3,4,5,10],8)),T('Multiplication','1',G.tab([2,3,4,5,10],10),G.tabword([2,3,4,5,10],10)),E('Shapes','1','shapes3'),T('Adding and subtracting three-digit numbers','2',G.add(45,700,999),G.sub(45,999),G.word(45,480,999)),T('Sharing equally','2',G.div(2,10,2,5,false)),T('Weight and capacity','2',G.unit(KG)),T('Money','2',G.shop(180)),T('Time','2',G.clock([0,30]))],
+ 4:[T('Numbers in thousands','1',G.pv(1000,9999)),T('Rounding','1',G.round([10,100,1000],1000,9999)),T('Adding and subtracting','1',G.add(1000,8000,9999),G.sub(1000,9999),G.word(1000,4900,9999)),T('Multiplying and dividing','1',G.mul(12,240,11,29),G.div(12,95,3,9,false)),T('Factors','1',G.factors(8,40)),T('Fractions','2',G.shade([3,4,5,6,8]),G.feq([2,3,4,5],4),G.fof([2,3,4,5],8)),T('Length, weight and capacity','2',G.unit([...LEN,...KM,...KG])),T('Perimeter','2',G.rect('perimeter',18)),T('Time','2',G.t24(),G.dur(5)),T('Money','2',G.shop(900)),T('Bar graphs','2',G.bar(5))],
+ 5:[T('Large numbers','1',G.pv(10000,999999)),T('Rounding','1',G.round([10,100,1000],10000,99999)),T('Adding and subtracting','1',G.add(10000,480000,999999),G.sub(10000,999999)),T('Multiplying and dividing','1',G.mul(112,2400,12,49),G.div(24,320,11,25,false)),T('Angles','1',G.angk()),T('Converting measures','1',G.unit([...LEN,...KM,...KG])),T('Time','1',G.t24(),G.unit(TM)),T('Factors and multiples','2',G.hcf(),G.factors(12,48),G.prime(60)),T('Fractions','2',G.feq([3,4,5,6],5),G.fdiff([[2,4],[3,6],[2,3],[4,8],[3,4]])),T('Decimals','2',G.dadd(2),G.f2d(EASYF)),T('Perimeter and area','2',G.rect('both',20)),T('Bar graphs','2',G.bar(10))]},
+ English:{
+ 1:[E('Capital letters and full stops','1','caps'),E('Opposites','1','opp'),E('Plurals','2','plur1'),E('A or an','2','aan')],
+ 2:[E('A or an','1','aan'),E('Naming, doing and describing words','1','nva'),E('Opposites','1','opp'),E('Prepositions','2','prep'),E('Plurals','2','plur1'),E('Joining words','2','conj1')],
+ 3:[E('Plurals','1','plur2'),E('Pronouns','1','pron'),E('Prepositions','1','prep'),E('Past tense','2','past'),E('Types of sentence','2','types'),E('Joining words','2','conj1')],
+ 4:[E('Past tense','1','past'),E('Prefixes','1','pref'),E('Conjunctions','2','conj2'),E('Homophones','2','homo'),E('Short forms','2','contr')],
+ 5:[E('Speech marks','1','speech'),E('Synonyms','1','syn'),E('Antonyms','1','ant'),E('Apostrophes for belonging','2','poss'),E('Modal verbs','2','modal'),E('Active and passive','2','passive')]},
+ Hindi:{
+ 1:[E('अक्षर','12','hiakshar'),E('शब्द और अर्थ','12','hiarth')],
+ 2:[E('शब्द और अर्थ','1','hiarth'),E('गिनती','12','hiank'),E('विलोम शब्द','2','hivilom')],
+ 3:[E('विलोम शब्द','1','hivilom'),E('वचन','12','hivachan'),E('लिंग','2','hiling')],
+ 4:[E('लिंग','1','hiling'),E('वचन','1','hivachan'),E('समान अर्थ वाले शब्द','2','hiparyay'),E('संज्ञा, सर्वनाम और क्रिया','2','hivyak')],
+ 5:[E('संज्ञा, सर्वनाम और क्रिया','1','hivyak'),E('समान अर्थ वाले शब्द','1','hiparyay'),E('मुहावरे','2','himuhavare'),E('विलोम शब्द','2','hivilom')]},
+ Bengali:{
+ 1:[E('অক্ষর','1','bnakshar'),E('শব্দের অর্থ','2','bnarth'),E('রং','2','bnrong')],
+ 2:[E('শব্দের অর্থ','1','bnarth'),E('সংখ্যা','2','bnank'),E('রং','2','bnrong')],
+ 3:[E('সংখ্যা','1','bnank'),E('সপ্তাহের বার','1','bnbar'),E('বিপরীত শব্দ','2','bnbiporit')],
+ 4:[E('বিপরীত শব্দ','1','bnbiporit'),E('স্ত্রীলিঙ্গ','2','bnlingo'),E('সপ্তাহের বার','1','bnbar')],
+ 5:[E('স্ত্রীলিঙ্গ','1','bnlingo'),E('সমার্থক শব্দ','2','bnsomarthok'),E('পদ','2','bnpod')]},
+ 'World around us (EVS)':{
+ 1:[E('The senses','1','senses'),E('Food','1','food'),E('People, places and travel','2','home')],
+ 2:[E('Animals','1','animals1'),E('Plants','1','plants1'),E('Water','2','water'),E('People, places and travel','2','home')],
+ 3:[E('Plants','1','plants1'),E('Animals','1','animals1'),E('Food','1','food'),E('Water','2','water'),E('People, places and travel','2','home')],
+ 4:[E('Food','1','food'),E('Living things and homes','1','living2'),E('Water','2','water'),E('Caring for our environment','2','env'),E('Map of India','2','inmap')],
+ 5:[E('Grouping living things','1','classif'),E('Plants, bones and muscles','1','nutri'),E('Caring for our environment','2','env'),E('Our country','2','india'),E('Map of India','2','inmap'),E('Stories from the past','1','inpast')]},
+ Arts:{
+ 1:[E('Mixing colours','1','art1'),E('Instruments','2','mus1')],2:[E('Mixing colours','1','art1'),E('Instruments','2','mus1')],
+ 3:[E('Music and dance of India','1','inarts'),E('Pattern and texture','2','art2')],
+ 4:[E('Art and craft of India','1','incraft'),E('Music and dance of India','2','inarts')],
+ 5:[E('Music and dance of India','1','inarts'),E('Art and craft of India','2','incraft'),E('Drawing and painting skills','2','art4')]},
+ Computing:{
+ 1:[E('Parts of a computer','12','comp1')],2:[E('Parts of a computer','1','comp1'),E('Staying safe online','2','safe1')],
+ 3:[E('Algorithms','1','algo'),E('Staying safe online','2','safe1')],4:[E('Programming','1','prog'),E('Networks and the internet','2','net')],
+ 5:[E('Data and images','1','data'),E('Online safety','2','safe2')]},
+ 'General knowledge':{
+ 1:[E('Symbols of India','12','gkin1')],2:[E('Symbols of India','1','gkin1'),E('Our country','2','india')],
+ 3:[E('Our country','1','india'),E('The wider world','2','gkworld')],
+ 4:[E('People and places of India','1','gkin2'),E('The wider world','2','gkworld')],
+ 5:[E('People and places of India','1','gkin2'),E('The wider world','2','gkworld'),E('Continents and oceans','2','world2')]}
+ }}
+};
+
+/* ---------- open questions: no single right answer ---------- */
+const TH={
+Maths:['The answer is {n}. Write three different questions that give this answer.','Make up a word problem that uses the number {n}. Then solve it.','Write everything you know about the number {n}.','Which is easier for you, adding or subtracting? Show why with an example.','Pick one question on this sheet. Show a second way to work it out.','How could you check an answer without doing the same sum again?','Where did you use maths at home this week? Draw or write about it.','Choose any two numbers. Find as many ways as you can to make {n}.'],
+English:['Write two sentences about a {o}. Use one word you have never written before.','Start a story with this line: Nobody noticed the {o} until it moved.','Describe a {o} without saying what it is. Can someone guess?','Which word on this sheet is the most interesting? Say why.','Write a question you would like to ask the {o}.','Change one sentence on this sheet to make it funnier.','Write three rules for looking after a {o}.'],
+Science:['What would happen if there was no {s}? Give two ideas.','Plan a fair test about {s}. What would you change, and what would you keep the same?','Write a question about {s} that you do not know the answer to.','Draw and label something you learned today.','How would you explain {s} to a younger child?','Which answer on this sheet surprised you most? Why?'],
+History:['Would you like to have lived at that time? Give two reasons.','What question would you ask someone from the past?','What might people in 100 years find strange about today?','How do we know about things that happened long ago?','Which object from your home should go in a museum? Why?','Choose one person or place on this sheet. Why is it remembered?'],
+Geography:['Draw a map of your way to school. Add a key.','Which place on this sheet would you most like to visit? Why?','How is the place where you live changing?','What would you pack for a trip to the coldest place on Earth?','Why do people choose to live near rivers or the sea?','What is one thing people could do to look after our planet?'],
+Computing:['Write exact steps for making a sandwich. Could a robot follow them?','What would your own app do? Who would use it?','What are two good things and one bad thing about being online?','Find a loop in your day. What do you repeat?','Write one rule that would keep everyone safer online.','Which job should a computer never do? Why?'],
+'Art and design':['Design a pattern using only two shapes.','Which colours feel sad and which feel happy? Why?','Draw your shoe without looking at the paper.','What makes something art?','Draw one object from three different sides.'],
+Music:['Make up a rhythm with claps and rests. Write it in your own symbols.','What song makes you feel happy? Why?','What sounds can you hear right now? List them from quiet to loud.','Which instrument would you use for a storm? Why?','Design a new instrument from things at home.'],
+'Design and technology':['Design a lunch box that keeps food cool. Label the parts.','Find something at home that is hard to use. How would you improve it?','Design a chair for a teddy bear. What must it do?','Draw a machine that helps you wake up. Label each part.','Plan a healthy snack for a friend. Why did you choose it?'],
+French:['Introduce yourself in French using two sentences.','Which French words look like English words? List any you know.','Draw three things and label them in French.','Teach someone at home two French words. Which did you choose?'],
+Hindi:['अपने घर के बारे में दो वाक्य लिखो।','अपने प्रिय मित्र के बारे में तीन वाक्य लिखो।','तुम्हें कौन-सा मौसम पसंद है? क्यों?','इस पन्ने से दो शब्द चुनो और वाक्य बनाओ।','अपने प्रिय फल का चित्र बनाओ और उसके बारे में लिखो।'],
+Bengali:['তোমার বাড়ি সম্পর্কে দুটি বাক্য লেখো।','তোমার প্রিয় বন্ধু সম্পর্কে তিনটি বাক্য লেখো।','তোমার কোন ঋতু ভালো লাগে? কেন?','এই পাতা থেকে দুটি শব্দ বেছে বাক্য তৈরি করো।','তোমার প্রিয় খাবারের ছবি আঁকো এবং নাম লেখো।'],
+'World around us (EVS)':['How does your family save water? Write one new idea.','Which plant or animal lives near your home? Draw it.','Who helps your neighbourhood? What do they do?','What did your grandparents do differently when they were young?','What could your class do to make less waste?'],
+Arts:['Design a rangoli pattern. Which shapes did you use?','Make up a rhythm with claps. Write it in your own symbols.','Which colours would you use for a festival poster? Why?','Draw your favourite dance step.'],
+'General knowledge':['Which famous person would you like to meet? What would you ask?','If you could visit any city, where would you go? Why?','Write a quiz question for your family.','Which festival do you like best? Say why.']};
+const TW={o:['dragon','lighthouse','lost shoe','snowman','tiger','robot','treehouse','umbrella'],s:['friction','sunlight','soil','sound','water','insects','gravity','electricity']};
+/* ---------- build a sheet ---------- */
+const COL={Maths:'#1f5fa8',English:'#b3262e',Science:'#1f7a45',History:'#85561a',Geography:'#0f6f78',Computing:'#474d5e','Art and design':'#b02f66',Arts:'#b02f66',Music:'#6a3fa0','Design and technology':'#ad4a0c',French:'#2f3f9e',Hindi:'#ad4a0c',Bengali:'#8b1e4b','World around us (EVS)':'#1f7a45','General knowledge':'#6a3fa0'};
+const LEVELS=[['1','Easy'],['2','Medium'],['3','Hard']];
+const subjectsFor=s=>{const o=C[s.country].subjects;return Object.keys(o).filter(k=>o[k][s.year])};
+const topicsFor=(s,sub)=>C[s.country].subjects[sub][s.year].map((t,i)=>({...t,i})).filter(t=>s.term==='all'||t.terms.includes(s.term));
+const isOn=(s,sub,i)=>!(s.off[sub]||[]).includes(i);
+const hash=t=>[...t].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
+const plain=t=>t.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,' ');
+/* rough height, so neighbours on the page are a similar size */
+const size=q=>(q.wide?10:0)+(q.q.includes('<svg')?5:q.opts?4:q.work?3:q.line?2:1);
+const weight=q=>(plain(q.q+' '+q.a).replace(/(\d),(?=\d{2,3})/g,'$1').match(/\d+/g)||[]).reduce((a,x)=>a+Math.log10(+x+1),0)+(q.work?1:0)+(q.wide?.6:0);
+function mathsQ(r,t,lv){
+ let q=t.m(r);if(lv!==2)for(let i=0;i<3;i++){const z=t.m(r);if(lv===1?weight(z)<weight(q):weight(z)>weight(q))q=z}
+ const m=q.q.match(/^([\d,.+−×÷ ()]+) = ____$/);
+ if(m&&/^[\d,]+$/.test(q.a)&&r.int(1,10)<=[1,2,4][lv-1]){const v=+q.a.replace(/,/g,''),ok=r.int(0,1)===1,d=r.pick(v>20?[1,10,-10,2]:[1,2,-1]),w=ok?v:Math.max(0,v+d);if(w!==v||ok)return{q:`${r.pick(KIDS)} says ${m[1]} = ${F(w)}. Is that right?`,a:ok?'Yes':'No',note:ok?'':q.a,opts:['Yes','No'],k:q.q,work:q.work}}
+ return{...q,k:plain(q.q)+'='+q.a}}
+function build(s){
+ const c=C[s.country],lv=+s.level||2;LOC=c.loc;CUR=c.cur;const out=[];
+ for(const sub of subjectsFor(s).filter(x=>s.subjects.includes(x))){
+  const r=Rng((s.seed^hash(sub))>>>0),keys=new Set(),seen=new Set(),ts=r.shuf(topicsFor(s,sub).filter(t=>isOn(s,sub,t.i)));
+  const src=ts.map(t=>{const isBank=t.id;let pool=isBank&&r.shuf(deck(t.id).facts);
+   /* never use the whole topic on one sheet, so the next sheet has something new */
+   if(pool)pool=pool.slice(0,Math.ceil(pool.length*.6));
+   return()=>{if(pool){while(pool.length){const mk=pool.pop();for(let n=0;n<4;n++){const q=mk(r,lv),p=plain(q.q);if(keys.has(q.k)||seen.has(p))continue;keys.add(q.k);seen.add(p);if(STRICT.test(t.id))q.strict=true;if(q.wide===undefined)q.wide=p.length>58||(q.opts||[]).join('').length>62;return q}}return null}
+    for(let k=0;k<60;k++){const q=mathsQ(r,t,lv);if(!keys.has(q.k)){keys.add(q.k);return q}}return null}});
+  const qs=[];let live=src.slice();
+  while(qs.length<s.per&&live.length)for(const f of live.slice()){if(qs.length>=s.per)break;const q=f();if(q)qs.push(q);else live=live.filter(x=>x!==f)}
+  const g={name:sub,qs:qs.map((q,i)=>[q,i]).sort((a,b)=>size(a[0])-size(b[0])||a[1]-b[1]).map(x=>x[0])};
+  if(TH[sub])g.think=r.pick(TH[sub]).replace('{n}',r.int(+s.year<3?6:20,+s.year<3?20:100)).replace(/\ba \{o\}|\{o\}/,m=>{const o=r.pick(TW.o);return m[0]==='a'?(/^[aeiou]/.test(o)?'an ':'a ')+o:o}).replace('{s}',r.pick(TW.s));
+  if(qs.length)out.push(g)}
+ return out}
+/* ---------- marking ---------- */
+const norm=t=>String(t).normalize('NFC').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[−–]/g,'-').replace(/\s+/g,' ').trim();
+const nums=t=>(norm(t).replace(/(\d),(?=\d{2,3}(\D|$)|\d{2},\d{3})/g,'$1').match(/\d+(\.\d+)?/g)||[]).map(Number);
+const fval=t=>{const m=norm(t).match(/^(?:(\d+) )?(\d+)\/(\d+)$/);return m&&+m[3]?(+m[1]||0)+m[2]/m[3]:/^\d+(\.\d+)?$/.test(norm(t))?+t:null};
+function mark(q,v){
+ const g=norm(v);if(!g)return false;const as=[...String(q.a).split(' or '),q.a].map(norm);
+ if(q.strict)return as.some(a=>a===g);
+ const lo=t=>t.toLowerCase().replace(/[.!]$/,'').replace(/\s*([,;:/=<>()])\s*/g,'$1');
+ if(as.some(a=>lo(a)===lo(g)))return true;
+ const p=plain(q.q),a0=as[0];
+ if(/\([\d:]+\)$/.test(a0)){const[w,d]=a0.split(' (');return lo(g)===lo(w)||g.replace('.',':')===d.slice(0,-1)}
+ if(/simplest/.test(p))return false;
+ if(/Fill the gap/.test(p)&&/^\d+$/.test(g))return as.some(a=>a.split('/')[0]===g);
+ if(/\//.test(a0)||/\//.test(g)){const x=fval(g);return x!==null&&fval(a0)!==null&&!/Fill the gap|shaded/.test(p)&&Math.abs(x-fval(a0))<1e-9}
+ if(/^[<>]$|^(am|pm)$/.test(a0)||/\b(am|pm)\b/.test(a0))return false;
+ const x=nums(a0),y=nums(g);if(!x.length||x.length!==y.length||/^[IVXLCDM]+$/.test(a0))return false;
+ if(/^-/.test(a0)!==/^-/.test(g))return false;
+ if(/;/.test(a0)||/^\d[\d,. ]*, \d/.test(a0))return x.join()===y.join();
+ return x.every((n,i)=>n===y[i])&&!/[a-z]{3,}/i.test(g.replace(/remainder|litres?|hours?|minutes?|seconds?|days?|weeks?|months?|years?|squares?|and|pence|pounds?/gi,''))}
+/* ---------- word search ---------- */
+const clean=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+function wordSearch(list,r,n=12){
+ const g=Array.from({length:n},()=>Array(n).fill('')),put=[];const dirs=[[0,1],[1,0],[1,1]];
+ for(const w of list.slice().sort((a,b)=>b.length-a.length)){if(w.length>n)continue;for(let t=0;t<200;t++){const[dy,dx]=r.pick(dirs),y=r.int(0,n-1-dy*(w.length-1)),x=r.int(0,n-1-dx*(w.length-1));let ok=true;for(let i=0;i<w.length;i++){const c=g[y+dy*i][x+dx*i];if(c&&c!==w[i]){ok=false;break}}if(!ok)continue;const cells=[];for(let i=0;i<w.length;i++){g[y+dy*i][x+dx*i]=w[i];cells.push((y+dy*i)*n+x+dx*i)}put.push({w,cells});break}}
+ /* filler has no vowels, so no stray words appear */
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!g[y][x])g[y][x]=r.pick([...'BCDGHJLMNPRSTVWZ']);
+ return{g,put,n}}
+function sheetWords(s,r){const w=new Set();for(const sub of s.subjects)if(!/Hindi|Bengali|Maths/.test(sub))for(const t of topicsFor(s,sub))if(t.id&&isOn(s,sub,t.i))for(const x of deck(t.id).words)if(/^[a-z]{4,10}$/.test(x)&&!/^(this|that|with|your|they|them|when|which|where|whose|have|does|before|after|while|until|less|more|were|yours|loudly|even|true|false)$/.test(x))w.add(clean(x));return r.shuf([...w]).slice(0,10)}
+const parseOwn=t=>[...new Set(t.split(/[\n,;]+/).map(w=>w.normalize('NFC').replace(/[^\p{L}\p{M}'’ -]/gu,'').trim()).filter(Boolean))].slice(0,15).map(w=>w.slice(0,24));
+
+/* ---------- page ---------- */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id),st={country:'england',year:'3',term:'all',level:'2',subjects:['Maths','English'],off:{},per:5,seed:0,think:true,ws:false,sp:false},openSet=new Set(['Maths','English']);
+let made=false,screen=false,flat=[];let own=[];
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p))a in e?e[a]=b:e.setAttribute(a,b);e.append(...k);return e};
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+/* what this browser has seen lately, so "New questions" really is new */
+const mem={a:null,get(){if(!this.a){try{this.a=JSON.parse(localStorage.getItem('worksheet-seen')||'[]')}catch(e){this.a=[]}if(!Array.isArray(this.a))this.a=[]}return this.a},add(k){const s=new Set(k);this.a=[...this.get().filter(x=>!s.has(x)),...k].slice(-900);try{localStorage.setItem('worksheet-seen',JSON.stringify(this.a))}catch(e){}}};
+const keysOf=s=>build(s).flatMap(g=>[...g.qs.map(q=>String(q.k)),g.think||'']);
+function newSeed(){const old=new Map(mem.get().map((k,i,a)=>[k,.3+i/a.length]));let best=1e9;for(let i=0;i<24;i++){const seed=Math.floor(Math.random()*1e9),score=st.subjects.length?keysOf({...st,seed}).reduce((a,k)=>a+(old.get(k)||0),0):0;if(score<best){best=score;st.seed=seed}if(!score)break}}
+function radios(box,name,list,val){const keep=document.activeElement&&document.activeElement.name===name;box.replaceChildren(...list.map(([v,t])=>{const i=el('input',{type:'radio',name,value:v,checked:v===val});i.onchange=()=>{st[name]=v;options();change()};return el('label',{},i,el('span',{textContent:t}))}));if(keep){const c=box.querySelector('input:checked');c&&c.focus()}}
+function options(){
+ const c=C[st.country],yrs=Object.keys(c.subjects.Maths);if(!yrs.includes(st.year))st.year=yrs[yrs.length-1];
+ if(st.term!=='all'&&!c.terms[+st.term-1])st.term='all';
+ radios($('country'),'country',Object.entries(C).map(([k,v])=>[k,v.name]),st.country);
+ $('yearname').textContent=c.yr;radios($('year'),'year',yrs.map(y=>[y,y]),st.year);
+ radios($('term'),'term',[['all','Whole year'],...c.terms.map((t,i)=>[String(i+1),t])],st.term);
+ radios($('level'),'level',LEVELS,st.level);
+ const subs=subjectsFor(st);st.subjects=st.subjects.filter(x=>subs.includes(x));
+ $('subjects').style.setProperty('--n',subs.length>8?Math.ceil(subs.length/2):subs.length);
+ $('subjects').replaceChildren(...subs.map(n=>{const i=el('input',{type:'checkbox',value:n,checked:st.subjects.includes(n)});i.onchange=()=>{st.subjects=subs.filter(x=>x===n?i.checked:st.subjects.includes(x));if(i.checked)openSet.add(n);topics();change()};const b=el('label',{className:'book'},el('span',{className:'plate'},i,el('span',{textContent:n})));b.style.setProperty('--c',COL[n]);return b}));
+ $('per').value=String(st.per);$('think').checked=st.think;$('ws').checked=st.ws;$('sp').checked=st.sp;$('ownbox').hidden=!st.sp;topics()}
+function topics(){
+ $('allsub').textContent=st.subjects.length===subjectsFor(st).length?'Untick all subjects':'Tick all subjects';
+ if(!st.subjects.length){$('topics').replaceChildren(el('p',{className:'hint',textContent:'Tick a subject to see its topics.'}));return}
+ $('topics').replaceChildren(...st.subjects.map(n=>{
+  const ts=topicsFor(st,n),cnt=el('span',{className:'cnt'}),btn=el('button',{type:'button',className:'link'}),d=el('details',{open:openSet.has(n)}),boxes=[];
+  const upd=()=>{const k=ts.filter(t=>isOn(st,n,t.i)).length;cnt.textContent=`${k} of ${ts.length}`;btn.textContent=k===ts.length?'Untick all':'Tick all';btn.setAttribute('aria-label',btn.textContent+' '+n+' topics')};
+  const set=(i,on)=>{const o=new Set(st.off[n]||[]);on?o.delete(i):o.add(i);st.off[n]=[...o]};
+  for(const t of ts){const i=el('input',{type:'checkbox',checked:isOn(st,n,t.i)});i.onchange=()=>{set(t.i,i.checked);upd();change()};boxes.push([t,i])}
+  btn.onclick=()=>{const all=ts.every(t=>isOn(st,n,t.i));boxes.forEach(([t,i])=>{i.checked=!all;set(t.i,!all)});upd();change()};
+  d.ontoggle=()=>d.open?openSet.add(n):openSet.delete(n);
+  d.append(el('summary',{},el('span',{className:'nm',textContent:n}),cnt),...(ts.length>1?[btn]:[]),...boxes.map(([t,i])=>el('label',{className:'chk'},i,el('span',{textContent:t.name}))));
+  d.style.setProperty('--c',COL[n]);upd();return d}))}
+function grid(w,show){const hit=new Set(show?w.put.flatMap(p=>p.cells):[]);return`<div class="ws" style="--w:${w.n}">${w.g.flat().map((c,i)=>show?`<span${hit.has(i)?' class="hit"':''}>${c}</span>`:screen?`<button type="button" aria-pressed="false">${c}</button>`:`<span>${c}</span>`).join('')}</div>`}
+/* nothing is shown until the person asks for it; changing a choice clears the old sheet */
+function change(){made=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}draw()}
+function make(){newSeed();made=true;draw();seenNow();$('sheet').focus({preventScroll:true});$('mode').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function waiting(){
+ const c=C[st.country],n=st.subjects.filter(x=>topicsFor(st,x).some(t=>isOn(st,x,t.i))),ok=n.length>0;
+ document.body.classList.remove('onscreen');flat=[];for(const id of['done','key','bar','mode'])$(id).hidden=true;
+ document.querySelectorAll('.domake').forEach(b=>{b.disabled=!ok;b.hidden=false});document.querySelectorAll('.dock .doprint,.dock .donew').forEach(b=>b.hidden=true);
+ $('ready').hidden=false;$('sheet').hidden=true;
+ $('readytext').textContent=ok?`${c.name}, ${c.yr} ${st.year}, ${LEVELS[st.level-1][1].toLowerCase()} level. ${st.per} questions each in ${list(n)}.`:st.subjects.length?'Tick at least one topic to start.':'Tick a subject on the shelf to start.'}
+function draw(){
+ if(!made)return waiting();
+ $('ready').hidden=true;$('sheet').hidden=$('bar').hidden=$('mode').hidden=false;document.querySelectorAll('.dock .domake').forEach(b=>b.hidden=true);document.querySelectorAll('.donew').forEach(b=>b.hidden=false);
+ const c=C[st.country],secs=build(st),n=secs.reduce((a,x)=>a+x.qs.length,0),term=st.term==='all'?'whole year':c.terms[+st.term-1];
+ flat=secs.flatMap(g=>g.qs);document.body.classList.toggle('onscreen',screen);$('done').hidden=!screen||!n;$('result').textContent='';$('retry').hidden=true;$('checkbtn').disabled=false;
+ $('paper').setAttribute('aria-pressed',!screen);$('tablet').setAttribute('aria-pressed',screen);
+ document.querySelectorAll('.doprint').forEach(b=>{b.disabled=!n;b.hidden=screen});
+ if(!n){$('sheet').innerHTML=`<div class="empty"><h2>Nothing here yet</h2><p>${st.subjects.length?'Tick at least one topic.':'Tick a subject on the shelf to start.'}</p></div>`;$('key').hidden=true;$('msg').textContent='';save();return}
+ let k=0,a='',h=`<div class="top"><div><h2>${secs.length===1?secs[0].name:'My worksheet'}</h2><p class="sub">${c.yr} ${st.year}, ${term}, ${LEVELS[st.level-1][1].toLowerCase()} level</p></div><div class="score"><i id="mk"></i>out of ${n}</div></div><div class="who"><span>Name <i id="nm"></i></span><span>Date <i></i></span></div>`;
+ for(const g of secs){h+=`<section class="sec" style="--c:${COL[g.name]}"><h3>${g.name}</h3><div class="qs">`;a+=`<section style="--c:${COL[g.name]}"><h3>${g.name}</h3><div class="key">`;
+  for(const q of g.qs){const i=k++;let t=q.q,after='';
+   if(q.opts)after=`<div class="opts" role="radiogroup" aria-label="Question ${k}">${q.opts.map(o=>screen?`<label><input type="radio" name="q${i}" value="${esc(o)}"><span>${o}</span></label>`:`<span>${o}</span>`).join('')}</div>`;
+   else if(screen){const inp=`<input class="in${q.line?' long':''}" data-i="${i}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer to question ${k}">`;const one=t.split(L).length===2;if(one&&!q.line)t=t.replace(L,inp);else after=inp+(t.split(L).length>2?'<small>Type both numbers with a comma.</small>':'')}
+   else if(!q.line&&!t.includes(L)&&!t.includes('?</span>'))t+=' &nbsp;'+L;
+   h+=`<div class="q${q.wide?' wide':''}" id="q${i}"><b>${k}</b><div>${t}${after}${!screen&&q.line?'<div class="ans"></div>':''}${!screen&&q.work?'<div class="work"></div>':''}<p class="fb" hidden></p></div></div>`;
+   a+=`<div><b>${k}</b><span>${esc(q.a)}${q.note?`. It is ${esc(q.note)}`:''}</span></div>`}
+  h+='</div>';if(st.think&&g.think)h+=`<div class="think"><strong>Think about it</strong><p>${g.think}</p>${screen?'':'<div class="ans"></div><div class="ans"></div><div class="ans"></div>'}</div>`;
+  h+='</section>';a+='</div></section>'}
+ let note='';
+ if(st.ws){const r=Rng(st.seed^77),mine=own.map(clean).filter(w=>/^[A-Z]{3,12}$/.test(w)),ws=(st.sp&&mine.length>=3?mine:sheetWords(st,r));
+  if(ws.length>=4||mine.length>=3&&st.sp){const w=wordSearch(ws,r);h+=`<section class="sec extra" style="--c:#15203a"><h3>Word search</h3><p>Find the words. They go across, down or diagonally.</p>${grid(w,false)}<ul class="words">${w.put.map(p=>`<li>${p.w.toLowerCase()}</li>`).join('')}</ul></section>`;a+=`<section style="--c:#15203a"><h3>Word search</h3>${grid(w,true)}</section>`}else note='A word search needs a subject with English words, such as Science or English. '}
+ if(st.sp){if(own.length)h+=`<section class="sec extra" style="--c:#15203a"><h3>Spelling practice</h3><p>Look at the word, cover it, write it, then check.</p><table class="spell"><thead><tr><th>Word</th><th>First try</th><th>Second try</th><th>Third try</th></tr></thead><tbody>${own.map(w=>`<tr><td>${esc(w)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table></section>`;else note+='Type your spelling words to add the spelling page. '}
+ $('sheet').innerHTML=h.replaceAll(L,'<u class="gap"></u>');$('nm').textContent=$('child').value;
+ $('key').innerHTML=`<h2>Answers</h2><p class="sub">${c.name}, ${c.yr} ${st.year}</p>${a}`;$('key').hidden=screen||!$('showkey').checked;
+ const fewer=secs.filter(x=>x.qs.length<st.per);$('msg').textContent=note+(fewer.length?`${fewer.map(x=>`${x.name} has ${x.qs.length}`).join(', ')} for these topics. Tick more topics for more questions.`:'');
+ save();$('report').href='mailto:amitavanandi@hotmail.com?subject='+encodeURIComponent('Worksheet Maker: a mistake or idea')+'&body='+encodeURIComponent('What did you notice? Please give the question number.\n\n\n\nThe worksheet: '+location.href)}
+function save(){try{const all=subjectsFor(st),p={c:st.country,y:st.year,t:st.term,l:st.level,n:st.per,s:st.subjects.map(x=>all.indexOf(x)).join('.'),e:(st.think?'t':'')+(st.ws?'w':''),k:st.seed},o=st.subjects.filter(x=>(st.off[x]||[]).length).map(x=>all.indexOf(x)+'-'+st.off[x].join('-')).join('.');if(o)p.o=o;history.replaceState(null,'','#'+new URLSearchParams(p))}catch(e){}}
+function load(){const p=new URLSearchParams(location.hash.slice(1)),k=p.get('c');if(!Object.prototype.hasOwnProperty.call(C,k))return;
+ st.country=k;if(Object.keys(C[k].subjects.Maths).includes(p.get('y')))st.year=p.get('y');st.term=/^[1-3]$/.test(p.get('t')||'')?p.get('t'):'all';if(/^[1-3]$/.test(p.get('l')||''))st.level=p.get('l');
+ if(['5','10','15','20'].includes(p.get('n')))st.per=+p.get('n');const all=subjectsFor(st),e=p.get('e')||'';st.think=e.includes('t');st.ws=e.includes('w');
+ st.subjects=(p.get('s')||'').split('.').filter(x=>/^\d+$/.test(x)).map(x=>all[+x]).filter(Boolean);if(st.subjects.length<3)st.subjects.forEach(x=>openSet.add(x));
+ st.off={};for(const g of(p.get('o')||'').split('.')){const[a,...b]=g.split('-').filter(x=>/^\d+$/.test(x)).map(Number);if(all[a])st.off[all[a]]=b}
+ if(/^\d{1,10}$/.test(p.get('k')||'')){st.seed=+p.get('k');made=st.subjects.length>0}}
+function check(){let right=0,blank=0;flat.forEach((q,i)=>{const box=$('q'+i),t=q.opts?(box.querySelector('input:checked')||{}).value||'':box.querySelector('.in').value,ok=q.opts?t===String(q.a):mark(q,t),fb=box.querySelector('.fb');if(!t.trim())blank++;if(ok)right++;box.classList.toggle('ok',ok);box.classList.toggle('no',!ok);fb.hidden=false;fb.textContent=ok?'Correct':`${t.trim()?'Not quite':'No answer yet'}. The answer is ${q.note?`${q.a}: it is ${q.note}`:q.a}`;box.querySelectorAll('input').forEach(e=>e.disabled=true)});
+ $('mk').textContent=right;const n=flat.length;$('result').textContent=`You got ${right} out of ${n}. ${right===n?'Every one is right!':right>=n*.7?'Great work. Look at the ones to fix.':'Good try. Read the answers, then have another go.'}`;$('checkbtn').disabled=true;$('retry').hidden=right===n}
+$('checkbtn').onclick=check;
+$('retry').onclick=()=>{let first;flat.forEach((q,i)=>{const b=$('q'+i);if(!b.classList.contains('no'))return;b.classList.remove('no');b.querySelector('.fb').hidden=true;b.querySelectorAll('input').forEach(e=>{e.disabled=false;e.type==='radio'?e.checked=false:e.value=''});first=first||b.querySelector('input')});$('checkbtn').disabled=false;$('retry').hidden=true;$('result').textContent='';if(first)first.focus()};
+$('sheet').addEventListener('click',e=>{if(e.target.matches('.ws button'))e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true')});
+$('paper').onclick=()=>{screen=false;draw()};$('tablet').onclick=()=>{screen=true;draw()};
+$('allsub').onclick=()=>{const a=subjectsFor(st);st.subjects=st.subjects.length===a.length?[]:a;options();change()};
+$('per').onchange=e=>{st.per=+e.target.value;change()};
+$('child').oninput=()=>{const n=$('nm');if(n)n.textContent=$('child').value};
+$('showkey').onchange=draw;for(const id of['think','ws'])$(id).onchange=e=>{st[id]=e.target.checked;draw()};
+$('sp').onchange=e=>{st.sp=e.target.checked;$('ownbox').hidden=!st.sp;draw();if(st.sp)$('own').focus()};
+$('own').oninput=e=>{own=parseOwn(e.target.value);draw()};
+$('ink').onchange=e=>document.body.classList.toggle('ink',e.target.checked);
+$('split').onchange=e=>document.body.classList.toggle('split',e.target.checked);
+$('form').onsubmit=e=>e.preventDefault();
+const seenNow=()=>{if(st.subjects.length)mem.add(keysOf(st))};
+document.querySelectorAll('.donew').forEach(b=>b.onclick=()=>{seenNow();newSeed();draw();seenNow()});
+document.querySelectorAll('.domake').forEach(b=>b.onclick=make);
+document.querySelectorAll('.doprint').forEach(b=>b.onclick=()=>window.print());
+$('share').onclick=async()=>{const x=own.length&&st.sp?' Your spelling words are not in the link.':'';try{await navigator.clipboard.writeText(location.href);$('msg').textContent='Link copied. It opens this exact worksheet.'+x}catch(e){$('msg').textContent='Copy the address from your browser bar to share this worksheet.'+x}};
+addEventListener('hashchange',()=>{load();options();draw()});
+load();options();draw();if(made)seenNow();
+}
+</script>
+</body>
+</html>
