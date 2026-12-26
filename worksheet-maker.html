@@ -19,8 +19,7 @@ button,select,input{font:inherit;color:inherit}
 .wrap{max-width:1360px;margin:auto;padding:0 clamp(1rem,3.5vw,2.6rem)}
 header{background:var(--navy);color:#fff}
 header .wrap{padding-top:1rem;padding-bottom:1.6rem}
-.back{color:var(--gold);text-decoration:none;display:inline-block;padding:.35rem 0}
-.back:hover{text-decoration:underline}
+.by{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;grid-column:1/-1}.by a{display:inline-block;padding:.6rem 0;color:#dbe3f2;text-decoration:none;white-space:nowrap}.by b{color:var(--gold);font-family:'Andika','Comic Neue',sans-serif;font-weight:700;letter-spacing:-.02em}.by a:last-child,.by a:hover{text-decoration:underline;text-underline-offset:4px}
 h1{font-size:clamp(2rem,4.6vw,3rem);line-height:1.2;margin-bottom:1.1rem}
 .set{display:flex;flex-wrap:wrap;gap:1rem 2.2rem}
 fieldset{border:0;min-width:0}
@@ -155,7 +154,7 @@ svg text{fill:#15203a}
 </head>
 <body>
 <header><div class="wrap">
- <a class="back" href="./">Back to Amitava Nandi</a>
+ <nav class="by" aria-label="Site"><a href="./">Made by <b>Amitava Nandi</b></a><a href="./#projects">More projects</a></nav>
  <h1>Make a new school worksheet</h1>
  <div class="set">
   <fieldset><legend>Country</legend><div class="seg" id="country"></div></fieldset>
