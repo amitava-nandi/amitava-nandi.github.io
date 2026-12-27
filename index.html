@@ -699,11 +699,7 @@ footer {
   .hero-content > * { opacity: 1; animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
-#owner-stats { position: fixed; right: 14px; bottom: 14px; z-index: 999; background: #0d2b55; color: #fff;
-  border: 1px solid #c9a24a; border-radius: 8px; padding: 8px 12px; font: 12px/1.5 system-ui, sans-serif;
-  box-shadow: 0 4px 14px rgba(0,0,0,.3); }
-#owner-stats b { color: #c9a24a; }
-#owner-stats button { margin-left: 8px; background: none; border: 0; color: #b9c8de; cursor: pointer; font: inherit; }
+#owner-stats{position:fixed;right:14px;bottom:14px;z-index:999;background:#0d2b55;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:10px 14px;border:1px solid #c9a24a;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3)}#owner-stats table{border-collapse:collapse;width:auto;margin:0}#owner-stats th,#owner-stats td{padding:1px 0 1px 14px;text-align:right;border:0;background:none;color:inherit;font:inherit}#owner-stats th{color:#b9c8de}#owner-stats td+td{color:#e3bd62;font-weight:700}#owner-stats td:first-child{text-align:left;padding-left:0}#owner-stats button{position:absolute;top:2px;left:6px;background:none;border:0;color:#b9c8de;cursor:pointer;font:16px/1 system-ui;padding:6px;min-height:0;width:auto}@media(max-width:700px){#owner-stats{bottom:84px}}@media print{#owner-stats{display:none}}
 
 /* ─── RESPONSIVE ─── */
 @media (max-width: 900px) {
@@ -1223,17 +1219,18 @@ footer {
     if (q === OWNER_KEY) { ls.set('an_owner', '1'); history.replaceState(null, '', location.pathname + location.hash); }
     if (q === 'off') { ls.del('an_owner'); }
     const owner = ls.get('an_owner') === '1';
-    const get = k => fetch(API + '/get/' + NS + '/' + k).then(r => r.json()).then(d => d.value).catch(() => '–');
+    const get = k => fetch(API + '/get/' + NS + '/' + k).then(r => r.status === 404 ? { value: 0 } : r.json()).then(d => typeof d.value === 'number' ? d.value : '–').catch(() => '–');
     if (!owner) {
       fetch(API + '/hit/' + NS + '/views').catch(() => {});
       if (!ls.get('an_seen')) { fetch(API + '/hit/' + NS + '/visitors').then(() => ls.set('an_seen', '1')).catch(() => {}); }
       return;
     }
-    Promise.all([get('visitors'), get('views')]).then(([v, p]) => {
-      const box = document.createElement('div'); box.id = 'owner-stats';
-      box.innerHTML = 'Visitors <b>' + v + '</b> · Page views <b>' + p + '</b><button title="Hide until next visit">×</button>';
-      box.querySelector('button').onclick = () => box.remove();
-      document.body.appendChild(box);
+    const rows=[['Main page','visitors','views',''],['Go or No-Go','gng_visitors','gng_views','gng_used'],['Worksheets','ws_visitors','ws_views','ws_used'],['Cooking','cook_visitors','cook_views','cook_used']];
+    Promise.all(rows.map(x=>Promise.all(x.slice(1).map(k=>k?get(k):'')))).then(v=>{
+      const box=document.createElement('div'),t=document.createElement('table'),row=(c,h)=>{const tr=t.insertRow();c.forEach(x=>{const d=document.createElement(h?'th':'td');d.textContent=x;tr.append(d)})};
+      box.id='owner-stats';row(['','Visitors','Views','Used'],true);rows.forEach((x,i)=>row([x[0],...v[i]]));
+      const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Hide until next visit');b.title='Hide until next visit';b.onclick=()=>box.remove();
+      box.append(b,t);document.body.append(box);
     });
   })();
 </script>
