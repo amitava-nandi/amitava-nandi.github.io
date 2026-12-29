@@ -72,6 +72,8 @@ nav{grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}nav but
 .pick textarea{font-weight:400}
 .trip{background:#eef3f7;border-radius:12px;padding:1rem 1.1rem}.trip h2{font-size:1.15rem}.bar.away{background:#9db6ca}.slot.away .sl::before{background:#9db6ca;border-color:#9db6ca}.slot.away{border-color:var(--line)}.slot.away b{font-weight:500;color:var(--mid)}.chip.gone[aria-pressed=true]{background:#f3dcde;border-color:#d9b1b4;color:#7c1f29;text-decoration:line-through}input[type=date]{width:100%;min-height:48px;border:2px solid #a98d87;border-radius:8px;background:#fff;padding:.4rem .8rem;font:inherit;-webkit-appearance:none;appearance:none}.ingbox .seg.wide{margin:.6rem 0 0}
 .dline{display:flex;align-items:center;gap:.8rem;border-bottom:1px solid var(--line);padding:.2rem 0}.dline h3{flex:1;margin:0}
+.topin{max-width:680px;margin:auto;display:flex;align-items:baseline;justify-content:space-between;gap:.8rem}.topin h1{margin:0;max-width:none}.brand{font:700 1.5rem/1.15 'Baloo Da 2','Hind Siliguri',sans-serif;color:var(--red)}.out .brand,.setup .brand{display:none}body:not(.out):not(.setup) h1{font-size:1.08rem;font-weight:600;white-space:nowrap;gap:.4rem}body:not(.out):not(.setup) h1 span{font-size:.95rem}
+@media(max-width:374px){body:not(.out):not(.setup) h1 span{display:none}}
 .setup nav{display:none}.setup main{padding-bottom:2rem}.homes ol{padding-left:1.3rem;margin:.3rem 0}.homes summary::before{content:none}.homes summary{font-size:1.1rem}.taste{background:none}.taste .chip,dialog .chip{font-weight:500}.taste .err{margin-top:.8rem}
 #house{scroll-margin-top:1rem}
 .slot,.slot.ready,.slot.plan,.slot.buy,.slot.none{border-color:var(--line)}
@@ -79,7 +81,7 @@ nav{grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}nav but
 </style>
 </head>
 <body>
-<header class="top"><h1 id="title" tabindex="-1">Our Kitchen</h1></header>
+<header class="top"><div class="topin"><b class="brand">Our Kitchen</b><h1 id="title" tabindex="-1">Our Kitchen</h1></div></header>
 <p id="nosave" hidden role="alert">This browser is not saving anything. Turn off private browsing, then open this page again.</p>
 <main id="main"></main>
 <nav aria-label="Screens">
